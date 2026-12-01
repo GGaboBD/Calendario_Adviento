@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * LÓGICA INTERACTIVA DEL CALENDARIO DE ADVIENTO ROMÁNTICO 💜
+ * LÓGICA INTERACTIVA DEL CALENDARIO DE ADVIENTO ROMÁNTICO
  * ============================================================================
  * Optimizado para bajo consumo de memoria RAM y batería:
  * - Sin loops de canvas ni animaciones JS pesadas.
@@ -40,7 +40,6 @@
   const calendarGrid = document.getElementById("calendar-grid");
 
   const statusOpenedEl = document.getElementById("status-opened");
-  const statusCouponsEl = document.getElementById("status-coupons");
   const statusNextCountdownEl = document.getElementById("status-next-countdown");
   const statusTodayEl = document.getElementById("status-today");
 
@@ -181,7 +180,7 @@
   }
 
   function formatRemainingTime(diffMs) {
-    if (diffMs <= 0) return "¡Ya disponible!";
+    if (diffMs <= 0) return "Disponible";
 
     const totalSeconds = Math.floor(diffMs / 1000);
     const days = Math.floor(totalSeconds / 86400);
@@ -210,22 +209,18 @@
   }
 
   // --------------------------------------------------------------------------
-  // Renderizado del mosaico Bento (2x2, 2x1, 1x2, 1x1)
+  // Renderizado del mosaico Bento (solo mes, número y tiempo restante)
   // --------------------------------------------------------------------------
 
   function updateStatusPanel(dateInfo) {
-    const openedCount = state.openedDays.length;
-    const redeemedCount = Object.keys(state.redeemedCoupons).length;
+    const openedCount = isAdminMode
+      ? state.openedDays.length
+      : state.openedDays.filter((d) => d <= dateInfo.maxUnlockedDay).length;
 
     statusOpenedEl.textContent =
       openedCount === 1
         ? "1 de 31 sorpresas abiertas"
         : `${openedCount} de 31 sorpresas abiertas`;
-
-    statusCouponsEl.textContent =
-      redeemedCount === 1
-        ? "1 cupón canjeado"
-        : `${redeemedCount} cupones canjeados`;
 
     statusTodayEl.textContent = isAdminMode
       ? `Vista previa • Hoy: ${dateInfo.formattedToday}`
@@ -237,7 +232,7 @@
   function updateNextCountdownHeader(nowMs, maxUnlockedDay) {
     const nextDay = maxUnlockedDay + 1;
     if (nextDay > 31) {
-      statusNextCountdownEl.textContent = "¡Todos los regalos desbloqueados! 🎉";
+      statusNextCountdownEl.textContent = "Todos los regalos desbloqueados";
       return;
     }
 
@@ -256,7 +251,6 @@
     DAYS_DATA.forEach((item) => {
       const unlocked = isDayUnlocked(item.day, dateInfo);
       const opened = unlocked && isDayOpened(item.day);
-      const redeemed = unlocked && isCouponRedeemed(item.day);
       const isToday = dateInfo.isTodayDecember && dateInfo.dayOfMonth === item.day;
       const sizeClass = `size-${item.size || "1x1"}`;
       const colorClass = `theme-${item.colorTheme || "purple"}`;
@@ -281,58 +275,32 @@
       const diffMs = unlockMs - dateInfo.nowMs;
 
       let stateLabel = "";
-      let badgeIcon = "🔒";
-      let ariaStatus = "bloqueado hasta su fecha";
+      let ariaStatus = "bloqueado con contador";
 
       if (opened) {
-        stateLabel = "Abierto 💜";
-        badgeIcon = "💜";
+        stateLabel = "Abierto";
         ariaStatus = "ya abierto";
       } else if (unlocked) {
-        stateLabel = isToday ? "¡Hoy! Abrir ✨" : "Abrir 🎁";
-        badgeIcon = "✨";
+        stateLabel = isToday ? "Hoy • Abrir" : "Abrir";
         ariaStatus = "disponible para abrir";
       } else {
-        stateLabel = `⏳ ${formatRemainingTime(diffMs)}`;
-        ariaStatus = "bloqueado con contador";
+        stateLabel = formatRemainingTime(diffMs);
       }
 
       card.setAttribute(
         "aria-label",
-        `Día ${item.day} de diciembre, ${ariaStatus}`
+        `${item.day} de diciembre, ${ariaStatus}`
       );
-
-      const showHint = item.size === "2x2" || item.size === "2x1";
-      const hintText =
-        item.day === 1
-          ? "Inicio mágico 💜"
-          : item.day === 24
-            ? "Nochebuena 🎄"
-            : item.day === 25
-              ? "¡Navidad! 🌟"
-              : item.day === 31
-                ? "Año Nuevo 🎆"
-                : "";
 
       card.innerHTML = `
         <div class="card-top">
           <span class="card-month-label">DIC</span>
-          <span class="card-badge-icon" aria-hidden="true">${badgeIcon}</span>
         </div>
         <div class="card-center">
           <span class="card-number">${item.day}</span>
-          <span class="card-motif" aria-hidden="true">${unlocked ? item.motif : "💜"}</span>
-          ${showHint && hintText ? `<span class="card-subtitle-hint">${hintText}</span>` : ""}
         </div>
         <div class="card-bottom">
           <span class="card-status-chip">${stateLabel}</span>
-          ${
-            opened
-              ? `<span class="card-coupon-dot">${
-                  redeemed ? "🎟️ Canjeado" : "🎟️ Cupón"
-                }</span>`
-              : ""
-          }
         </div>
       `;
 
@@ -354,7 +322,6 @@
     calendarGrid.appendChild(fragment);
   }
 
-  // Actualización ligera: solo cambia el texto de los contadores cada segundo
   function tickCountdowns() {
     const dateInfo = getDateInfo();
     const nowMs = dateInfo.nowMs;
@@ -369,7 +336,7 @@
         needsUnlockRerender = true;
         break;
       }
-      target.chipEl.textContent = `⏳ ${formatRemainingTime(diffMs)}`;
+      target.chipEl.textContent = formatRemainingTime(diffMs);
     }
 
     if (activeLockedDay !== null && !lockedModal.hidden) {
@@ -378,7 +345,7 @@
         closeModal(lockedModal);
         needsUnlockRerender = true;
       } else {
-        lockedModalCountdown.textContent = `⏳ Abre en: ${formatRemainingTime(diffLocked)}`;
+        lockedModalCountdown.textContent = `Abre en: ${formatRemainingTime(diffLocked)}`;
       }
     }
 
@@ -435,14 +402,14 @@
     activeDayNumber = item.day;
 
     modalDayBadge.textContent = `Día ${item.day} • ${item.day} de Diciembre`;
-    modalCategoryBadge.textContent = item.category || "💜 Sorpresa";
+    modalCategoryBadge.textContent = item.category || "Sorpresa";
     modalTitle.textContent = item.title;
     modalMessage.textContent = item.message;
     modalCouponText.textContent = item.coupon;
 
     if (item.extraText) {
       modalExtraBox.hidden = false;
-      modalExtraLabel.textContent = item.extraLabel || "💡 Detalle especial";
+      modalExtraLabel.textContent = item.extraLabel || "Detalle especial";
       modalExtraText.textContent = item.extraText;
     } else {
       modalExtraBox.hidden = true;
@@ -456,17 +423,17 @@
   function syncCouponUI(day) {
     const redeemedAt = state.redeemedCoupons[String(day)];
     if (redeemedAt) {
-      couponStatusLabel.textContent = "Canjeado 💜";
+      couponStatusLabel.textContent = "Canjeado";
       couponStatusLabel.classList.add("is-redeemed");
-      redeemCouponBtn.textContent = "Cupón canjeado 💜";
+      redeemCouponBtn.textContent = "Cupón canjeado";
       redeemCouponBtn.disabled = true;
       redeemCouponBtn.classList.add("is-redeemed");
       couponRedeemedNote.hidden = false;
-      couponRedeemedNote.textContent = `Reclamado el ${formatRedeemedDate(redeemedAt)} ✨`;
+      couponRedeemedNote.textContent = `Reclamado el ${formatRedeemedDate(redeemedAt)}`;
     } else {
       couponStatusLabel.textContent = "Disponible";
       couponStatusLabel.classList.remove("is-redeemed");
-      redeemCouponBtn.textContent = "Canjear cupón 💜";
+      redeemCouponBtn.textContent = "Canjear cupón";
       redeemCouponBtn.disabled = false;
       redeemCouponBtn.classList.remove("is-redeemed");
       couponRedeemedNote.hidden = true;
@@ -479,20 +446,20 @@
     const diffMs = getUnlockTimestamp(day) - dateInfo.nowMs;
 
     if (dateInfo.isBeforeDecember) {
-      lockedModalTitle.textContent = "¡Falta poquito para diciembre! 💜";
+      lockedModalTitle.textContent = "Falta poquito para diciembre";
       lockedModalMessage.textContent =
-        `Este regalito guarda una sorpresa especial para el ${day} de diciembre. Prometo que la espera valdrá cada segundo ✨`;
-      lockedModalDate.textContent = `Se desbloquea el ${day} de diciembre de ${CONFIG.targetYear} 🔒`;
+        `Este regalito guarda una sorpresa especial para el ${day} de diciembre. Prometo que la espera valdrá cada segundo.`;
+      lockedModalDate.textContent = `Se desbloquea el ${day} de diciembre de ${CONFIG.targetYear}`;
     } else {
       const daysLeft = day - dateInfo.maxUnlockedDay;
       const dayWord = daysLeft === 1 ? "1 día" : `${daysLeft} días`;
-      lockedModalTitle.textContent = "Aún no llega este día 💜";
+      lockedModalTitle.textContent = "Aún no llega este día";
       lockedModalMessage.textContent =
-        `¡Tranquila, mi amor! Todavía faltan ${dayWord} para abrir esta sorpresa. Cada día trae su propia magia ✨`;
-      lockedModalDate.textContent = `Disponible a partir del ${day} de diciembre 🔒`;
+        `Todavía faltan ${dayWord} para abrir esta sorpresa. Cada día trae su propia magia.`;
+      lockedModalDate.textContent = `Disponible a partir del ${day} de diciembre`;
     }
 
-    lockedModalCountdown.textContent = `⏳ Abre en: ${formatRemainingTime(diffMs)}`;
+    lockedModalCountdown.textContent = `Abre en: ${formatRemainingTime(diffMs)}`;
     lockedModal.hidden = false;
     document.body.style.overflow = "hidden";
   }
@@ -551,7 +518,7 @@
       state = { openedDays: [], redeemedCoupons: {} };
       saveState();
       renderCalendar();
-      adminResetBtn.textContent = "¡Progreso reiniciado! ✨";
+      adminResetBtn.textContent = "Progreso reiniciado";
       window.setTimeout(() => {
         adminResetBtn.textContent = "Reiniciar progreso guardado";
       }, 1800);
@@ -559,18 +526,18 @@
   }
 
   // --------------------------------------------------------------------------
-  // Partículas ligeras al abrir regalo o canjear cupón
+  // Partículas ligeras sin emojis al abrir regalo o canjear cupón
   // --------------------------------------------------------------------------
 
   function launchCelebrationBurst(count) {
     if (!celebrationLayer) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const icons = ["💜", "✨", "🎄", "🌟"];
+    const colors = ["#f2c97d", "#d8c2f8", "#fcfaf7", "#e0536d"];
     for (let i = 0; i < count; i += 1) {
       const particle = document.createElement("span");
       particle.className = "celebration-particle";
-      particle.textContent = icons[i % icons.length];
+      particle.style.background = colors[i % colors.length];
 
       const startX = 25 + Math.random() * 50;
       const startY = 38 + Math.random() * 28;

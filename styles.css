@@ -59,23 +59,25 @@ body {
 
 .snowflake {
   position: absolute;
-  top: -8%;
-  color: rgba(255, 250, 240, 0.55);
-  font-size: 0.85rem;
+  top: -6%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 250, 245, 0.6);
   user-select: none;
   animation: snowFall linear infinite;
 }
 
 .snowflake:nth-child(1)  { left: 5%;  animation-duration: 14s; animation-delay: -2s; }
-.snowflake:nth-child(2)  { left: 13%; animation-duration: 18s; animation-delay: -9s; color: rgba(242, 201, 125, 0.55); }
+.snowflake:nth-child(2)  { left: 13%; animation-duration: 18s; animation-delay: -9s; background: rgba(242, 201, 125, 0.65); width: 5px; height: 5px; }
 .snowflake:nth-child(3)  { left: 22%; animation-duration: 15s; animation-delay: -5s; }
-.snowflake:nth-child(4)  { left: 31%; animation-duration: 20s; animation-delay: -11s; color: rgba(216, 194, 248, 0.55); }
+.snowflake:nth-child(4)  { left: 31%; animation-duration: 20s; animation-delay: -11s; background: rgba(216, 194, 248, 0.6); width: 5px; height: 5px; }
 .snowflake:nth-child(5)  { left: 41%; animation-duration: 16s; animation-delay: -4s; }
-.snowflake:nth-child(6)  { left: 50%; animation-duration: 19s; animation-delay: -13s; color: rgba(242, 201, 125, 0.55); }
+.snowflake:nth-child(6)  { left: 50%; animation-duration: 19s; animation-delay: -13s; background: rgba(242, 201, 125, 0.65); width: 5px; height: 5px; }
 .snowflake:nth-child(7)  { left: 60%; animation-duration: 14s; animation-delay: -7s; }
-.snowflake:nth-child(8)  { left: 69%; animation-duration: 21s; animation-delay: -3s; color: rgba(216, 194, 248, 0.55); }
+.snowflake:nth-child(8)  { left: 69%; animation-duration: 21s; animation-delay: -3s; background: rgba(216, 194, 248, 0.6); width: 5px; height: 5px; }
 .snowflake:nth-child(9)  { left: 77%; animation-duration: 17s; animation-delay: -10s; }
-.snowflake:nth-child(10) { left: 85%; animation-duration: 15s; animation-delay: -6s; color: rgba(242, 201, 125, 0.55); }
+.snowflake:nth-child(10) { left: 85%; animation-duration: 15s; animation-delay: -6s; background: rgba(242, 201, 125, 0.65); width: 5px; height: 5px; }
 .snowflake:nth-child(11) { left: 92%; animation-duration: 18s; animation-delay: -14s; }
 .snowflake:nth-child(12) { left: 96%; animation-duration: 16s; animation-delay: -1s; }
 
@@ -828,23 +830,33 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 72px;
-  height: 72px;
+  width: 66px;
+  height: 66px;
   margin-bottom: 0.9rem;
   border-radius: 50%;
   background: rgba(158, 27, 50, 0.24);
   border: 1px solid rgba(242, 201, 125, 0.5);
 }
 
-.locked-padlock {
-  font-size: 2rem;
+.locked-ring {
+  position: relative;
+  width: 22px;
+  height: 17px;
+  margin-top: 8px;
+  border-radius: 5px;
+  background: var(--gold-warm);
 }
 
-.locked-heart {
+.locked-ring::before {
+  content: "";
   position: absolute;
-  bottom: -2px;
-  right: -2px;
-  font-size: 1.2rem;
+  left: 4px;
+  top: -10px;
+  width: 14px;
+  height: 12px;
+  border: 3px solid var(--gold-warm);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
 }
 
 .locked-title {
@@ -908,7 +920,10 @@ body {
 
 .celebration-particle {
   position: absolute;
-  font-size: 1.2rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold-warm);
   animation: floatUpBurst 1.15s ease-out forwards;
 }
 
