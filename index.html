@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuestro Calendario de Adviento 💜</title>
+  <meta
+    name="description"
+    content="Calendario de Adviento Navideño Romántico: 31 días de sorpresas, dedicatorias, contadores en vivo y cupones especiales."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Nieve ligera en CSS puro (bajo consumo de RAM y CPU) -->
+  <div class="snow-layer" aria-hidden="true">
+    <span class="snowflake">❄️</span>
+    <span class="snowflake">✦</span>
+    <span class="snowflake">❄️</span>
+    <span class="snowflake">✦</span>
+    <span class="snowflake">❄️</span>
+    <span class="snowflake">✦</span>
+    <span class="snowflake">❄️</span>
+    <span class="snowflake">✦</span>
+    <span class="snowflake">❄️</span>
+    <span class="snowflake">✦</span>
+    <span class="snowflake">❄️</span>
+    <span class="snowflake">✦</span>
+  </div>
+
+  <!-- Barra discreta visible únicamente en modo ?admin=true -->
+  <div id="admin-banner" class="admin-banner" hidden>
+    <div class="admin-banner-content">
+      <span class="admin-badge">✨ Modo Vista Previa Activo</span>
+      <span class="admin-hint">Todos los días están desbloqueados para que puedas revisarlos.</span>
+    </div>
+    <div class="admin-actions">
+      <button type="button" id="admin-reset-btn" class="admin-btn">
+        Reiniciar progreso guardado
+      </button>
+    </div>
+  </div>
+
+  <div class="page-wrapper">
+    <header class="hero-header">
+      <div class="hero-ornament" aria-hidden="true">
+        <span class="ornament-line"></span>
+        <span class="ornament-icon">🎄 ✨ 💜 ✨ 🎁</span>
+        <span class="ornament-line"></span>
+      </div>
+
+      <p class="hero-subtitle-script">Edición Especial de Diciembre</p>
+      <h1 class="hero-title">Nuestro Calendario de Adviento</h1>
+      <p class="hero-description">
+        31 días de cartas, recuerdos, detallitos y cupones hechos con todo mi amor para celebrar la Navidad y recibir el Año Nuevo juntos 💜
+      </p>
+
+      <!-- Resumen de progreso y contador al siguiente regalo -->
+      <section class="status-panel" aria-label="Progreso del calendario">
+        <div class="status-pill">
+          <span class="status-emoji" aria-hidden="true">🎁</span>
+          <span id="status-opened">0 de 31 sorpresas abiertas</span>
+        </div>
+        <div class="status-pill">
+          <span class="status-emoji" aria-hidden="true">🎟️</span>
+          <span id="status-coupons">0 cupones canjeados</span>
+        </div>
+        <div class="status-pill status-pill--countdown">
+          <span class="status-emoji" aria-hidden="true">⏳</span>
+          <span id="status-next-countdown">Calculando siguiente regalo...</span>
+        </div>
+        <div class="status-pill status-pill--date">
+          <span class="status-emoji" aria-hidden="true">🗓️</span>
+          <span id="status-today">Hoy</span>
+        </div>
+      </section>
+    </header>
+
+    <main class="calendar-main">
+      <!-- Mosaico responsivo con tarjetas 2x2, 2x1, 1x2 y 1x1 -->
+      <section
+        id="calendar-grid"
+        class="calendar-grid"
+        aria-label="Días del calendario de adviento del 1 al 31 de diciembre"
+      ></section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Hecho con amor infinito para ti 💜 Feliz Navidad y Próspero Año Nuevo ✨</p>
+    </footer>
+  </div>
+
+  <!-- Ventana modal de sorpresa y cupón (día desbloqueado) -->
+  <div
+    id="surprise-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    hidden
+  >
+    <div class="modal-card modal-card--surprise">
+      <button
+        type="button"
+        class="modal-close"
+        data-close-modal="surprise-modal"
+        aria-label="Cerrar sorpresa"
+      >
+        ✕
+      </button>
+
+      <div class="modal-header-deco">
+        <span id="modal-day-badge" class="modal-day-badge">Día 1 • 1 de Diciembre</span>
+        <span id="modal-category-badge" class="modal-category-badge">💜 Sorpresa</span>
+      </div>
+
+      <h2 id="modal-title" class="modal-title"></h2>
+
+      <div class="modal-letter-box">
+        <p id="modal-message" class="modal-message"></p>
+
+        <div id="modal-extra-box" class="modal-extra-box" hidden>
+          <p id="modal-extra-label" class="modal-extra-label"></p>
+          <p id="modal-extra-text" class="modal-extra-text"></p>
+        </div>
+      </div>
+
+      <!-- Cupón canjeable -->
+      <section class="coupon-ticket" aria-label="Cupón especial del día">
+        <div class="coupon-notch coupon-notch--left" aria-hidden="true"></div>
+        <div class="coupon-notch coupon-notch--right" aria-hidden="true"></div>
+
+        <div class="coupon-header">
+          <span class="coupon-tag">🎟️ CUPÓN ESPECIAL</span>
+          <span id="coupon-status-label" class="coupon-status-label">Disponible</span>
+        </div>
+
+        <p id="modal-coupon-text" class="coupon-text"></p>
+
+        <div class="coupon-footer">
+          <button type="button" id="redeem-coupon-btn" class="redeem-btn">
+            Canjear cupón 💜
+          </button>
+          <p id="coupon-redeemed-note" class="coupon-redeemed-note" hidden></p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Ventana modal cariñosa para días bloqueados por fecha -->
+  <div
+    id="locked-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="locked-modal-title"
+    hidden
+  >
+    <div class="modal-card modal-card--locked">
+      <button
+        type="button"
+        class="modal-close"
+        data-close-modal="locked-modal"
+        aria-label="Cerrar aviso"
+      >
+        ✕
+      </button>
+
+      <div class="locked-icon-wrap" aria-hidden="true">
+        <span class="locked-padlock">🔒</span>
+        <span class="locked-heart">💜</span>
+      </div>
+
+      <h2 id="locked-modal-title" class="locked-title">¡Todavía falta un poquito!</h2>
+      <p id="locked-modal-message" class="locked-message"></p>
+      <p id="locked-modal-countdown" class="locked-countdown-pill"></p>
+      <p id="locked-modal-date" class="locked-date-pill"></p>
+
+      <button
+        type="button"
+        class="locked-ok-btn"
+        data-close-modal="locked-modal"
+      >
+        Esperaré con ilusión 💜
+      </button>
+    </div>
+  </div>
+
+  <!-- Capa ligera de destellos al abrir sorpresa o canjear cupón -->
+  <div id="celebration-layer" class="celebration-layer" aria-hidden="true"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

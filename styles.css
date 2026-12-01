@@ -1,0 +1,986 @@
+/* ==========================================================================
+   Calendario de Adviento Navideño Romántico 💜
+   Paleta festiva: Rojo navideño, Verde pino, Blanco nieve, Dorado y Morado
+   Mosaico Bento (2x2, 2x1, 1x2, 1x1) + Optimizado para bajo consumo de RAM
+   ========================================================================== */
+
+:root {
+  --bg-night: #12101c;
+  --bg-forest: #171c26;
+
+  --red-festive: #9e1b32;
+  --red-deep: #620f1e;
+  --green-pine: #165b3d;
+  --green-deep: #0d3a27;
+  --purple-royal: #6a2ca0;
+  --purple-deep: #3d1663;
+  --white-snow: #fcfaf7;
+  --white-ivory: #efe8f4;
+  --gold-warm: #f2c97d;
+  --gold-bright: #ffe6a8;
+  --gold-deep: #b6812c;
+
+  --text-light: #fdfbff;
+  --text-dark: #2a103b;
+
+  --card-shadow: 0 8px 20px rgba(8, 5, 16, 0.34);
+  --radius-card: 18px;
+  --radius-modal: 24px;
+  --ease-smooth: 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Quicksand", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text-light);
+  background: linear-gradient(165deg, #160f24 0%, #162229 52%, #241226 100%);
+  overflow-x: hidden;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   Nieve ligera en CSS puro (sin canvas ni loops JS pesados)
+   ========================================================================== */
+
+.snow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.snowflake {
+  position: absolute;
+  top: -8%;
+  color: rgba(255, 250, 240, 0.55);
+  font-size: 0.85rem;
+  user-select: none;
+  animation: snowFall linear infinite;
+}
+
+.snowflake:nth-child(1)  { left: 5%;  animation-duration: 14s; animation-delay: -2s; }
+.snowflake:nth-child(2)  { left: 13%; animation-duration: 18s; animation-delay: -9s; color: rgba(242, 201, 125, 0.55); }
+.snowflake:nth-child(3)  { left: 22%; animation-duration: 15s; animation-delay: -5s; }
+.snowflake:nth-child(4)  { left: 31%; animation-duration: 20s; animation-delay: -11s; color: rgba(216, 194, 248, 0.55); }
+.snowflake:nth-child(5)  { left: 41%; animation-duration: 16s; animation-delay: -4s; }
+.snowflake:nth-child(6)  { left: 50%; animation-duration: 19s; animation-delay: -13s; color: rgba(242, 201, 125, 0.55); }
+.snowflake:nth-child(7)  { left: 60%; animation-duration: 14s; animation-delay: -7s; }
+.snowflake:nth-child(8)  { left: 69%; animation-duration: 21s; animation-delay: -3s; color: rgba(216, 194, 248, 0.55); }
+.snowflake:nth-child(9)  { left: 77%; animation-duration: 17s; animation-delay: -10s; }
+.snowflake:nth-child(10) { left: 85%; animation-duration: 15s; animation-delay: -6s; color: rgba(242, 201, 125, 0.55); }
+.snowflake:nth-child(11) { left: 92%; animation-duration: 18s; animation-delay: -14s; }
+.snowflake:nth-child(12) { left: 96%; animation-duration: 16s; animation-delay: -1s; }
+
+@keyframes snowFall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+  }
+  100% {
+    transform: translate3d(16px, 112vh, 0);
+  }
+}
+
+/* ==========================================================================
+   Barra secreta de vista previa (?admin=true)
+   ========================================================================== */
+
+.admin-banner {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding: 0.65rem 1.25rem;
+  background: #1a1029;
+  border-bottom: 1px solid rgba(242, 201, 125, 0.45);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.admin-banner[hidden] {
+  display: none;
+}
+
+.admin-banner-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.72rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--gold-warm), var(--gold-deep));
+  color: #210a38;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.admin-hint {
+  font-size: 0.86rem;
+  color: #ece3f8;
+}
+
+.admin-btn {
+  appearance: none;
+  border: 1px solid rgba(242, 201, 125, 0.55);
+  background: #3d1663;
+  color: var(--gold-bright);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.38rem 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background var(--ease-smooth), transform 0.2s ease;
+}
+
+.admin-btn:hover {
+  background: #58238b;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Estructura principal y Encabezado
+   ========================================================================== */
+
+.page-wrapper {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 1.75rem 1.15rem 2.25rem;
+}
+
+.hero-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 1.85rem;
+  padding: 1.45rem 1.25rem 1.6rem;
+  border-radius: 26px;
+  background: linear-gradient(155deg, rgba(106, 44, 160, 0.28) 0%, rgba(22, 91, 61, 0.26) 50%, rgba(158, 27, 50, 0.26) 100%);
+  background-color: #1f172b;
+  border: 1px solid rgba(242, 201, 125, 0.35);
+  box-shadow: 0 14px 32px rgba(8, 5, 16, 0.4);
+}
+
+.hero-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  width: 100%;
+  max-width: 360px;
+  margin-bottom: 0.5rem;
+}
+
+.ornament-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(242, 201, 125, 0.7), transparent);
+}
+
+.ornament-icon {
+  font-size: 1.05rem;
+  letter-spacing: 0.12em;
+}
+
+.hero-subtitle-script {
+  margin: 0 0 0.2rem;
+  font-family: "Dancing Script", cursive;
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
+  color: var(--gold-warm);
+}
+
+.hero-title {
+  margin: 0 0 0.65rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.1;
+  color: var(--white-snow);
+}
+
+.hero-description {
+  margin: 0 0 1.25rem;
+  max-width: 660px;
+  font-size: clamp(0.94rem, 2vw, 1.05rem);
+  color: rgba(253, 251, 255, 0.88);
+  font-weight: 500;
+}
+
+.status-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.46rem 0.92rem;
+  border-radius: 999px;
+  background: rgba(18, 14, 28, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f6effb;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-pill--countdown {
+  border-color: rgba(242, 201, 125, 0.48);
+  color: var(--gold-bright);
+}
+
+.status-pill--date {
+  border-color: rgba(154, 212, 180, 0.35);
+  color: #dff5e9;
+}
+
+/* ==========================================================================
+   Mosaico Bento Responsivo (2x2, 2x1, 1x2, 1x1)
+   ========================================================================== */
+
+.calendar-main {
+  flex: 1;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: 158px;
+  grid-auto-flow: dense;
+  gap: 0.95rem;
+  width: 100%;
+}
+
+.size-1x1 {
+  grid-column: span 1;
+  grid-row: span 1;
+}
+
+.size-2x1 {
+  grid-column: span 2;
+  grid-row: span 1;
+}
+
+.size-1x2 {
+  grid-column: span 1;
+  grid-row: span 2;
+}
+
+.size-2x2 {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+/* Base de cada tarjeta regalo / sobre */
+.day-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 0.85rem 0.75rem;
+  border-radius: var(--radius-card);
+  border: 1px solid rgba(242, 201, 125, 0.42);
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+  transition: transform var(--ease-smooth), border-color var(--ease-smooth), box-shadow var(--ease-smooth);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.day-card:focus-visible {
+  outline: 3px solid var(--gold-warm);
+  outline-offset: 2px;
+}
+
+.day-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold-bright);
+}
+
+/* ---------------- Temas navideños variados ---------------- */
+
+.theme-red {
+  background: linear-gradient(150deg, var(--red-festive) 0%, var(--red-deep) 100%);
+  color: var(--text-light);
+}
+
+.theme-green {
+  background: linear-gradient(150deg, var(--green-pine) 0%, var(--green-deep) 100%);
+  color: var(--text-light);
+}
+
+.theme-purple {
+  background: linear-gradient(150deg, var(--purple-royal) 0%, var(--purple-deep) 100%);
+  color: var(--text-light);
+}
+
+.theme-gold {
+  background: linear-gradient(150deg, #f3d286 0%, #c89238 100%);
+  color: #271036;
+  border-color: rgba(255, 245, 214, 0.75);
+}
+
+.theme-white {
+  background: linear-gradient(150deg, var(--white-snow) 0%, var(--white-ivory) 100%);
+  color: var(--text-dark);
+  border-color: rgba(212, 165, 86, 0.6);
+}
+
+/* Cinta festiva de regalo y solapa de sobre */
+.day-card--gift::before,
+.day-card--gift::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: rgba(255, 229, 163, 0.16);
+}
+
+.theme-white.day-card--gift::before,
+.theme-white.day-card--gift::after {
+  background: rgba(158, 27, 50, 0.1);
+}
+
+.theme-gold.day-card--gift::before,
+.theme-gold.day-card--gift::after {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.day-card--gift::before {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 12px;
+  transform: translateX(-50%);
+}
+
+.day-card--gift::after {
+  left: 0;
+  right: 0;
+  top: 44%;
+  height: 10px;
+  transform: translateY(-50%);
+}
+
+.day-card--envelope::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.09);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  pointer-events: none;
+}
+
+.theme-white.day-card--envelope::before {
+  background: rgba(106, 44, 160, 0.09);
+}
+
+/* Contenido interno (Flexbox) */
+.card-top,
+.card-center,
+.card-bottom {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.card-top {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.card-month-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.theme-white .card-month-label {
+  color: #8f1d3b;
+}
+
+.theme-gold .card-month-label {
+  color: #48185e;
+}
+
+.card-badge-icon {
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+.card-center {
+  gap: 0.15rem;
+}
+
+.card-number {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 700;
+  font-size: 2.2rem;
+  line-height: 0.95;
+}
+
+.size-2x2 .card-number {
+  font-size: 3.45rem;
+}
+
+.size-2x1 .card-number,
+.size-1x2 .card-number {
+  font-size: 2.7rem;
+}
+
+.card-motif {
+  font-size: 1.05rem;
+}
+
+.size-2x2 .card-motif {
+  font-size: 1.55rem;
+}
+
+.card-subtitle-hint {
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.card-bottom {
+  gap: 0.22rem;
+}
+
+.card-status-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0.22rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.71rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Estados de apertura y contador */
+.day-card.is-available .card-status-chip {
+  background: linear-gradient(135deg, var(--gold-warm), var(--gold-deep));
+  color: #210a38;
+}
+
+.day-card.is-opened .card-status-chip {
+  background: rgba(18, 12, 28, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  color: var(--text-light);
+}
+
+.theme-white.is-opened .card-status-chip,
+.theme-gold.is-opened .card-status-chip {
+  background: rgba(61, 22, 99, 0.14);
+  border-color: rgba(61, 22, 99, 0.28);
+  color: #2b103f;
+}
+
+.day-card.is-locked .card-status-chip {
+  background: rgba(15, 10, 24, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff6e6;
+}
+
+.theme-white.is-locked .card-status-chip,
+.theme-gold.is-locked .card-status-chip {
+  background: rgba(42, 16, 59, 0.14);
+  border: 1px solid rgba(42, 16, 59, 0.25);
+  color: #2a103b;
+}
+
+.day-card.is-locked {
+  opacity: 0.94;
+}
+
+.card-coupon-dot {
+  font-size: 0.68rem;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+.day-card.is-today:not(.is-opened) {
+  box-shadow: var(--card-shadow), 0 0 0 2px var(--gold-bright);
+}
+
+/* Pie de página */
+.site-footer {
+  margin-top: 2rem;
+  text-align: center;
+  color: rgba(243, 235, 255, 0.82);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   Modales (sin backdrop-filter para ahorrar RAM)
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(10, 6, 18, 0.84);
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 1.85rem 1.6rem 1.7rem;
+  border-radius: var(--radius-modal);
+  background: linear-gradient(165deg, #2d1649 0%, #1c102e 100%);
+  border: 1px solid rgba(242, 201, 125, 0.5);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
+}
+
+.modal-close {
+  position: absolute;
+  top: 0.95rem;
+  right: 0.95rem;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(18, 10, 32, 0.7);
+  color: #f6effb;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.modal-close:hover {
+  background: #6a2ca0;
+  border-color: var(--gold-warm);
+}
+
+.modal-header-deco {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-right: 2.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.modal-day-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.78rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--gold-warm), var(--gold-deep));
+  color: #210a38;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.modal-category-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.26rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #efe5fa;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.modal-title {
+  margin: 0 0 1rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.5rem, 3.6vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--white-snow);
+}
+
+.modal-letter-box {
+  padding: 1.15rem 1.2rem;
+  margin-bottom: 1.25rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.modal-message {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #f6effb;
+  white-space: pre-line;
+}
+
+.modal-extra-box {
+  margin-top: 0.95rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 12px;
+  background: rgba(22, 91, 61, 0.28);
+  border: 1px dashed rgba(242, 201, 125, 0.5);
+}
+
+.modal-extra-box[hidden] {
+  display: none;
+}
+
+.modal-extra-label {
+  margin: 0 0 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gold-warm);
+}
+
+.modal-extra-text {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #f4edf9;
+}
+
+/* Ticket / Cupón Canjeable */
+.coupon-ticket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.2rem 1.35rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(158, 27, 50, 0.34) 0%, rgba(106, 44, 160, 0.36) 100%);
+  border: 2px dashed rgba(242, 201, 125, 0.68);
+}
+
+.coupon-notch {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #201233;
+  transform: translateY(-50%);
+}
+
+.coupon-notch--left {
+  left: -10px;
+}
+
+.coupon-notch--right {
+  right: -10px;
+}
+
+.coupon-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.coupon-tag {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold-bright);
+}
+
+.coupon-status-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(242, 201, 125, 0.22);
+  color: var(--gold-bright);
+}
+
+.coupon-status-label.is-redeemed {
+  background: rgba(255, 255, 255, 0.16);
+  color: #f6effb;
+}
+
+.coupon-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.28rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--white-snow);
+}
+
+.coupon-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.redeem-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.82rem 1.2rem;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--gold-warm) 0%, #dfad55 100%);
+  color: #240c3f;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.redeem-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+
+.redeem-btn:disabled,
+.redeem-btn.is-redeemed {
+  background: rgba(106, 44, 160, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #f6effb;
+  cursor: default;
+}
+
+.coupon-redeemed-note {
+  margin: 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--gold-bright);
+  font-weight: 600;
+}
+
+.coupon-redeemed-note[hidden] {
+  display: none;
+}
+
+/* Modal cariñoso de día bloqueado */
+.modal-card--locked {
+  max-width: 430px;
+  align-items: center;
+  text-align: center;
+  padding: 2rem 1.5rem 1.7rem;
+}
+
+.locked-icon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 0.9rem;
+  border-radius: 50%;
+  background: rgba(158, 27, 50, 0.24);
+  border: 1px solid rgba(242, 201, 125, 0.5);
+}
+
+.locked-padlock {
+  font-size: 2rem;
+}
+
+.locked-heart {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  font-size: 1.2rem;
+}
+
+.locked-title {
+  margin: 0 0 0.6rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--white-snow);
+}
+
+.locked-message {
+  margin: 0 0 0.9rem;
+  font-size: 0.96rem;
+  color: #f2e9fa;
+}
+
+.locked-countdown-pill {
+  margin: 0 0 0.6rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(22, 91, 61, 0.45);
+  border: 1px solid rgba(154, 212, 180, 0.45);
+  color: #e4faee;
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.locked-date-pill {
+  margin: 0 0 1.2rem;
+  padding: 0.38rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(242, 201, 125, 0.16);
+  border: 1px solid rgba(242, 201, 125, 0.45);
+  color: var(--gold-bright);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.locked-ok-btn {
+  appearance: none;
+  border: 1px solid rgba(242, 201, 125, 0.5);
+  background: linear-gradient(135deg, var(--purple-royal), var(--red-festive));
+  color: var(--white-snow);
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 700;
+  padding: 0.72rem 1.45rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* Partículas ligeras de celebración */
+.celebration-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  overflow: hidden;
+}
+
+.celebration-particle {
+  position: absolute;
+  font-size: 1.2rem;
+  animation: floatUpBurst 1.15s ease-out forwards;
+}
+
+@keyframes floatUpBurst {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--tx, 0px), var(--ty, -100px), 0) scale(1.2);
+  }
+}
+
+/* ==========================================================================
+   Diseño Responsivo (iPad y Celular) manteniendo 2x2, 2x1, 1x2 y 1x1
+   ========================================================================== */
+
+@media (max-width: 1023px) {
+  .calendar-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 148px;
+    gap: 0.85rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .page-wrapper {
+    padding: 1.1rem 0.8rem 1.85rem;
+  }
+
+  .hero-header {
+    padding: 1.15rem 0.9rem 1.3rem;
+    margin-bottom: 1.25rem;
+    border-radius: 20px;
+  }
+
+  .status-pill {
+    width: 100%;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+
+  .calendar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 140px;
+    gap: 0.72rem;
+  }
+
+  .day-card {
+    padding: 0.72rem 0.58rem;
+  }
+
+  .card-status-chip {
+    font-size: 0.66rem;
+    padding: 0.2rem 0.45rem;
+  }
+
+  .modal-card {
+    padding: 1.45rem 1.15rem 1.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-layer {
+    display: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
