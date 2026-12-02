@@ -38,13 +38,12 @@ window.ADVENT_DAYS = [
     size: "1x2",
     colorTheme: "red",
     cardType: "envelope",
-    category: "Regalito Digital",
-    title: "La banda sonora de nuestro diciembre",
-    message:
-      "Hoy pensé en lo bonito que suena el mundo cuando estás cerca. Aquí te dejo una idea de playlist con canciones suaves, navideñas y románticas para escuchar juntos mientras nos abrazamos.",
-    coupon: "Vale por elegir la música de nuestro próximo paseo o noche tranquila.",
-    extraLabel: "Idea fácil de reemplazar",
-    extraText: "Pega aquí el enlace a tu playlist de Spotify/YouTube Music o escribe 3 canciones que te recuerden a ella."
+    viewType: "artwork",
+    phrase: "Eres el solecito que ilumina y da vida a toda mi galaxia",
+    imageSrc: "img/dia2-dibujo.jpg",
+    imageAlt: "Dibujo de galaxia morada con un corazón que dice Tu, Mercurio, Venus, Tierra, Luna y estrellas",
+    downloadFilename: "dibujito-galaxia-dia2.jpg",
+    downloadLabel: "descargar dibujito 💜"
   },
   {
     day: 3,

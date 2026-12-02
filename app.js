@@ -44,6 +44,12 @@
   const statusTodayEl = document.getElementById("status-today");
 
   const surpriseModal = document.getElementById("surprise-modal");
+  const surpriseModalCard = document.getElementById("surprise-modal-card");
+  const standardSurpriseView = document.getElementById("standard-surprise-view");
+  const artworkSurpriseView = document.getElementById("artwork-surprise-view");
+  const artworkPhrase = document.getElementById("artwork-phrase");
+  const artworkImage = document.getElementById("artwork-image");
+  const artworkDownloadBtn = document.getElementById("artwork-download-btn");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -401,21 +407,41 @@
   function openSurpriseModal(item) {
     activeDayNumber = item.day;
 
-    modalDayBadge.textContent = `Día ${item.day} • ${item.day} de Diciembre`;
-    modalCategoryBadge.textContent = item.category || "Sorpresa";
-    modalTitle.textContent = item.title;
-    modalMessage.textContent = item.message;
-    modalCouponText.textContent = item.coupon;
+    if (item.viewType === "artwork") {
+      surpriseModalCard.classList.add("is-artwork-mode");
+      surpriseModal.setAttribute("aria-labelledby", "artwork-phrase");
+      standardSurpriseView.hidden = true;
+      artworkSurpriseView.hidden = false;
 
-    if (item.extraText) {
-      modalExtraBox.hidden = false;
-      modalExtraLabel.textContent = item.extraLabel || "Detalle especial";
-      modalExtraText.textContent = item.extraText;
+      artworkPhrase.textContent = item.phrase || "";
+      artworkImage.src = item.imageSrc || "";
+      artworkImage.alt = item.imageAlt || "Dibujo especial";
+      artworkDownloadBtn.href = item.imageSrc || "#";
+      artworkDownloadBtn.setAttribute("download", item.downloadFilename || "dibujito.jpg");
+      artworkDownloadBtn.textContent = item.downloadLabel || "descargar dibujito 💜";
     } else {
-      modalExtraBox.hidden = true;
+      surpriseModalCard.classList.remove("is-artwork-mode");
+      surpriseModal.setAttribute("aria-labelledby", "modal-title");
+      artworkSurpriseView.hidden = true;
+      standardSurpriseView.hidden = false;
+
+      modalDayBadge.textContent = `Día ${item.day} • ${item.day} de Diciembre`;
+      modalCategoryBadge.textContent = item.category || "Sorpresa";
+      modalTitle.textContent = item.title;
+      modalMessage.textContent = item.message;
+      modalCouponText.textContent = item.coupon;
+
+      if (item.extraText) {
+        modalExtraBox.hidden = false;
+        modalExtraLabel.textContent = item.extraLabel || "Detalle especial";
+        modalExtraText.textContent = item.extraText;
+      } else {
+        modalExtraBox.hidden = true;
+      }
+
+      syncCouponUI(item.day);
     }
 
-    syncCouponUI(item.day);
     surpriseModal.hidden = false;
     document.body.style.overflow = "hidden";
   }
@@ -472,6 +498,7 @@
     }
     if (modalEl === surpriseModal) {
       activeDayNumber = null;
+      surpriseModalCard.classList.remove("is-artwork-mode");
     }
     if (modalEl === lockedModal) {
       activeLockedDay = null;

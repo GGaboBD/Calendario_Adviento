@@ -92,7 +92,7 @@
     aria-labelledby="modal-title"
     hidden
   >
-    <div class="modal-card modal-card--surprise">
+    <div id="surprise-modal-card" class="modal-card modal-card--surprise">
       <button
         type="button"
         class="modal-close"
@@ -102,41 +102,62 @@
         ×
       </button>
 
-      <div class="modal-header-deco">
-        <span id="modal-day-badge" class="modal-day-badge">Día 1 • 1 de Diciembre</span>
-        <span id="modal-category-badge" class="modal-category-badge">Sorpresa</span>
+      <!-- Vista estándar (días con dedicatoria y cupón) -->
+      <div id="standard-surprise-view" class="standard-surprise-view">
+        <div class="modal-header-deco">
+          <span id="modal-day-badge" class="modal-day-badge">Día 1 • 1 de Diciembre</span>
+          <span id="modal-category-badge" class="modal-category-badge">Sorpresa</span>
+        </div>
+
+        <h2 id="modal-title" class="modal-title"></h2>
+
+        <div class="modal-letter-box">
+          <p id="modal-message" class="modal-message"></p>
+
+          <div id="modal-extra-box" class="modal-extra-box" hidden>
+            <p id="modal-extra-label" class="modal-extra-label"></p>
+            <p id="modal-extra-text" class="modal-extra-text"></p>
+          </div>
+        </div>
+
+        <!-- Cupón canjeable -->
+        <section class="coupon-ticket" aria-label="Cupón especial del día">
+          <div class="coupon-notch coupon-notch--left" aria-hidden="true"></div>
+          <div class="coupon-notch coupon-notch--right" aria-hidden="true"></div>
+
+          <div class="coupon-header">
+            <span class="coupon-tag">CUPÓN ESPECIAL</span>
+            <span id="coupon-status-label" class="coupon-status-label">Disponible</span>
+          </div>
+
+          <p id="modal-coupon-text" class="coupon-text"></p>
+
+          <div class="coupon-footer">
+            <button type="button" id="redeem-coupon-btn" class="redeem-btn">
+              Canjear cupón
+            </button>
+            <p id="coupon-redeemed-note" class="coupon-redeemed-note" hidden></p>
+          </div>
+        </section>
       </div>
 
-      <h2 id="modal-title" class="modal-title"></h2>
+      <!-- Vista especial de dibujo / galaxia (Día 2) -->
+      <div id="artwork-surprise-view" class="artwork-surprise-view" hidden>
+        <p id="artwork-phrase" class="artwork-phrase"></p>
 
-      <div class="modal-letter-box">
-        <p id="modal-message" class="modal-message"></p>
-
-        <div id="modal-extra-box" class="modal-extra-box" hidden>
-          <p id="modal-extra-label" class="modal-extra-label"></p>
-          <p id="modal-extra-text" class="modal-extra-text"></p>
+        <div class="artwork-frame">
+          <img id="artwork-image" class="artwork-image" src="" alt="" decoding="async" />
         </div>
+
+        <a
+          id="artwork-download-btn"
+          class="artwork-download-btn"
+          href="img/dia2-dibujo.jpg"
+          download="dibujito-galaxia-dia2.jpg"
+        >
+          descargar dibujito 💜
+        </a>
       </div>
-
-      <!-- Cupón canjeable -->
-      <section class="coupon-ticket" aria-label="Cupón especial del día">
-        <div class="coupon-notch coupon-notch--left" aria-hidden="true"></div>
-        <div class="coupon-notch coupon-notch--right" aria-hidden="true"></div>
-
-        <div class="coupon-header">
-          <span class="coupon-tag">CUPÓN ESPECIAL</span>
-          <span id="coupon-status-label" class="coupon-status-label">Disponible</span>
-        </div>
-
-        <p id="modal-coupon-text" class="coupon-text"></p>
-
-        <div class="coupon-footer">
-          <button type="button" id="redeem-coupon-btn" class="redeem-btn">
-            Canjear cupón
-          </button>
-          <p id="coupon-redeemed-note" class="coupon-redeemed-note" hidden></p>
-        </div>
-      </section>
     </div>
   </div>
 
