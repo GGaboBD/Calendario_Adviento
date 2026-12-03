@@ -50,11 +50,15 @@ window.ADVENT_DAYS = [
     size: "2x1",
     colorTheme: "green",
     cardType: "gift",
-    category: "Cita Acogedora",
-    title: "Un respiro calentito para tu día",
-    message:
-      "Incluso en los días más ocupados quiero recordarte que mereces calma, mimo y algo delicioso que te abrace por dentro. Hoy te mando un abrazo gigante de esos que recargan el alma.",
-    coupon: "Vale por tu bebida caliente favorita (chocolate, café o té) preparada o invitada por mí."
+    viewType: "story",
+    badge: "3 de Diciembre",
+    songLabel: "Mama Drama — The Neighbourhood",
+    imageSrc: "img/IMG_3505.JPG",
+    imageAlt: "Mi primera canción de 2026: Mama Drama de The Neighbourhood, el 1 de enero a las 12:01 a.m.",
+    paragraphs: [
+      "El 1 de enero a las 12:01 am, cuando aun no nos reencontrabamos, decidí darle la bienvenida al 2026 escuchando *Mama Drama* de The Neighbourhood. Su ritmo bonito basto para atraparme en una nostalgia taaaaan dulce, recordándome muchas veces de lo feliz que fui a tu lado, lo lindo que se sentía compartir mis dias contigo y lo bonito que era tenerte en mi vida...",
+      "Como iniciaba este año de 2026, luego del pesado año de 2025, pedia a Diosito que me permitiera lograr notas increibles, pero aparte de todo lo academico que ya es costumbre JHASJHHJASHJA pedia experiencias inolvidables, risas, momentos bonitos de vida plena, pero sobre todo, luego de experiencias agotadoras, pedia a Diosito que pusiera frente a mi, al amor de mi vida, y la cancion de The NBHD era indirectamente la forma de llamarte a ti como el amor de mi vida, porque de ello no tengo ningun tipo de duda, desde que nos conocimos en un recreo de septiembre de 2023 hasta hoy, miercoles 2 de diciembre de 2026... noche de diciembre en la que escribo el regalito para el dia 3 jsjsjs y hasta el dia infinito del mes infinito del año infinito, seguire pensando exactamente lo mismo, pues nunca hubo ni habra una chica con una sonrisa y corazon mas dulce y bello como el tuyo... y por ello, te amo Andreita, te ame y amaba aquel recreo de 2023, te amo muchisimo en esta noche de diciembre y te amare mañana y toda mi vida para siempre con toda mi alma..."
+    ]
   },
   {
     day: 4,

@@ -50,6 +50,11 @@
   const artworkPhrase = document.getElementById("artwork-phrase");
   const artworkImage = document.getElementById("artwork-image");
   const artworkDownloadBtn = document.getElementById("artwork-download-btn");
+  const storySurpriseView = document.getElementById("story-surprise-view");
+  const storyDateBadge = document.getElementById("story-date-badge");
+  const storySongBadge = document.getElementById("story-song-badge");
+  const storyImage = document.getElementById("story-image");
+  const storyLetterBox = document.getElementById("story-letter-box");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -404,13 +409,33 @@
     }
   }
 
+  function buildStoryParagraph(text) {
+    const p = document.createElement("p");
+    p.className = "story-paragraph";
+    const parts = String(text).split(/(\*[^*]+\*)/g);
+    parts.forEach((part) => {
+      if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+        const em = document.createElement("em");
+        em.className = "story-song-em";
+        em.textContent = part.slice(1, -1);
+        p.appendChild(em);
+      } else if (part) {
+        p.appendChild(document.createTextNode(part));
+      }
+    });
+    return p;
+  }
+
   function openSurpriseModal(item) {
     activeDayNumber = item.day;
+    surpriseModalCard.classList.remove("is-artwork-mode", "is-story-mode");
+    standardSurpriseView.hidden = true;
+    artworkSurpriseView.hidden = true;
+    storySurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
       surpriseModal.setAttribute("aria-labelledby", "artwork-phrase");
-      standardSurpriseView.hidden = true;
       artworkSurpriseView.hidden = false;
 
       artworkPhrase.textContent = item.phrase || "";
@@ -419,10 +444,23 @@
       artworkDownloadBtn.href = item.imageSrc || "#";
       artworkDownloadBtn.setAttribute("download", item.downloadFilename || "dibujito.jpg");
       artworkDownloadBtn.textContent = item.downloadLabel || "descargar dibujito 💜";
+    } else if (item.viewType === "story") {
+      surpriseModalCard.classList.add("is-story-mode");
+      surpriseModal.setAttribute("aria-labelledby", "story-song-badge");
+      storySurpriseView.hidden = false;
+
+      storyDateBadge.textContent = item.badge || `${item.day} de Diciembre`;
+      storySongBadge.textContent = item.songLabel || "";
+      storyImage.src = item.imageSrc || "";
+      storyImage.alt = item.imageAlt || "Recuerdo especial";
+
+      storyLetterBox.innerHTML = "";
+      const list = Array.isArray(item.paragraphs) ? item.paragraphs : [item.message || ""];
+      list.forEach((paragraphText) => {
+        storyLetterBox.appendChild(buildStoryParagraph(paragraphText));
+      });
     } else {
-      surpriseModalCard.classList.remove("is-artwork-mode");
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
-      artworkSurpriseView.hidden = true;
       standardSurpriseView.hidden = false;
 
       modalDayBadge.textContent = `Día ${item.day} • ${item.day} de Diciembre`;
@@ -443,6 +481,7 @@
     }
 
     surpriseModal.hidden = false;
+    surpriseModalCard.scrollTop = 0;
     document.body.style.overflow = "hidden";
   }
 
@@ -498,7 +537,7 @@
     }
     if (modalEl === surpriseModal) {
       activeDayNumber = null;
-      surpriseModalCard.classList.remove("is-artwork-mode");
+      surpriseModalCard.classList.remove("is-artwork-mode", "is-story-mode");
     }
     if (modalEl === lockedModal) {
       activeLockedDay = null;
