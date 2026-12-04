@@ -172,6 +172,34 @@
 
         <div id="story-letter-box" class="story-letter-box"></div>
       </div>
+
+      <!-- Vista especial de ahorcado con intentos infinitos (Día 4) -->
+      <div id="hangman-surprise-view" class="hangman-surprise-view" hidden>
+        <div class="hangman-header">
+          <span id="hangman-badge" class="hangman-badge">4 de Diciembre • Intentos infinitos</span>
+          <span id="hangman-progress-pill" class="hangman-progress-pill">0 / 20 letras</span>
+        </div>
+
+        <p id="hangman-feedback" class="hangman-feedback" aria-live="polite">
+          Toca las letras para descubrir el mensajito secreto
+        </p>
+
+        <div id="hangman-board" class="hangman-board" aria-label="Frase por descifrar"></div>
+
+        <div id="hangman-keyboard" class="hangman-keyboard" aria-label="Teclado de letras"></div>
+
+        <div class="hangman-actions">
+          <button type="button" id="hangman-reset-btn" class="hangman-btn hangman-btn--secondary">
+            Reiniciar juego
+          </button>
+          <button type="button" id="hangman-download-btn" class="hangman-btn hangman-btn--primary" disabled>
+            Descifra la frase para descargar
+          </button>
+          <button type="button" id="hangman-admin-solve-btn" class="hangman-btn hangman-btn--admin" hidden>
+            Completar (Admin)
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 

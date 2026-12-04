@@ -55,6 +55,15 @@
   const storySongBadge = document.getElementById("story-song-badge");
   const storyImage = document.getElementById("story-image");
   const storyLetterBox = document.getElementById("story-letter-box");
+  const hangmanSurpriseView = document.getElementById("hangman-surprise-view");
+  const hangmanBadge = document.getElementById("hangman-badge");
+  const hangmanProgressPill = document.getElementById("hangman-progress-pill");
+  const hangmanFeedback = document.getElementById("hangman-feedback");
+  const hangmanBoard = document.getElementById("hangman-board");
+  const hangmanKeyboard = document.getElementById("hangman-keyboard");
+  const hangmanResetBtn = document.getElementById("hangman-reset-btn");
+  const hangmanDownloadBtn = document.getElementById("hangman-download-btn");
+  const hangmanAdminSolveBtn = document.getElementById("hangman-admin-solve-btn");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -77,6 +86,8 @@
 
   let activeDayNumber = null;
   let activeLockedDay = null;
+  let activeHangmanItem = null;
+  let lastHangmanMissIndex = -1;
   let state = loadState();
   let countdownTargets = [];
   let countdownTimerId = null;
@@ -86,7 +97,7 @@
   // --------------------------------------------------------------------------
 
   function loadState() {
-    const fallback = { openedDays: [], redeemedCoupons: {} };
+    const fallback = { openedDays: [], redeemedCoupons: {}, hangmanGuessed: [] };
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return fallback;
@@ -98,7 +109,10 @@
         redeemedCoupons:
           parsed.redeemedCoupons && typeof parsed.redeemedCoupons === "object"
             ? parsed.redeemedCoupons
-            : {}
+            : {},
+        hangmanGuessed: Array.isArray(parsed.hangmanGuessed)
+          ? parsed.hangmanGuessed.filter((ch) => typeof ch === "string" && ch.length === 1)
+          : []
       };
     } catch (error) {
       return fallback;
@@ -426,12 +440,272 @@
     return p;
   }
 
+  const HANGMAN_ALPHABET = [
+    "A", "B", "C", "D", "E", "F", "G", "H", "I",
+    "J", "K", "L", "M", "N", "Ñ", "O", "P", "Q",
+    "R", "S", "T", "U", "V", "W", "X", "Y", "Z"
+  ];
+
+  function getHangmanUniqueLetters(phrase) {
+    const set = new Set();
+    for (const ch of phrase.toUpperCase()) {
+      if (ch !== " ") set.add(ch);
+    }
+    return Array.from(set);
+  }
+
+  function isHangmanSolved(item) {
+    const uniqueLetters = getHangmanUniqueLetters(item.phrase || "");
+    return uniqueLetters.length > 0 && uniqueLetters.every((ch) => state.hangmanGuessed.includes(ch));
+  }
+
+  function setHangmanFeedback(text, tone) {
+    hangmanFeedback.textContent = text;
+    hangmanFeedback.classList.remove("is-miss", "is-hit", "is-won");
+    if (tone) {
+      hangmanFeedback.classList.add(tone);
+    }
+  }
+
+  function pickRandomMissMessage(item) {
+    const messages = Array.isArray(item.missMessages) ? item.missMessages : [];
+    if (messages.length === 0) return "Intenta con otra letra";
+    if (messages.length === 1) return messages[0];
+
+    let index = Math.floor(Math.random() * messages.length);
+    if (index === lastHangmanMissIndex) {
+      index = (index + 1 + Math.floor(Math.random() * (messages.length - 1))) % messages.length;
+    }
+    lastHangmanMissIndex = index;
+    return messages[index];
+  }
+
+  function renderHangmanGame(item) {
+    const phrase = (item.phrase || "").toUpperCase();
+    const uniqueLetters = getHangmanUniqueLetters(phrase);
+    const foundCount = uniqueLetters.filter((ch) => state.hangmanGuessed.includes(ch)).length;
+    const solved = foundCount === uniqueLetters.length && uniqueLetters.length > 0;
+
+    hangmanBadge.textContent = item.badge || "4 de Diciembre • Intentos infinitos";
+    hangmanProgressPill.textContent = `${foundCount} / ${uniqueLetters.length} letras`;
+
+    // Renderizar palabras sin partir letras entre líneas
+    hangmanBoard.innerHTML = "";
+    const boardFragment = document.createDocumentFragment();
+    phrase.split(" ").forEach((word) => {
+      const wordEl = document.createElement("span");
+      wordEl.className = "hangman-word";
+      for (const ch of word) {
+        const slotEl = document.createElement("span");
+        const isRevealed = state.hangmanGuessed.includes(ch);
+        slotEl.className = isRevealed ? "hangman-slot is-revealed" : "hangman-slot";
+        slotEl.textContent = isRevealed ? ch : "_";
+        wordEl.appendChild(slotEl);
+      }
+      boardFragment.appendChild(wordEl);
+    });
+    hangmanBoard.appendChild(boardFragment);
+
+    // Renderizar miniteclado
+    hangmanKeyboard.innerHTML = "";
+    const keyFragment = document.createDocumentFragment();
+    HANGMAN_ALPHABET.forEach((letter) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hangman-key";
+      btn.textContent = letter;
+      btn.dataset.letter = letter;
+
+      const alreadyUsed = state.hangmanGuessed.includes(letter);
+      if (alreadyUsed) {
+        btn.disabled = true;
+        btn.classList.add(phrase.includes(letter) ? "is-hit" : "is-miss");
+      } else if (solved) {
+        btn.disabled = true;
+      }
+
+      btn.addEventListener("click", () => handleHangmanGuess(letter));
+      keyFragment.appendChild(btn);
+    });
+    hangmanKeyboard.appendChild(keyFragment);
+
+    if (solved) {
+      hangmanDownloadBtn.disabled = false;
+      hangmanDownloadBtn.textContent = "Descargar frase 💜";
+    } else {
+      hangmanDownloadBtn.disabled = true;
+      hangmanDownloadBtn.textContent = "Descifra la frase para descargar";
+    }
+
+    if (hangmanAdminSolveBtn) {
+      hangmanAdminSolveBtn.hidden = !isAdminMode || solved;
+    }
+  }
+
+  function handleHangmanGuess(letter) {
+    if (!activeHangmanItem) return;
+    const upper = letter.toUpperCase();
+    if (state.hangmanGuessed.includes(upper) || isHangmanSolved(activeHangmanItem)) return;
+
+    state.hangmanGuessed.push(upper);
+    saveState();
+
+    const phrase = (activeHangmanItem.phrase || "").toUpperCase();
+    const isHit = phrase.includes(upper);
+
+    renderHangmanGame(activeHangmanItem);
+
+    if (isHangmanSolved(activeHangmanItem)) {
+      setHangmanFeedback("¡Lo lograste, Andreita! Descubriste todo el mensajito 💜", "is-won");
+      launchCelebrationBurst(14);
+    } else if (isHit) {
+      setHangmanFeedback("¡Esa letra sí está! Vas súper bien", "is-hit");
+    } else {
+      setHangmanFeedback(pickRandomMissMessage(activeHangmanItem), "is-miss");
+    }
+  }
+
+  function wrapCanvasLines(ctx, text, maxWidth) {
+    const words = text.split(" ");
+    const lines = [];
+    let current = "";
+    words.forEach((word) => {
+      const candidate = current ? `${current} ${word}` : word;
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        current = candidate;
+      } else {
+        if (current) lines.push(current);
+        current = word;
+      }
+    });
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  function downloadFramedPhrase(phrase) {
+    const canvas = document.createElement("canvas");
+    const width = 1080;
+    const height = 1350;
+    canvas.width = width;
+    canvas.height = height;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // Fondo claro cálido y lavanda
+    const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+    bgGrad.addColorStop(0, "#FFFDFB");
+    bgGrad.addColorStop(0.5, "#F7EFFB");
+    bgGrad.addColorStop(1, "#FDF2F5");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Resplandores suaves en esquinas
+    const glowTop = ctx.createRadialGradient(220, 220, 40, 220, 220, 440);
+    glowTop.addColorStop(0, "rgba(232, 212, 248, 0.55)");
+    glowTop.addColorStop(1, "rgba(232, 212, 248, 0)");
+    ctx.fillStyle = glowTop;
+    ctx.fillRect(0, 0, width, height);
+
+    const glowBottom = ctx.createRadialGradient(860, 1120, 40, 860, 1120, 460);
+    glowBottom.addColorStop(0, "rgba(247, 224, 174, 0.45)");
+    glowBottom.addColorStop(1, "rgba(247, 224, 174, 0)");
+    ctx.fillStyle = glowBottom;
+    ctx.fillRect(0, 0, width, height);
+
+    // Marco doble dorado elegante
+    ctx.strokeStyle = "#D4A34B";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(56, 56, width - 112, height - 112);
+
+    ctx.strokeStyle = "rgba(212, 163, 75, 0.55)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(76, 76, width - 152, height - 152);
+
+    // Destellos / rombos dorados en las 4 esquinas
+    const corners = [
+      [76, 76],
+      [width - 76, 76],
+      [76, height - 76],
+      [width - 76, height - 76]
+    ];
+    ctx.fillStyle = "#C9933B";
+    corners.forEach(([cx, cy]) => {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 12);
+      ctx.lineTo(cx + 12, cy);
+      ctx.lineTo(cx, cy + 12);
+      ctx.lineTo(cx - 12, cy);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Encabezado del marco
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#B37D28";
+    ctx.font = '600 30px "Quicksand", Georgia, sans-serif';
+    ctx.fillText("4 DE DICIEMBRE", width / 2, 195);
+
+    // Línea divisoria superior
+    const lineGrad = ctx.createLinearGradient(width / 2 - 180, 0, width / 2 + 180, 0);
+    lineGrad.addColorStop(0, "rgba(212, 163, 75, 0)");
+    lineGrad.addColorStop(0.5, "#D4A34B");
+    lineGrad.addColorStop(1, "rgba(212, 163, 75, 0)");
+    ctx.fillStyle = lineGrad;
+    ctx.fillRect(width / 2 - 180, 225, 360, 2.5);
+
+    // Frase principal centrada
+    ctx.fillStyle = "#3B1B57";
+    ctx.font = '700 54px "Cormorant Garamond", Georgia, serif';
+    const lines = wrapCanvasLines(ctx, phrase, width - 250);
+    const lineHeight = 80;
+    const blockHeight = lines.length * lineHeight;
+    let startY = (height - blockHeight) / 2 + 30;
+
+    lines.forEach((line) => {
+      ctx.fillText(line, width / 2, startY);
+      startY += lineHeight;
+    });
+
+    // Pie romántico
+    ctx.fillStyle = lineGrad;
+    ctx.fillRect(width / 2 - 150, height - 245, 300, 2.5);
+
+    ctx.fillStyle = "#6A2CA0";
+    ctx.font = '700 36px "Quicksand", Georgia, sans-serif';
+    ctx.fillText("Para ti, Andreita 💜", width / 2, height - 175);
+
+    const triggerDownload = (url, shouldRevoke) => {
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "mensaje-dia4-andreita.png";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      if (shouldRevoke) {
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    };
+
+    if (canvas.toBlob) {
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const objectUrl = URL.createObjectURL(blob);
+        triggerDownload(objectUrl, true);
+      }, "image/png");
+    } else {
+      triggerDownload(canvas.toDataURL("image/png"), false);
+    }
+  }
+
   function openSurpriseModal(item) {
     activeDayNumber = item.day;
-    surpriseModalCard.classList.remove("is-artwork-mode", "is-story-mode");
+    activeHangmanItem = null;
+    surpriseModalCard.classList.remove("is-artwork-mode", "is-story-mode", "is-hangman-mode");
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
     storySurpriseView.hidden = true;
+    hangmanSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -459,6 +733,18 @@
       list.forEach((paragraphText) => {
         storyLetterBox.appendChild(buildStoryParagraph(paragraphText));
       });
+    } else if (item.viewType === "hangman") {
+      activeHangmanItem = item;
+      surpriseModalCard.classList.add("is-hangman-mode");
+      surpriseModal.setAttribute("aria-labelledby", "hangman-badge");
+      hangmanSurpriseView.hidden = false;
+
+      if (isHangmanSolved(item)) {
+        setHangmanFeedback("¡Lo lograste, Andreita! Descubriste todo el mensajito 💜", "is-won");
+      } else {
+        setHangmanFeedback("Toca las letras para descubrir el mensajito secreto", null);
+      }
+      renderHangmanGame(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -537,11 +823,36 @@
     }
     if (modalEl === surpriseModal) {
       activeDayNumber = null;
-      surpriseModalCard.classList.remove("is-artwork-mode", "is-story-mode");
+      activeHangmanItem = null;
+      surpriseModalCard.classList.remove("is-artwork-mode", "is-story-mode", "is-hangman-mode");
     }
     if (modalEl === lockedModal) {
       activeLockedDay = null;
     }
+  }
+
+  hangmanResetBtn.addEventListener("click", () => {
+    if (!activeHangmanItem) return;
+    state.hangmanGuessed = [];
+    lastHangmanMissIndex = -1;
+    saveState();
+    setHangmanFeedback("Juego reiniciado. ¡Tú puedes, Andreita!", null);
+    renderHangmanGame(activeHangmanItem);
+  });
+
+  hangmanDownloadBtn.addEventListener("click", () => {
+    if (!activeHangmanItem || !isHangmanSolved(activeHangmanItem)) return;
+    downloadFramedPhrase(activeHangmanItem.phrase || "");
+  });
+
+  if (hangmanAdminSolveBtn) {
+    hangmanAdminSolveBtn.addEventListener("click", () => {
+      if (!isAdminMode || !activeHangmanItem) return;
+      state.hangmanGuessed = getHangmanUniqueLetters(activeHangmanItem.phrase || "");
+      saveState();
+      setHangmanFeedback("¡Lo lograste, Andreita! Descubriste todo el mensajito 💜", "is-won");
+      renderHangmanGame(activeHangmanItem);
+    });
   }
 
   redeemCouponBtn.addEventListener("click", () => {
@@ -571,6 +882,21 @@
     if (event.key === "Escape") {
       closeModal(surpriseModal);
       closeModal(lockedModal);
+      return;
+    }
+
+    if (
+      activeHangmanItem &&
+      !surpriseModal.hidden &&
+      !hangmanSurpriseView.hidden &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey
+    ) {
+      const upper = event.key.toUpperCase();
+      if (HANGMAN_ALPHABET.includes(upper)) {
+        handleHangmanGuess(upper);
+      }
     }
   });
 
@@ -581,7 +907,7 @@
   if (isAdminMode && adminBanner) {
     adminBanner.hidden = false;
     adminResetBtn.addEventListener("click", () => {
-      state = { openedDays: [], redeemedCoupons: {} };
+      state = { openedDays: [], redeemedCoupons: {}, hangmanGuessed: [] };
       saveState();
       renderCalendar();
       adminResetBtn.textContent = "Progreso reiniciado";

@@ -65,11 +65,34 @@ window.ADVENT_DAYS = [
     size: "1x1",
     colorTheme: "white",
     cardType: "envelope",
-    category: "Cartita Corta",
-    title: "Tres cosas que amo de tu sonrisa",
-    message:
-      "1. Cómo ilumina cualquier lugar al instante.\n2. Cómo me calma incluso sin decir palabras.\n3. Cómo hace que todo valga la pena.\n\nNunca dejes de sonreír así, mi lugar favorito en el mundo eres tú.",
-    coupon: "Vale por 10 minutos de cumplidos sinceros y apapachos sin interrupciones."
+    viewType: "hangman",
+    badge: "4 de Diciembre • Intentos infinitos",
+    phrase:
+      "TE AMO MUCHISIMO GRACIAS POR SER MI LUGAR SEGURO MI PERSONA FAVORITA Y LO MAS BONITO DE TODOS MIS DIAS",
+    missMessages: [
+      "Esa letra no está hoy pero tú sigue que ya casi la armas mi niña",
+      "Nop esa no iba aquí... tú puedes Andreita!!!!!",
+      "Casi le atinas pero prueba con otra letra",
+      "Esa se quedó fuera pero vas súper bien mi Andreita",
+      "Tranquiiiiii tienes intentos infinitos, tan infinitos como mi amor por ti y solo para ti mi niña",
+      "No es esa pero me encanta verte intentarlo siempre sin rendirte Andreita",
+      "Frío frío... intenta con otra muejejejeje",
+      "Ups, esa no era pero no te rindas!! que el mensaje vale la pena mi Andreita",
+      "Te doy permiso de seguir adivinando todas las veces que quieras mi Andreita",
+      "Error de cálculo recalibrando ruta... intenta otra letra mi niña",
+      "JAJAJSHJHASJHAS amo escribir estos mensajes",
+      "Muejejeje",
+      "No adivinaras 😌",
+      "JASJHHJSA entre tanto mensaje que escribi, capaz no sale este",
+      "67",
+      "te amo 💜",
+      "No te rindaaaas",
+      "Sera un mensajito tan dulce como tu",
+      "<3",
+      "me quede sin ideas de mensajes... BONITA 🥰",
+      "QUE GUAPA TE VEEEES 😍",
+      "Ahora me debes un abrazito muejejejej 😌"
+    ]
   },
   {
     day: 5,
