@@ -517,9 +517,10 @@
       btn.dataset.letter = letter;
 
       const alreadyUsed = state.hangmanGuessed.includes(letter);
+      const isHit = phrase.includes(letter);
       if (alreadyUsed) {
-        btn.disabled = true;
-        btn.classList.add(phrase.includes(letter) ? "is-hit" : "is-miss");
+        btn.classList.add(isHit ? "is-hit" : "is-miss");
+        btn.disabled = isHit || solved;
       } else if (solved) {
         btn.disabled = true;
       }
@@ -543,17 +544,19 @@
   }
 
   function handleHangmanGuess(letter) {
-    if (!activeHangmanItem) return;
+    if (!activeHangmanItem || isHangmanSolved(activeHangmanItem)) return;
     const upper = letter.toUpperCase();
-    if (state.hangmanGuessed.includes(upper) || isHangmanSolved(activeHangmanItem)) return;
-
-    state.hangmanGuessed.push(upper);
-    saveState();
-
     const phrase = (activeHangmanItem.phrase || "").toUpperCase();
     const isHit = phrase.includes(upper);
+    const alreadyUsed = state.hangmanGuessed.includes(upper);
 
-    renderHangmanGame(activeHangmanItem);
+    if (alreadyUsed && isHit) return;
+
+    if (!alreadyUsed) {
+      state.hangmanGuessed.push(upper);
+      saveState();
+      renderHangmanGame(activeHangmanItem);
+    }
 
     if (isHangmanSolved(activeHangmanItem)) {
       setHangmanFeedback("¡Lo lograste, Andreita! Descubriste todo el mensajito 💜", "is-won");

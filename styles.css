@@ -1408,10 +1408,15 @@ body {
 }
 
 .hangman-key.is-miss {
-  background: #f2eef6;
-  border-color: #e2dae8;
-  color: #a69ab0;
-  opacity: 0.72;
+  background: #e4e2e8;
+  border-color: #c7c3ce;
+  color: #6e6877;
+  box-shadow: none;
+}
+
+.hangman-key.is-miss:hover:not(:disabled) {
+  background: #dad7df;
+  border-color: #b4aebd;
 }
 
 .hangman-actions {
