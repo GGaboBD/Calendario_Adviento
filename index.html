@@ -200,6 +200,63 @@
           </button>
         </div>
       </div>
+
+      <!-- Vista especial de Simón Dice Navideño (Día 5) -->
+      <div id="simon-surprise-view" class="simon-surprise-view" hidden>
+        <div class="simon-header">
+          <span id="simon-badge" class="simon-badge">5 de Diciembre • Simón Dice Navideño</span>
+          <span id="simon-level-pill" class="simon-level-pill">Nivel 1 de 7</span>
+        </div>
+
+        <p id="simon-feedback" class="simon-feedback" aria-live="polite">
+          Presiona "Comenzar" y sigue las luces navideñas
+        </p>
+
+        <div id="simon-board" class="simon-board" aria-label="Luces navideñas de Simón Dice">
+          <button type="button" class="simon-pad simon-pad--red" data-simon-pad="0" aria-label="Luz roja navideña">
+            <span class="simon-pad-bulb" aria-hidden="true"></span>
+            <span class="simon-pad-label">Rojo</span>
+          </button>
+          <button type="button" class="simon-pad simon-pad--green" data-simon-pad="1" aria-label="Luz verde pino">
+            <span class="simon-pad-bulb" aria-hidden="true"></span>
+            <span class="simon-pad-label">Verde</span>
+          </button>
+          <button type="button" class="simon-pad simon-pad--gold" data-simon-pad="2" aria-label="Luz dorada cálida">
+            <span class="simon-pad-bulb" aria-hidden="true"></span>
+            <span class="simon-pad-label">Dorado</span>
+          </button>
+          <button type="button" class="simon-pad simon-pad--white" data-simon-pad="3" aria-label="Luz blanco nieve">
+            <span class="simon-pad-bulb" aria-hidden="true"></span>
+            <span class="simon-pad-label">Nieve</span>
+          </button>
+        </div>
+
+        <div id="simon-victory-card" class="simon-victory-card" hidden>
+          <div class="simon-victory-garland" aria-hidden="true">
+            <span class="garland-dot garland-dot--red"></span>
+            <span class="garland-dot garland-dot--gold"></span>
+            <span class="garland-dot garland-dot--green"></span>
+            <span class="garland-dot garland-dot--white"></span>
+            <span class="garland-dot garland-dot--purple"></span>
+          </div>
+          <p id="simon-victory-text" class="simon-victory-text"></p>
+        </div>
+
+        <div class="simon-actions">
+          <button type="button" id="simon-start-btn" class="simon-btn simon-btn--primary">
+            Comenzar
+          </button>
+          <button type="button" id="simon-replay-btn" class="simon-btn simon-btn--secondary" hidden>
+            Repetir secuencia
+          </button>
+          <button type="button" id="simon-reset-btn" class="simon-btn simon-btn--secondary">
+            Reiniciar juego
+          </button>
+          <button type="button" id="simon-admin-win-btn" class="hangman-btn hangman-btn--admin" hidden>
+            Completar (Admin)
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 

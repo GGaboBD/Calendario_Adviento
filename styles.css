@@ -1510,6 +1510,378 @@ body {
 }
 
 /* ==========================================================================
+   Modal Especial Día 5: Simón Dice Navideño
+   ========================================================================== */
+
+.modal-card.is-simon-mode {
+  max-width: 540px;
+  max-height: 92vh;
+  padding: 1.8rem 1.35rem 1.65rem;
+  border: 2px solid #e7be6d;
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.78),
+    0 0 28px rgba(242, 201, 125, 0.22);
+  color: #fcfaf7;
+  background: linear-gradient(165deg, #1b1328 0%, #132520 52%, #24121d 100%);
+}
+
+.modal-card.is-simon-mode .modal-close {
+  background: rgba(25, 18, 36, 0.88);
+  border-color: rgba(242, 201, 125, 0.55);
+  color: #fcfaf7;
+}
+
+.modal-card.is-simon-mode .modal-close:hover {
+  background: #a31b33;
+  border-color: #ffe6a8;
+}
+
+.simon-surprise-view[hidden] {
+  display: none;
+}
+
+.simon-surprise-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.95rem;
+  text-align: center;
+}
+
+.simon-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0 2.4rem;
+}
+
+.simon-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.82rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3d288, #c99238);
+  color: #240c3f;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.simon-level-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(242, 201, 125, 0.45);
+  color: #ffe6a8;
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.simon-feedback {
+  margin: 0;
+  width: 100%;
+  min-height: 2.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 0.95rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(242, 201, 125, 0.35);
+  color: #fcfaf7;
+  font-size: 0.93rem;
+  font-weight: 700;
+  line-height: 1.38;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.simon-feedback.is-miss {
+  background: rgba(163, 27, 51, 0.34);
+  border-color: rgba(255, 168, 182, 0.6);
+  color: #ffe8ec;
+}
+
+.simon-feedback.is-good {
+  background: rgba(22, 97, 65, 0.42);
+  border-color: rgba(132, 232, 182, 0.58);
+  color: #e6fff2;
+}
+
+.simon-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+  width: 100%;
+  max-width: 380px;
+  padding: 0.9rem;
+  border-radius: 22px;
+  background: rgba(12, 8, 20, 0.56);
+  border: 1.5px solid rgba(242, 201, 125, 0.32);
+}
+
+.simon-pad {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 124px;
+  padding: 0.85rem 0.6rem;
+  border-radius: 18px;
+  font-family: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
+}
+
+.simon-pad:disabled {
+  cursor: default;
+}
+
+.simon-pad:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.simon-pad-bulb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.simon-pad-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Rojo navideño */
+.simon-pad--red {
+  background: linear-gradient(155deg, #9c1a30 0%, #630f1e 100%);
+  border: 2.5px solid #ff6b81;
+  box-shadow: 0 0 14px rgba(255, 107, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  color: #fff6f7;
+}
+
+.simon-pad--red .simon-pad-bulb {
+  background: #ff9aa9;
+  box-shadow: 0 0 8px rgba(255, 154, 169, 0.7);
+}
+
+.simon-pad--red.is-lit {
+  background: linear-gradient(155deg, #f23d5c 0%, #c91d3b 100%);
+  border-color: #ffd0d8;
+  box-shadow: 0 0 32px rgba(255, 92, 120, 0.92), 0 0 12px rgba(255, 224, 230, 0.8);
+  transform: scale(1.03);
+}
+
+.simon-pad--red.is-lit .simon-pad-bulb {
+  background: #ffffff;
+  box-shadow: 0 0 16px #ffffff;
+  transform: scale(1.25);
+}
+
+/* Verde pino */
+.simon-pad--green {
+  background: linear-gradient(155deg, #165e3f 0%, #0d3a26 100%);
+  border: 2.5px solid #59df9f;
+  box-shadow: 0 0 14px rgba(89, 223, 159, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  color: #f1fff7;
+}
+
+.simon-pad--green .simon-pad-bulb {
+  background: #92f2c4;
+  box-shadow: 0 0 8px rgba(146, 242, 196, 0.7);
+}
+
+.simon-pad--green.is-lit {
+  background: linear-gradient(155deg, #27a870 0%, #17784e 100%);
+  border-color: #ccffe7;
+  box-shadow: 0 0 32px rgba(89, 223, 159, 0.9), 0 0 12px rgba(220, 255, 238, 0.8);
+  transform: scale(1.03);
+}
+
+.simon-pad--green.is-lit .simon-pad-bulb {
+  background: #ffffff;
+  box-shadow: 0 0 16px #ffffff;
+  transform: scale(1.25);
+}
+
+/* Dorado cálido */
+.simon-pad--gold {
+  background: linear-gradient(155deg, #c99235 0%, #8a5c17 100%);
+  border: 2.5px solid #ffe08a;
+  box-shadow: 0 0 14px rgba(255, 224, 138, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #fffaf0;
+}
+
+.simon-pad--gold .simon-pad-bulb {
+  background: #ffedb8;
+  box-shadow: 0 0 8px rgba(255, 237, 184, 0.75);
+}
+
+.simon-pad--gold.is-lit {
+  background: linear-gradient(155deg, #ffcf66 0%, #e6a832 100%);
+  border-color: #fff6d6;
+  color: #361c06;
+  box-shadow: 0 0 34px rgba(255, 220, 120, 0.95), 0 0 14px rgba(255, 248, 220, 0.85);
+  transform: scale(1.03);
+}
+
+.simon-pad--gold.is-lit .simon-pad-bulb {
+  background: #ffffff;
+  box-shadow: 0 0 16px #ffffff;
+  transform: scale(1.25);
+}
+
+/* Blanco nieve */
+.simon-pad--white {
+  background: linear-gradient(155deg, #ebe6f2 0%, #cfc6dc 100%);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  color: #33194a;
+}
+
+.simon-pad--white .simon-pad-bulb {
+  background: #fff8ea;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+}
+
+.simon-pad--white.is-lit {
+  background: linear-gradient(155deg, #ffffff 0%, #f9f2ff 100%);
+  border-color: #ffe9aa;
+  box-shadow: 0 0 34px rgba(255, 255, 255, 0.96), 0 0 16px rgba(242, 201, 125, 0.75);
+  transform: scale(1.03);
+}
+
+.simon-pad--white.is-lit .simon-pad-bulb {
+  background: #f2c97d;
+  box-shadow: 0 0 16px #ffe6a8;
+  transform: scale(1.25);
+}
+
+/* Tarjeta final festiva al completar los 7 niveles */
+.simon-victory-card[hidden] {
+  display: none;
+}
+
+.simon-victory-card {
+  width: 100%;
+  padding: 1.3rem 1.15rem;
+  border-radius: 18px;
+  background: linear-gradient(150deg, #fffdf9 0%, #f7edfb 55%, #fff6e6 100%);
+  border: 2px solid #e4ba64;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), 0 0 24px rgba(242, 201, 125, 0.35);
+  color: #3a1b54;
+}
+
+.simon-victory-garland {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.8rem;
+}
+
+.garland-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.garland-dot--red    { background: #c92642; box-shadow: 0 0 8px rgba(201, 38, 66, 0.6); }
+.garland-dot--gold   { background: #e0a63a; box-shadow: 0 0 8px rgba(224, 166, 58, 0.65); }
+.garland-dot--green  { background: #1d7a52; box-shadow: 0 0 8px rgba(29, 122, 82, 0.6); }
+.garland-dot--white  { background: #ffffff; border: 1px solid #d5c4e6; box-shadow: 0 0 8px rgba(255, 255, 255, 0.9); }
+.garland-dot--purple { background: #7733b2; box-shadow: 0 0 8px rgba(119, 51, 178, 0.6); }
+
+.simon-victory-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.26rem, 3.3vw, 1.52rem);
+  font-weight: 700;
+  line-height: 1.36;
+  color: #381852;
+}
+
+.simon-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.simon-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.72rem 1.28rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.simon-btn[hidden] {
+  display: none;
+}
+
+.simon-btn--primary {
+  background: linear-gradient(135deg, #f2c97d 0%, #dfad55 100%);
+  border: none;
+  color: #240c3f;
+  box-shadow: 0 6px 18px rgba(242, 201, 125, 0.32);
+}
+
+.simon-btn--primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+.simon-btn--secondary {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.5px solid rgba(242, 201, 125, 0.45);
+  color: #fcfaf7;
+}
+
+.simon-btn--secondary:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+@media (max-width: 480px) {
+  .modal-card.is-simon-mode {
+    padding: 1.5rem 0.95rem 1.35rem;
+  }
+
+  .simon-board {
+    gap: 0.72rem;
+    padding: 0.72rem;
+  }
+
+  .simon-pad {
+    min-height: 108px;
+  }
+
+  .simon-btn {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
    Diseño Responsivo (iPad y Celular) manteniendo 2x2, 2x1, 1x2 y 1x1
    ========================================================================== */
 

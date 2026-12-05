@@ -99,13 +99,25 @@ window.ADVENT_DAYS = [
     size: "1x2",
     colorTheme: "gold",
     cardType: "gift",
-    category: "Espacio para Foto",
-    title: "Mi recuerdo favorito contigo",
-    message:
-      "Cada foto contigo guarda un pedacito de felicidad que me encanta volver a mirar. Hoy celebramos nuestros momentos más bonitos y todos los que aún nos faltan por capturar.",
-    coupon: "Vale por una mini sesión de fotos lindas juntos este fin de semana.",
-    extraLabel: "Espacio sugerido para foto",
-    extraText: "Aquí puedes describir una foto especial de ustedes dos o añadir una historia detrás de su selfie favorita."
+    viewType: "simon",
+    badge: "5 de Diciembre • Simón Dice Navideño",
+    levelLengths: [4, 5, 6, 7, 8, 9, 10],
+    missMessages: [
+      "CASIIIII mi niña, intenta repetir la secuencia otra vez",
+      "Esa luz no iba ahí porque la unica que brilla sos tu jsjsj tu puedes Andreita",
+      "Se cruzaron los cables y explotaron PUUUUM y una gran estrella salio al cielo y no se que mas pero ahora esta brillando leyendo este mensajito JHSAJHJSHA te amo, intenta de nuevo mi Andreita",
+      "No pasa nada mi niña mira bien las luces y vuelve a intentar",
+      "Casi le atinas Andreita, otra veeeeez que casi lo tienes",
+      "Esa luz se adelantó, maldita luz, la unica luz bonita que puede adelantarse a todos los demas es Andreita 😾 intenta de nuevo mi niña",
+      "Tranquiiiiii Andreita, tienes intentos infinitos como mi amor por ti, así que tú sigue",
+      "Ups esa no era, pero me encanta verte concentrada Andreita, estas muy guapa 🥰",
+      "Casi casi Andreita, vuelve a intentarlo que ya vas súper bien",
+      "TE AMOOOOOO",
+      "bella 🥰",
+      "Tu sos la estrellita que pondre en mi arbolito de navidad"
+    ],
+    victoryMessage:
+      "LO LOGRASTEEEEE Andreita cada luz que seguiste brilla demasiado poco comparandose con el brillo de tu sonrisa cuando estamos juntos 💜"
   },
   {
     day: 6,

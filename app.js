@@ -64,6 +64,17 @@
   const hangmanResetBtn = document.getElementById("hangman-reset-btn");
   const hangmanDownloadBtn = document.getElementById("hangman-download-btn");
   const hangmanAdminSolveBtn = document.getElementById("hangman-admin-solve-btn");
+  const simonSurpriseView = document.getElementById("simon-surprise-view");
+  const simonBadge = document.getElementById("simon-badge");
+  const simonLevelPill = document.getElementById("simon-level-pill");
+  const simonFeedback = document.getElementById("simon-feedback");
+  const simonPads = Array.from(document.querySelectorAll("[data-simon-pad]"));
+  const simonVictoryCard = document.getElementById("simon-victory-card");
+  const simonVictoryText = document.getElementById("simon-victory-text");
+  const simonStartBtn = document.getElementById("simon-start-btn");
+  const simonReplayBtn = document.getElementById("simon-replay-btn");
+  const simonResetBtn = document.getElementById("simon-reset-btn");
+  const simonAdminWinBtn = document.getElementById("simon-admin-win-btn");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -88,6 +99,17 @@
   let activeLockedDay = null;
   let activeHangmanItem = null;
   let lastHangmanMissIndex = -1;
+  let activeSimonItem = null;
+  let simonPattern = [];
+  let simonLevelIndex = 0;
+  let simonInputIndex = 0;
+  let simonAcceptingInput = false;
+  let simonIsPlaying = false;
+  let simonStarted = false;
+  let simonWon = false;
+  let lastSimonMissIndex = -1;
+  let simonTimers = [];
+  let simonAudioCtx = null;
   let state = loadState();
   let countdownTargets = [];
   let countdownTimerId = null;
@@ -701,14 +723,297 @@
     }
   }
 
+  // --------------------------------------------------------------------------
+  // Mini-juego Día 5: Simón Dice Navideño
+  // --------------------------------------------------------------------------
+
+  const SIMON_TONES = [329.63, 392.0, 493.88, 587.33];
+
+  function getSimonAudioContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!simonAudioCtx) {
+      simonAudioCtx = new AudioCtx();
+    }
+    if (simonAudioCtx.state === "suspended") {
+      simonAudioCtx.resume().catch(() => {});
+    }
+    return simonAudioCtx;
+  }
+
+  function playSimonTone(freq, durationMs, type) {
+    try {
+      const ctx = getSimonAudioContext();
+      if (!ctx) return;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const now = ctx.currentTime;
+      const durationSec = (durationMs || 220) / 1000;
+
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + durationSec + 0.02);
+    } catch (error) {
+      // Silencioso si el navegador bloquea audio
+    }
+  }
+
+  function playSimonVictoryChime() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+      scheduleSimonTimer(() => playSimonTone(freq, 260, "triangle"), idx * 120);
+    });
+  }
+
+  function triggerSoftVibrate(pattern) {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      try {
+        navigator.vibrate(pattern);
+      } catch (error) {
+        // Silencioso en dispositivos sin vibración
+      }
+    }
+  }
+
+  function clearSimonTimers() {
+    simonTimers.forEach((id) => window.clearTimeout(id));
+    simonTimers = [];
+    simonPads.forEach((pad) => pad.classList.remove("is-lit"));
+    simonIsPlaying = false;
+  }
+
+  function scheduleSimonTimer(fn, delayMs) {
+    const id = window.setTimeout(fn, delayMs);
+    simonTimers.push(id);
+    return id;
+  }
+
+  function buildSimonPattern(maxLength) {
+    const pattern = [];
+    for (let i = 0; i < maxLength; i += 1) {
+      let next = Math.floor(Math.random() * 4);
+      if (i >= 2 && pattern[i - 1] === next && pattern[i - 2] === next) {
+        next = (next + 1 + Math.floor(Math.random() * 3)) % 4;
+      }
+      pattern.push(next);
+    }
+    return pattern;
+  }
+
+  function getSimonLevelLengths(item) {
+    return Array.isArray(item && item.levelLengths) && item.levelLengths.length > 0
+      ? item.levelLengths
+      : [4, 5, 6, 7, 8, 9, 10];
+  }
+
+  function setSimonFeedback(text, tone) {
+    simonFeedback.textContent = text;
+    simonFeedback.classList.remove("is-miss", "is-good");
+    if (tone) {
+      simonFeedback.classList.add(tone);
+    }
+  }
+
+  function pickRandomSimonMiss(item) {
+    const messages = Array.isArray(item && item.missMessages) ? item.missMessages : [];
+    if (messages.length === 0) return "Intenta repetir la secuencia otra vez";
+    if (messages.length === 1) return messages[0];
+
+    let index = Math.floor(Math.random() * messages.length);
+    if (index === lastSimonMissIndex) {
+      index = (index + 1 + Math.floor(Math.random() * (messages.length - 1))) % messages.length;
+    }
+    lastSimonMissIndex = index;
+    return messages[index];
+  }
+
+  function syncSimonUI() {
+    if (!activeSimonItem) return;
+    const lengths = getSimonLevelLengths(activeSimonItem);
+    const totalLevels = lengths.length;
+    const currentLevelNumber = Math.min(simonLevelIndex + 1, totalLevels);
+    const currentSteps = lengths[simonLevelIndex] || lengths[lengths.length - 1];
+
+    simonBadge.textContent = activeSimonItem.badge || "5 de Diciembre • Simón Dice Navideño";
+    simonLevelPill.textContent = simonWon
+      ? `¡${totalLevels} de ${totalLevels} niveles!`
+      : `Nivel ${currentLevelNumber} de ${totalLevels} (${currentSteps} luces)`;
+
+    const disablePads = !simonStarted || simonIsPlaying || !simonAcceptingInput || simonWon;
+    simonPads.forEach((pad) => {
+      pad.disabled = disablePads;
+    });
+
+    simonStartBtn.hidden = simonStarted || simonWon;
+    simonReplayBtn.hidden = !simonStarted || simonWon;
+    simonReplayBtn.disabled = simonIsPlaying;
+    simonVictoryCard.hidden = !simonWon;
+
+    if (simonAdminWinBtn) {
+      simonAdminWinBtn.hidden = !isAdminMode || simonWon;
+    }
+  }
+
+  function flashSimonPad(padIndex, durationMs, withVibrate) {
+    const padEl = simonPads[padIndex];
+    if (!padEl) return;
+    padEl.classList.add("is-lit");
+    playSimonTone(SIMON_TONES[padIndex] || 440, durationMs, "sine");
+    if (withVibrate) {
+      triggerSoftVibrate(28);
+    }
+    scheduleSimonTimer(() => {
+      padEl.classList.remove("is-lit");
+    }, durationMs);
+  }
+
+  function playSimonLevelSequence() {
+    if (!activeSimonItem || simonWon) return;
+    clearSimonTimers();
+
+    const lengths = getSimonLevelLengths(activeSimonItem);
+    const seqLength = lengths[simonLevelIndex] || 4;
+    const sequence = simonPattern.slice(0, seqLength);
+
+    simonStarted = true;
+    simonIsPlaying = true;
+    simonAcceptingInput = false;
+    simonInputIndex = 0;
+
+    setSimonFeedback(
+      `Nivel ${simonLevelIndex + 1}: observa las ${seqLength} luces navideñas`,
+      null
+    );
+    syncSimonUI();
+
+    const stepLitMs = 390;
+    const stepGapMs = 190;
+    const strideMs = stepLitMs + stepGapMs;
+
+    sequence.forEach((padIndex, stepIdx) => {
+      scheduleSimonTimer(() => {
+        flashSimonPad(padIndex, stepLitMs, false);
+      }, 280 + stepIdx * strideMs);
+    });
+
+    const totalDuration = 280 + sequence.length * strideMs + 120;
+    scheduleSimonTimer(() => {
+      simonIsPlaying = false;
+      simonAcceptingInput = true;
+      setSimonFeedback(
+        `¡Tu turno! Repite las ${seqLength} luces (Paso 1 de ${seqLength})`,
+        null
+      );
+      syncSimonUI();
+    }, totalDuration);
+  }
+
+  function triggerSimonVictory() {
+    if (!activeSimonItem) return;
+    clearSimonTimers();
+    simonWon = true;
+    simonAcceptingInput = false;
+    simonVictoryText.textContent = activeSimonItem.victoryMessage || "";
+    setSimonFeedback("¡Completaste los 7 niveles!", "is-good");
+    syncSimonUI();
+    playSimonVictoryChime();
+    triggerSoftVibrate([45, 50, 70]);
+    launchCelebrationBurst(16);
+  }
+
+  function initSimonGame(item) {
+    clearSimonTimers();
+    activeSimonItem = item;
+    const lengths = getSimonLevelLengths(item);
+    const maxLen = Math.max(...lengths);
+    simonPattern = buildSimonPattern(maxLen);
+    simonLevelIndex = 0;
+    simonInputIndex = 0;
+    simonAcceptingInput = false;
+    simonIsPlaying = false;
+    simonStarted = false;
+    simonWon = false;
+    lastSimonMissIndex = -1;
+    simonVictoryText.textContent = "";
+    setSimonFeedback('Presiona "Comenzar" y sigue las luces navideñas', null);
+    syncSimonUI();
+  }
+
+  function handleSimonPadPress(padIndex) {
+    if (!activeSimonItem || !simonAcceptingInput || simonIsPlaying || simonWon) return;
+
+    const lengths = getSimonLevelLengths(activeSimonItem);
+    const seqLength = lengths[simonLevelIndex] || 4;
+    const expectedPad = simonPattern[simonInputIndex];
+
+    if (padIndex === expectedPad) {
+      flashSimonPad(padIndex, 240, true);
+      simonInputIndex += 1;
+
+      if (simonInputIndex >= seqLength) {
+        simonAcceptingInput = false;
+        syncSimonUI();
+
+        if (simonLevelIndex >= lengths.length - 1) {
+          scheduleSimonTimer(() => {
+            triggerSimonVictory();
+          }, 320);
+        } else {
+          const completedLevel = simonLevelIndex + 1;
+          simonLevelIndex += 1;
+          setSimonFeedback(
+            `¡Nivel ${completedLevel} superado! Preparando nivel ${simonLevelIndex + 1}...`,
+            "is-good"
+          );
+          scheduleSimonTimer(() => {
+            playSimonLevelSequence();
+          }, 850);
+        }
+      } else {
+        setSimonFeedback(
+          `¡Bien! Paso ${simonInputIndex + 1} de ${seqLength}`,
+          "is-good"
+        );
+      }
+    } else {
+      // Error: repite el mismo nivel sin reiniciar desde cero
+      simonAcceptingInput = false;
+      clearSimonTimers();
+      playSimonTone(210, 220, "triangle");
+      triggerSoftVibrate([50, 40, 50]);
+      setSimonFeedback(pickRandomSimonMiss(activeSimonItem), "is-miss");
+      syncSimonUI();
+
+      scheduleSimonTimer(() => {
+        playSimonLevelSequence();
+      }, 1600);
+    }
+  }
+
   function openSurpriseModal(item) {
     activeDayNumber = item.day;
     activeHangmanItem = null;
-    surpriseModalCard.classList.remove("is-artwork-mode", "is-story-mode", "is-hangman-mode");
+    activeSimonItem = null;
+    clearSimonTimers();
+    surpriseModalCard.classList.remove(
+      "is-artwork-mode",
+      "is-story-mode",
+      "is-hangman-mode",
+      "is-simon-mode"
+    );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
     storySurpriseView.hidden = true;
     hangmanSurpriseView.hidden = true;
+    simonSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -748,6 +1053,11 @@
         setHangmanFeedback("Toca las letras para descubrir el mensajito secreto", null);
       }
       renderHangmanGame(item);
+    } else if (item.viewType === "simon") {
+      surpriseModalCard.classList.add("is-simon-mode");
+      surpriseModal.setAttribute("aria-labelledby", "simon-badge");
+      simonSurpriseView.hidden = false;
+      initSimonGame(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -827,7 +1137,14 @@
     if (modalEl === surpriseModal) {
       activeDayNumber = null;
       activeHangmanItem = null;
-      surpriseModalCard.classList.remove("is-artwork-mode", "is-story-mode", "is-hangman-mode");
+      activeSimonItem = null;
+      clearSimonTimers();
+      surpriseModalCard.classList.remove(
+        "is-artwork-mode",
+        "is-story-mode",
+        "is-hangman-mode",
+        "is-simon-mode"
+      );
     }
     if (modalEl === lockedModal) {
       activeLockedDay = null;
@@ -855,6 +1172,38 @@
       saveState();
       setHangmanFeedback("¡Lo lograste, Andreita! Descubriste todo el mensajito 💜", "is-won");
       renderHangmanGame(activeHangmanItem);
+    });
+  }
+
+  simonPads.forEach((pad) => {
+    pad.addEventListener("click", () => {
+      const idx = Number(pad.getAttribute("data-simon-pad"));
+      if (Number.isInteger(idx)) {
+        handleSimonPadPress(idx);
+      }
+    });
+  });
+
+  simonStartBtn.addEventListener("click", () => {
+    if (!activeSimonItem || simonStarted || simonWon) return;
+    playSimonLevelSequence();
+  });
+
+  simonReplayBtn.addEventListener("click", () => {
+    if (!activeSimonItem || simonIsPlaying || simonWon) return;
+    playSimonLevelSequence();
+  });
+
+  simonResetBtn.addEventListener("click", () => {
+    if (!activeSimonItem) return;
+    initSimonGame(activeSimonItem);
+  });
+
+  if (simonAdminWinBtn) {
+    simonAdminWinBtn.addEventListener("click", () => {
+      if (!isAdminMode || !activeSimonItem) return;
+      simonLevelIndex = getSimonLevelLengths(activeSimonItem).length - 1;
+      triggerSimonVictory();
     });
   }
 
