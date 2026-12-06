@@ -257,6 +257,45 @@
           </button>
         </div>
       </div>
+
+      <!-- Vista especial de sobre navideño interactivo (Día 6) -->
+      <div id="envelope-surprise-view" class="envelope-surprise-view" hidden>
+        <p id="envelope-prompt" class="envelope-prompt">
+          Toca el sello para abrir tu carta mi niña
+        </p>
+
+        <div id="envelope-stage" class="envelope-stage">
+          <!-- Carta pergamino blanco nieve con bordes dorados -->
+          <article id="envelope-parchment" class="envelope-parchment" aria-hidden="true">
+            <div class="parchment-inner">
+              <span class="parchment-date">6 de Diciembre</span>
+              <p id="envelope-letter-text" class="parchment-text"></p>
+            </div>
+          </article>
+
+          <!-- Sobre rojo navideño con solapa y sello dorado -->
+          <div class="envelope-shell" aria-hidden="false">
+            <div class="envelope-back"></div>
+            <div class="envelope-flap"></div>
+            <div class="envelope-front"></div>
+            <button
+              type="button"
+              id="envelope-seal-btn"
+              class="envelope-seal-btn"
+              aria-label="Toca el sello para abrir tu carta mi niña"
+            >
+              <span class="envelope-seal-ring"></span>
+              <span class="envelope-seal-core">A</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="envelope-actions" class="envelope-actions" hidden>
+          <button type="button" id="envelope-download-btn" class="envelope-download-btn">
+            Descargar carta 💜
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 

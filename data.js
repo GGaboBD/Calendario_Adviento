@@ -124,11 +124,11 @@ window.ADVENT_DAYS = [
     size: "1x1",
     colorTheme: "purple",
     cardType: "envelope",
-    category: "Poema",
-    title: "Estrellita de invierno",
+    viewType: "envelope",
+    badge: "6 de Diciembre",
+    promptText: "Toca el sello para abrir tu carta mi niña",
     message:
-      "Entre luces de diciembre y noches de viento frío,\ntu mano en la mía es el regalo más mío.\nNo importa la nieve ni el reloj al correr,\nsi al final de cada día te vuelvo a querer.",
-    coupon: "Vale por un baile lento en la sala con luces navideñas de fondo."
+      "Feliz domingo mi niña hoy solo queria tomarme un momento para recordarte lo orgulloso que estoy de ti y de todo lo que logras cada dia eres una mujer increible y compartir mi vida contigo hace que cada momento valga la pena te amo muchisimo mi Andreita"
   },
   {
     day: 7,

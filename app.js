@@ -75,6 +75,14 @@
   const simonReplayBtn = document.getElementById("simon-replay-btn");
   const simonResetBtn = document.getElementById("simon-reset-btn");
   const simonAdminWinBtn = document.getElementById("simon-admin-win-btn");
+  const envelopeSurpriseView = document.getElementById("envelope-surprise-view");
+  const envelopePrompt = document.getElementById("envelope-prompt");
+  const envelopeStage = document.getElementById("envelope-stage");
+  const envelopeParchment = document.getElementById("envelope-parchment");
+  const envelopeLetterText = document.getElementById("envelope-letter-text");
+  const envelopeSealBtn = document.getElementById("envelope-seal-btn");
+  const envelopeActions = document.getElementById("envelope-actions");
+  const envelopeDownloadBtn = document.getElementById("envelope-download-btn");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -110,6 +118,8 @@
   let lastSimonMissIndex = -1;
   let simonTimers = [];
   let simonAudioCtx = null;
+  let activeEnvelopeItem = null;
+  let envelopeIsOpen = false;
   let state = loadState();
   let countdownTargets = [];
   let countdownTimerId = null;
@@ -998,22 +1008,184 @@
     }
   }
 
+  function initEnvelopeView(item) {
+    activeEnvelopeItem = item;
+    envelopeIsOpen = false;
+    envelopePrompt.textContent =
+      item.promptText || "Toca el sello para abrir tu carta mi niña";
+    envelopePrompt.hidden = false;
+    envelopeStage.classList.remove("is-open");
+    envelopeParchment.setAttribute("aria-hidden", "true");
+    envelopeLetterText.textContent = item.message || "";
+    envelopeActions.hidden = true;
+    envelopeSealBtn.disabled = false;
+  }
+
+  function openEnvelopeParchment() {
+    if (!activeEnvelopeItem || envelopeIsOpen) return;
+    envelopeIsOpen = true;
+    envelopeSealBtn.disabled = true;
+    envelopeStage.classList.add("is-open");
+    envelopeParchment.setAttribute("aria-hidden", "false");
+    envelopeActions.hidden = false;
+    launchCelebrationBurst(12);
+  }
+
+  function downloadEnvelopeLetter(item) {
+    const canvas = document.createElement("canvas");
+    const width = 1080;
+    const height = 1350;
+    canvas.width = width;
+    canvas.height = height;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // Fondo pergamino blanco nieve con calidez navideña
+    const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+    bgGrad.addColorStop(0, "#FFFDF9");
+    bgGrad.addColorStop(0.55, "#FBF5EB");
+    bgGrad.addColorStop(1, "#F6EDE0");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Resplandores sutiles dorados y carmesí muy tenue
+    const topGlow = ctx.createRadialGradient(width / 2, 180, 30, width / 2, 180, 420);
+    topGlow.addColorStop(0, "rgba(242, 201, 125, 0.25)");
+    topGlow.addColorStop(1, "rgba(242, 201, 125, 0)");
+    ctx.fillStyle = topGlow;
+    ctx.fillRect(0, 0, width, height);
+
+    const bottomGlow = ctx.createRadialGradient(width / 2, height - 180, 20, width / 2, height - 180, 420);
+    bottomGlow.addColorStop(0, "rgba(171, 29, 54, 0.08)");
+    bottomGlow.addColorStop(1, "rgba(171, 29, 54, 0)");
+    ctx.fillStyle = bottomGlow;
+    ctx.fillRect(0, 0, width, height);
+
+    // Marco doble dorado elegante
+    ctx.strokeStyle = "#D4A34B";
+    ctx.lineWidth = 4.5;
+    ctx.strokeRect(56, 56, width - 112, height - 112);
+
+    ctx.strokeStyle = "rgba(212, 163, 75, 0.52)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(78, 78, width - 156, height - 156);
+
+    // Ornamentos dorados en las 4 esquinas
+    const corners = [
+      [78, 78],
+      [width - 78, 78],
+      [78, height - 78],
+      [width - 78, height - 78]
+    ];
+    ctx.fillStyle = "#C9933B";
+    corners.forEach(([cx, cy]) => {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 13);
+      ctx.lineTo(cx + 13, cy);
+      ctx.lineTo(cx, cy + 13);
+      ctx.lineTo(cx - 13, cy);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Emblema de sello dorado superior
+    const sealY = 200;
+    const sealGrad = ctx.createRadialGradient(width / 2 - 14, sealY - 14, 6, width / 2, sealY, 52);
+    sealGrad.addColorStop(0, "#FFF2C2");
+    sealGrad.addColorStop(0.55, "#ECC065");
+    sealGrad.addColorStop(1, "#BA7F25");
+    ctx.fillStyle = sealGrad;
+    ctx.beginPath();
+    ctx.arc(width / 2, sealY, 48, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(116, 68, 10, 0.45)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(width / 2, sealY, 38, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#5D3607";
+    ctx.font = '700 42px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText("A", width / 2, sealY + 14);
+
+    // Fecha
+    ctx.fillStyle = "#9C681B";
+    ctx.font = '700 28px "Quicksand", Georgia, sans-serif';
+    ctx.fillText("6 DE DICIEMBRE", width / 2, 305);
+
+    const lineGrad = ctx.createLinearGradient(width / 2 - 190, 0, width / 2 + 190, 0);
+    lineGrad.addColorStop(0, "rgba(212, 163, 75, 0)");
+    lineGrad.addColorStop(0.5, "#D4A34B");
+    lineGrad.addColorStop(1, "rgba(212, 163, 75, 0)");
+    ctx.fillStyle = lineGrad;
+    ctx.fillRect(width / 2 - 190, 332, 380, 2.5);
+
+    // Texto de la carta
+    ctx.fillStyle = "#3C182C";
+    ctx.font = '600 46px "Cormorant Garamond", Georgia, serif';
+    const lines = wrapCanvasLines(ctx, item.message || "", width - 240);
+    const lineHeight = 68;
+    const blockHeight = lines.length * lineHeight;
+    let startY = 395 + Math.max(0, (680 - blockHeight) / 2);
+
+    lines.forEach((line) => {
+      ctx.fillText(line, width / 2, startY);
+      startY += lineHeight;
+    });
+
+    // Pie elegante
+    ctx.fillStyle = lineGrad;
+    ctx.fillRect(width / 2 - 150, height - 220, 300, 2.5);
+
+    ctx.fillStyle = "#8C1529";
+    ctx.font = '700 34px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText("Con todo mi amor para ti", width / 2, height - 158);
+
+    const triggerDownload = (url, shouldRevoke) => {
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "carta-dia6-andreita.png";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      if (shouldRevoke) {
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    };
+
+    if (canvas.toBlob) {
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const objectUrl = URL.createObjectURL(blob);
+        triggerDownload(objectUrl, true);
+      }, "image/png");
+    } else {
+      triggerDownload(canvas.toDataURL("image/png"), false);
+    }
+  }
+
   function openSurpriseModal(item) {
     activeDayNumber = item.day;
     activeHangmanItem = null;
     activeSimonItem = null;
+    activeEnvelopeItem = null;
     clearSimonTimers();
     surpriseModalCard.classList.remove(
       "is-artwork-mode",
       "is-story-mode",
       "is-hangman-mode",
-      "is-simon-mode"
+      "is-simon-mode",
+      "is-envelope-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
     storySurpriseView.hidden = true;
     hangmanSurpriseView.hidden = true;
     simonSurpriseView.hidden = true;
+    envelopeSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -1058,6 +1230,11 @@
       surpriseModal.setAttribute("aria-labelledby", "simon-badge");
       simonSurpriseView.hidden = false;
       initSimonGame(item);
+    } else if (item.viewType === "envelope") {
+      surpriseModalCard.classList.add("is-envelope-mode");
+      surpriseModal.setAttribute("aria-labelledby", "envelope-prompt");
+      envelopeSurpriseView.hidden = false;
+      initEnvelopeView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -1138,12 +1315,15 @@
       activeDayNumber = null;
       activeHangmanItem = null;
       activeSimonItem = null;
+      activeEnvelopeItem = null;
+      envelopeIsOpen = false;
       clearSimonTimers();
       surpriseModalCard.classList.remove(
         "is-artwork-mode",
         "is-story-mode",
         "is-hangman-mode",
-        "is-simon-mode"
+        "is-simon-mode",
+        "is-envelope-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -1206,6 +1386,15 @@
       triggerSimonVictory();
     });
   }
+
+  envelopeSealBtn.addEventListener("click", () => {
+    openEnvelopeParchment();
+  });
+
+  envelopeDownloadBtn.addEventListener("click", () => {
+    if (!activeEnvelopeItem || !envelopeIsOpen) return;
+    downloadEnvelopeLetter(activeEnvelopeItem);
+  });
 
   redeemCouponBtn.addEventListener("click", () => {
     if (!activeDayNumber || isCouponRedeemed(activeDayNumber)) return;
