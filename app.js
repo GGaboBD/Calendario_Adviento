@@ -83,6 +83,15 @@
   const envelopeSealBtn = document.getElementById("envelope-seal-btn");
   const envelopeActions = document.getElementById("envelope-actions");
   const envelopeDownloadBtn = document.getElementById("envelope-download-btn");
+  const constellationSurpriseView = document.getElementById("constellation-surprise-view");
+  const constellationCounter = document.getElementById("constellation-counter");
+  const constellationPrompt = document.getElementById("constellation-prompt");
+  const constellationLines = document.getElementById("constellation-lines");
+  const constellationStars = Array.from(document.querySelectorAll("[data-star-index]"));
+  const constellationFragments = document.getElementById("constellation-fragments");
+  const constellationFinalCard = document.getElementById("constellation-final-card");
+  const constellationFinalText = document.getElementById("constellation-final-text");
+  const constellationResetBtn = document.getElementById("constellation-reset-btn");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -120,6 +129,7 @@
   let simonAudioCtx = null;
   let activeEnvelopeItem = null;
   let envelopeIsOpen = false;
+  let activeConstellationItem = null;
   let state = loadState();
   let countdownTargets = [];
   let countdownTimerId = null;
@@ -129,7 +139,12 @@
   // --------------------------------------------------------------------------
 
   function loadState() {
-    const fallback = { openedDays: [], redeemedCoupons: {}, hangmanGuessed: [] };
+    const fallback = {
+      openedDays: [],
+      redeemedCoupons: {},
+      hangmanGuessed: [],
+      constellationLit: []
+    };
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return fallback;
@@ -144,6 +159,9 @@
             : {},
         hangmanGuessed: Array.isArray(parsed.hangmanGuessed)
           ? parsed.hangmanGuessed.filter((ch) => typeof ch === "string" && ch.length === 1)
+          : [],
+        constellationLit: Array.isArray(parsed.constellationLit)
+          ? parsed.constellationLit.filter((n) => Number.isInteger(n) && n >= 0 && n <= 6)
           : []
       };
     } catch (error) {
@@ -1167,18 +1185,87 @@
     }
   }
 
+  const CONSTELLATION_NOTES = [392.0, 440.0, 493.88, 523.25, 587.33, 659.25, 783.99];
+
+  function renderConstellationView(item) {
+    activeConstellationItem = item;
+    const fragments = Array.isArray(item.fragments) ? item.fragments : [];
+    const total = constellationStars.length;
+    const litCount = state.constellationLit.length;
+    const isComplete = litCount >= total;
+
+    constellationPrompt.textContent =
+      item.promptText || "Toca cada estrella para iluminar nuestro universo Andreita";
+    constellationCounter.textContent = `${litCount} / ${total} estrellas`;
+
+    constellationStars.forEach((starBtn) => {
+      const idx = Number(starBtn.getAttribute("data-star-index"));
+      const isLit = state.constellationLit.includes(idx);
+      starBtn.classList.toggle("is-lit", isLit);
+      starBtn.setAttribute("aria-pressed", isLit ? "true" : "false");
+    });
+
+    constellationLines.classList.toggle("is-complete", isComplete);
+
+    if (isComplete) {
+      constellationFragments.hidden = true;
+      constellationFragments.innerHTML = "";
+      constellationFinalText.textContent = item.finalParagraph || fragments.join(" ");
+      constellationFinalCard.hidden = false;
+    } else {
+      constellationFinalCard.hidden = true;
+      constellationFragments.innerHTML = "";
+      if (litCount > 0) {
+        constellationFragments.hidden = false;
+        const fragDoc = document.createDocumentFragment();
+        for (let i = 0; i < litCount && i < fragments.length; i += 1) {
+          const p = document.createElement("p");
+          p.className =
+            i === litCount - 1
+              ? "constellation-fragment-item is-latest"
+              : "constellation-fragment-item";
+          p.textContent = fragments[i];
+          fragDoc.appendChild(p);
+        }
+        constellationFragments.appendChild(fragDoc);
+      } else {
+        constellationFragments.hidden = true;
+      }
+    }
+  }
+
+  function handleConstellationStarClick(starIndex) {
+    if (!activeConstellationItem) return;
+    if (state.constellationLit.includes(starIndex)) return;
+
+    state.constellationLit.push(starIndex);
+    saveState();
+
+    const litCount = state.constellationLit.length;
+    playSimonTone(CONSTELLATION_NOTES[litCount - 1] || 523.25, 280, "sine");
+    triggerSoftVibrate(24);
+    renderConstellationView(activeConstellationItem);
+
+    if (litCount >= constellationStars.length) {
+      playSimonVictoryChime();
+      launchCelebrationBurst(14);
+    }
+  }
+
   function openSurpriseModal(item) {
     activeDayNumber = item.day;
     activeHangmanItem = null;
     activeSimonItem = null;
     activeEnvelopeItem = null;
+    activeConstellationItem = null;
     clearSimonTimers();
     surpriseModalCard.classList.remove(
       "is-artwork-mode",
       "is-story-mode",
       "is-hangman-mode",
       "is-simon-mode",
-      "is-envelope-mode"
+      "is-envelope-mode",
+      "is-constellation-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -1186,6 +1273,7 @@
     hangmanSurpriseView.hidden = true;
     simonSurpriseView.hidden = true;
     envelopeSurpriseView.hidden = true;
+    constellationSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -1235,6 +1323,11 @@
       surpriseModal.setAttribute("aria-labelledby", "envelope-prompt");
       envelopeSurpriseView.hidden = false;
       initEnvelopeView(item);
+    } else if (item.viewType === "constellation") {
+      surpriseModalCard.classList.add("is-constellation-mode");
+      surpriseModal.setAttribute("aria-labelledby", "constellation-prompt");
+      constellationSurpriseView.hidden = false;
+      renderConstellationView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -1316,6 +1409,7 @@
       activeHangmanItem = null;
       activeSimonItem = null;
       activeEnvelopeItem = null;
+      activeConstellationItem = null;
       envelopeIsOpen = false;
       clearSimonTimers();
       surpriseModalCard.classList.remove(
@@ -1323,7 +1417,8 @@
         "is-story-mode",
         "is-hangman-mode",
         "is-simon-mode",
-        "is-envelope-mode"
+        "is-envelope-mode",
+        "is-constellation-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -1396,6 +1491,22 @@
     downloadEnvelopeLetter(activeEnvelopeItem);
   });
 
+  constellationStars.forEach((starBtn) => {
+    starBtn.addEventListener("click", () => {
+      const idx = Number(starBtn.getAttribute("data-star-index"));
+      if (Number.isInteger(idx)) {
+        handleConstellationStarClick(idx);
+      }
+    });
+  });
+
+  constellationResetBtn.addEventListener("click", () => {
+    if (!activeConstellationItem) return;
+    state.constellationLit = [];
+    saveState();
+    renderConstellationView(activeConstellationItem);
+  });
+
   redeemCouponBtn.addEventListener("click", () => {
     if (!activeDayNumber || isCouponRedeemed(activeDayNumber)) return;
     redeemCoupon(activeDayNumber);
@@ -1448,7 +1559,12 @@
   if (isAdminMode && adminBanner) {
     adminBanner.hidden = false;
     adminResetBtn.addEventListener("click", () => {
-      state = { openedDays: [], redeemedCoupons: {}, hangmanGuessed: [] };
+      state = {
+        openedDays: [],
+        redeemedCoupons: {},
+        hangmanGuessed: [],
+        constellationLit: []
+      };
       saveState();
       renderCalendar();
       adminResetBtn.textContent = "Progreso reiniciado";

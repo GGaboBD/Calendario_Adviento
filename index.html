@@ -296,6 +296,148 @@
           </button>
         </div>
       </div>
+
+      <!-- Vista especial de constelación de 7 estrellas (Día 7) -->
+      <div id="constellation-surprise-view" class="constellation-surprise-view" hidden>
+        <div class="constellation-header">
+          <span class="constellation-badge">7 de Diciembre</span>
+          <span id="constellation-counter" class="constellation-counter">0 / 7 estrellas</span>
+        </div>
+
+        <p id="constellation-prompt" class="constellation-prompt">
+          Toca cada estrella para iluminar nuestro universo Andreita
+        </p>
+
+        <div id="constellation-sky" class="constellation-sky">
+          <svg
+            class="constellation-svg"
+            viewBox="0 0 320 250"
+            preserveAspectRatio="xMidYMid meet"
+            aria-hidden="true"
+          >
+            <!-- Estrellitas lejanas de ambiente nocturno -->
+            <g class="sky-dust">
+              <circle cx="24" cy="28" r="1.2" />
+              <circle cx="62" cy="22" r="1" />
+              <circle cx="145" cy="18" r="1.3" />
+              <circle cx="268" cy="24" r="1.1" />
+              <circle cx="298" cy="66" r="1.3" />
+              <circle cx="22" cy="164" r="1.1" />
+              <circle cx="48" cy="216" r="1.4" />
+              <circle cx="282" cy="212" r="1.2" />
+              <circle cx="302" cy="158" r="1" />
+              <circle cx="112" cy="232" r="1.1" />
+              <circle cx="212" cy="234" r="1.2" />
+            </g>
+
+            <!-- Líneas doradas que conectan las 7 estrellas al completarse -->
+            <g id="constellation-lines" class="constellation-lines">
+              <line x1="160" y1="84" x2="98" y2="46" />
+              <line x1="98" y1="46" x2="50" y2="112" />
+              <line x1="50" y1="112" x2="160" y2="222" />
+              <line x1="160" y1="222" x2="270" y2="112" />
+              <line x1="270" y1="112" x2="222" y2="46" />
+              <line x1="222" y1="46" x2="160" y2="84" />
+              <line x1="160" y1="84" x2="160" y2="136" />
+              <line x1="160" y1="136" x2="160" y2="222" />
+              <line x1="50" y1="112" x2="160" y2="136" />
+              <line x1="270" y1="112" x2="160" y2="136" />
+            </g>
+          </svg>
+
+          <!-- 7 estrellas interactivas en forma de corazón -->
+          <button
+            type="button"
+            class="constellation-star"
+            data-star-index="0"
+            style="left: 50%; top: 33.6%;"
+            aria-label="Estrella 1"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4Z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="constellation-star"
+            data-star-index="1"
+            style="left: 30.625%; top: 18.4%;"
+            aria-label="Estrella 2"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4Z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="constellation-star"
+            data-star-index="2"
+            style="left: 15.625%; top: 44.8%;"
+            aria-label="Estrella 3"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4Z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="constellation-star"
+            data-star-index="3"
+            style="left: 50%; top: 88.8%;"
+            aria-label="Estrella 4"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4Z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="constellation-star"
+            data-star-index="4"
+            style="left: 84.375%; top: 44.8%;"
+            aria-label="Estrella 5"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4Z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="constellation-star"
+            data-star-index="5"
+            style="left: 69.375%; top: 18.4%;"
+            aria-label="Estrella 6"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4Z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="constellation-star"
+            data-star-index="6"
+            style="left: 50%; top: 54.4%;"
+            aria-label="Estrella 7"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4Z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Fragmentos progresivos (1 al 7 según cuántas lleve encendidas) -->
+        <div id="constellation-fragments" class="constellation-fragments" aria-live="polite"></div>
+
+        <!-- Carta grande festiva en blanco nieve con bordes dorados al completar las 7 -->
+        <article id="constellation-final-card" class="constellation-final-card" hidden>
+          <span class="constellation-final-date">7 de Diciembre</span>
+          <p id="constellation-final-text" class="constellation-final-text"></p>
+        </article>
+
+        <button type="button" id="constellation-reset-btn" class="constellation-reset-btn">
+          Reiniciar constelación
+        </button>
+      </div>
     </div>
   </div>
 

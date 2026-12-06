@@ -135,11 +135,20 @@ window.ADVENT_DAYS = [
     size: "2x1",
     colorTheme: "red",
     cardType: "gift",
-    category: "Noche de Cine",
-    title: "Maratón bajo las cobijas",
-    message:
-      "Hoy el plan perfecto no necesita salir de casa: solo tú, yo, una cobija calientita, algo rico para picar y nuestra película navideña o serie favorita.",
-    coupon: "Vale por una noche de cine en casa donde tú eliges película y snacks."
+    viewType: "constellation",
+    badge: "7 de Diciembre",
+    promptText: "Toca cada estrella para iluminar nuestro universo Andreita",
+    fragments: [
+      "Hoy es dia siete nuestro numero de la suerte",
+      "y queria recordarte que coincidir contigo sigue siendo mi mayor fortuna",
+      "porque desde que llegaste a mi vida todo tiene mas brillo y sentido",
+      "me encanta cada risa cada platica y cada momento que compartimos juntos",
+      "estoy muy orgulloso de la mujer tan increible y hermosa que eres mi niña",
+      "y agradezco todos los dias por tenerte siempre a mi ladito iluminando mi camino",
+      "te amo mucho muchisimo mi Andreita bella, con toda mi alma, hoy, mañana y siempre"
+    ],
+    finalParagraph:
+      "Hoy es dia siete nuestro numero de la suerte y queria recordarte que coincidir contigo sigue siendo mi mayor fortuna porque desde que llegaste a mi vida todo tiene mas brillo y sentido me encanta cada risa cada platica y cada momento que compartimos juntos estoy muy orgulloso de la mujer tan increible y hermosa que eres mi niña y agradezco todos los dias por tenerte siempre a mi ladito iluminando mi camino, te amo mucho muchisimo mi Andreita bella,con toda mi alma, hoy mañana y siempre"
   },
   {
     day: 8,

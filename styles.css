@@ -2163,6 +2163,280 @@ body {
 }
 
 /* ==========================================================================
+   Modal Especial Día 7: Constelación nocturna de 7 estrellas
+   ========================================================================== */
+
+.modal-card.is-constellation-mode {
+  max-width: 540px;
+  max-height: 92vh;
+  padding: 1.85rem 1.35rem 1.65rem;
+  border: 2px solid #d9ad59;
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.84),
+    0 0 32px rgba(242, 201, 125, 0.22);
+  color: #f4f1ff;
+  background: radial-gradient(circle at 50% 28%, #1c193b 0%, #100e24 58%, #090814 100%);
+}
+
+.modal-card.is-constellation-mode .modal-close {
+  background: rgba(16, 14, 36, 0.9);
+  border-color: rgba(242, 201, 125, 0.52);
+  color: #f4f1ff;
+}
+
+.modal-card.is-constellation-mode .modal-close:hover {
+  background: #6a2ca0;
+  border-color: #ffe6a8;
+}
+
+.constellation-surprise-view[hidden] {
+  display: none;
+}
+
+.constellation-surprise-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.95rem;
+}
+
+.constellation-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0 2.5rem;
+}
+
+.constellation-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.26rem 0.8rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3d288, #c79035);
+  color: #1c1130;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.constellation-counter {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.26rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(242, 201, 125, 0.45);
+  color: #ffe7ac;
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.constellation-prompt {
+  margin: 0;
+  padding: 0 1.2rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.2rem, 3.1vw, 1.48rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: #fdf8eb;
+}
+
+.constellation-sky {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 320 / 250;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(106, 44, 160, 0.18) 0%, rgba(15, 13, 34, 0.85) 68%),
+    linear-gradient(180deg, #0b0a1a 0%, #12112b 100%);
+  border: 1.5px solid rgba(242, 201, 125, 0.35);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.constellation-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sky-dust circle {
+  fill: rgba(240, 236, 255, 0.45);
+}
+
+.constellation-lines line {
+  stroke: #f3cc77;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  opacity: 0;
+  transition: stroke-dashoffset 0.9s ease, opacity 0.55s ease;
+}
+
+.constellation-lines.is-complete line {
+  stroke-dashoffset: 0;
+  opacity: 0.82;
+}
+
+.constellation-star {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.constellation-star svg {
+  width: 26px;
+  height: 26px;
+  fill: rgba(206, 210, 240, 0.28);
+  stroke: rgba(216, 204, 248, 0.58);
+  stroke-width: 1.4;
+  transition: fill 0.28s ease, stroke 0.28s ease, filter 0.28s ease;
+}
+
+.constellation-star:hover:not(.is-lit) svg {
+  fill: rgba(242, 201, 125, 0.48);
+  stroke: rgba(255, 230, 168, 0.88);
+}
+
+.constellation-star.is-lit {
+  transform: translate(-50%, -50%) scale(1.18);
+  cursor: default;
+}
+
+.constellation-star.is-lit svg {
+  fill: #ffe391;
+  stroke: #fff9df;
+  filter: drop-shadow(0 0 10px rgba(255, 220, 118, 0.96));
+}
+
+.constellation-fragments[hidden] {
+  display: none;
+}
+
+.constellation-fragments {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.constellation-fragment-item {
+  margin: 0;
+  padding: 0.62rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(242, 201, 125, 0.32);
+  color: #fdf8ef;
+  font-size: 0.92rem;
+  line-height: 1.48;
+  text-align: center;
+}
+
+.constellation-fragment-item.is-latest {
+  background: rgba(242, 201, 125, 0.16);
+  border-color: rgba(255, 229, 163, 0.68);
+  color: #fff8e4;
+  font-weight: 600;
+}
+
+/* Carta grande festiva en blanco nieve con bordes dorados */
+.constellation-final-card[hidden] {
+  display: none;
+}
+
+.constellation-final-card {
+  width: 100%;
+  padding: 1.4rem 1.2rem 1.45rem;
+  border-radius: 18px;
+  background: linear-gradient(170deg, #fffdf9 0%, #fbf5eb 60%, #f7efe2 100%);
+  border: 2px solid #d7a951;
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.46),
+    inset 0 0 0 5px rgba(215, 169, 81, 0.22);
+  color: #361942;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.72rem;
+}
+
+.constellation-final-date {
+  display: inline-block;
+  padding: 0.22rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(196, 143, 54, 0.5);
+  background: rgba(242, 201, 125, 0.22);
+  color: #8f5c16;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.constellation-final-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.14rem, 3vw, 1.32rem);
+  font-weight: 600;
+  line-height: 1.62;
+  color: #361942;
+  text-align: center;
+}
+
+.constellation-reset-btn {
+  appearance: none;
+  padding: 0.62rem 1.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(242, 201, 125, 0.42);
+  color: #f4f1ff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.constellation-reset-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 480px) {
+  .modal-card.is-constellation-mode {
+    padding: 1.55rem 0.95rem 1.35rem;
+  }
+
+  .constellation-final-card {
+    padding: 1.2rem 1rem 1.25rem;
+  }
+
+  .constellation-reset-btn {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
    Diseño Responsivo (iPad y Celular) manteniendo 2x2, 2x1, 1x2 y 1x1
    ========================================================================== */
 
