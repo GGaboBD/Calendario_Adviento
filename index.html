@@ -438,6 +438,53 @@
           Reiniciar constelación
         </button>
       </div>
+
+      <!-- Vista especial del 8 que se transforma en infinito (Día 8) -->
+      <div id="infinity-surprise-view" class="infinity-surprise-view" hidden>
+        <div class="infinity-header">
+          <span class="infinity-badge">8 de Diciembre</span>
+        </div>
+
+        <p id="infinity-prompt" class="infinity-prompt">
+          Toca el numero ocho para descubrir lo que significa hoy mi niña
+        </p>
+
+        <div class="infinity-stage">
+          <button
+            type="button"
+            id="infinity-eight-btn"
+            class="infinity-eight-btn"
+            aria-label="Toca el numero ocho para descubrir lo que significa hoy mi niña"
+          >
+            <svg
+              class="infinity-svg"
+              viewBox="0 0 120 180"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="gold-eight-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fff4c7" />
+                  <stop offset="48%" stop-color="#f2c97d" />
+                  <stop offset="100%" stop-color="#c68a2c" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M 60 90 C 98 62, 98 20, 60 20 C 22 20, 22 62, 60 90 C 98 118, 98 160, 60 160 C 22 160, 22 118, 60 90 Z"
+                fill="none"
+                stroke="url(#gold-eight-grad)"
+                stroke-width="11"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <article id="infinity-card" class="infinity-card" hidden>
+          <span class="infinity-card-date">Hasta el infinito + 1</span>
+          <p id="infinity-message" class="infinity-message"></p>
+        </article>
+      </div>
     </div>
   </div>
 

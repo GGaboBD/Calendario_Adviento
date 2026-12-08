@@ -155,13 +155,11 @@ window.ADVENT_DAYS = [
     size: "1x1",
     colorTheme: "green",
     cardType: "envelope",
-    category: "Espacio para Dibujo",
-    title: "Un detalle ilustrado para ti",
+    viewType: "infinity",
+    badge: "8 de Diciembre",
+    promptText: "Toca el numero ocho para descubrir lo que significa hoy mi niña",
     message:
-      "Si pudiera dibujar lo que siento por ti, llenaría el cielo de destellos dorados, rojos, verdes y morados. Este espacio es para regalarte un dibujito hecho a mano o digital con mucho cariño.",
-    coupon: "Vale por un dibujito o garabato romántico hecho por mí especialmente para ti.",
-    extraLabel: "Idea creativa",
-    extraText: "Puedes entregarle un dibujo en papel cuando la veas, o escribir aquí un retrato en palabras de cómo la ves."
+      "Un simple giro convierte el ocho en infinito igual que tu convertiste mis dias normales en los mejores de mi vida y no necesito prometer cosas imposibles para asegurarte que siempre voy a estar ahi apoyandote y amandote con todo mi corazón y con todo mi amor hasta el infinito +1 "
   },
   {
     day: 9,

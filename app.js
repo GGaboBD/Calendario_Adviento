@@ -92,6 +92,11 @@
   const constellationFinalCard = document.getElementById("constellation-final-card");
   const constellationFinalText = document.getElementById("constellation-final-text");
   const constellationResetBtn = document.getElementById("constellation-reset-btn");
+  const infinitySurpriseView = document.getElementById("infinity-surprise-view");
+  const infinityPrompt = document.getElementById("infinity-prompt");
+  const infinityEightBtn = document.getElementById("infinity-eight-btn");
+  const infinityCard = document.getElementById("infinity-card");
+  const infinityMessage = document.getElementById("infinity-message");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -130,6 +135,9 @@
   let activeEnvelopeItem = null;
   let envelopeIsOpen = false;
   let activeConstellationItem = null;
+  let activeInfinityItem = null;
+  let infinityIsRotated = false;
+  let infinityRevealTimer = null;
   let state = loadState();
   let countdownTargets = [];
   let countdownTimerId = null;
@@ -1252,20 +1260,62 @@
     }
   }
 
+  function clearInfinityTimer() {
+    if (infinityRevealTimer !== null) {
+      window.clearTimeout(infinityRevealTimer);
+      infinityRevealTimer = null;
+    }
+  }
+
+  function initInfinityView(item) {
+    clearInfinityTimer();
+    activeInfinityItem = item;
+    infinityIsRotated = false;
+    infinityPrompt.textContent =
+      item.promptText || "Toca el numero ocho para descubrir lo que significa hoy mi niña";
+    infinityEightBtn.classList.remove("is-rotated");
+    infinityEightBtn.disabled = false;
+    infinityCard.hidden = true;
+    infinityMessage.textContent = item.message || "";
+  }
+
+  function triggerInfinityRotation() {
+    if (!activeInfinityItem || infinityIsRotated) return;
+    infinityIsRotated = true;
+    infinityEightBtn.disabled = true;
+    infinityEightBtn.classList.add("is-rotated");
+    playSimonTone(523.25, 280, "sine");
+    triggerSoftVibrate(28);
+
+    const revealCard = () => {
+      clearInfinityTimer();
+      if (!activeInfinityItem || !infinityIsRotated) return;
+      infinityCard.hidden = false;
+      playSimonTone(659.25, 320, "triangle");
+      launchCelebrationBurst(12);
+    };
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    infinityRevealTimer = window.setTimeout(revealCard, reducedMotion ? 80 : 920);
+  }
+
   function openSurpriseModal(item) {
     activeDayNumber = item.day;
     activeHangmanItem = null;
     activeSimonItem = null;
     activeEnvelopeItem = null;
     activeConstellationItem = null;
+    activeInfinityItem = null;
     clearSimonTimers();
+    clearInfinityTimer();
     surpriseModalCard.classList.remove(
       "is-artwork-mode",
       "is-story-mode",
       "is-hangman-mode",
       "is-simon-mode",
       "is-envelope-mode",
-      "is-constellation-mode"
+      "is-constellation-mode",
+      "is-infinity-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -1274,6 +1324,7 @@
     simonSurpriseView.hidden = true;
     envelopeSurpriseView.hidden = true;
     constellationSurpriseView.hidden = true;
+    infinitySurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -1328,6 +1379,11 @@
       surpriseModal.setAttribute("aria-labelledby", "constellation-prompt");
       constellationSurpriseView.hidden = false;
       renderConstellationView(item);
+    } else if (item.viewType === "infinity") {
+      surpriseModalCard.classList.add("is-infinity-mode");
+      surpriseModal.setAttribute("aria-labelledby", "infinity-prompt");
+      infinitySurpriseView.hidden = false;
+      initInfinityView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -1410,15 +1466,19 @@
       activeSimonItem = null;
       activeEnvelopeItem = null;
       activeConstellationItem = null;
+      activeInfinityItem = null;
       envelopeIsOpen = false;
+      infinityIsRotated = false;
       clearSimonTimers();
+      clearInfinityTimer();
       surpriseModalCard.classList.remove(
         "is-artwork-mode",
         "is-story-mode",
         "is-hangman-mode",
         "is-simon-mode",
         "is-envelope-mode",
-        "is-constellation-mode"
+        "is-constellation-mode",
+        "is-infinity-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -1505,6 +1565,10 @@
     state.constellationLit = [];
     saveState();
     renderConstellationView(activeConstellationItem);
+  });
+
+  infinityEightBtn.addEventListener("click", () => {
+    triggerInfinityRotation();
   });
 
   redeemCouponBtn.addEventListener("click", () => {
