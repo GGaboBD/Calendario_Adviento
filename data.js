@@ -166,13 +166,11 @@ window.ADVENT_DAYS = [
     size: "1x2",
     colorTheme: "white",
     cardType: "gift",
-    category: "Mini Jueguito",
-    title: "Verdad o Besito",
+    viewType: "ornament",
+    badge: "9 de Diciembre",
+    promptText: "Toca la esfera navideña para encender tu mensaje de hoy mi niña",
     message:
-      "Mini reto romántico de hoy: dime cuál ha sido el momento más divertido que hemos vivido juntos este año y luego cóbrame el premio de inmediato.",
-    coupon: "Vale por ganar automáticamente cualquier ronda de nuestro próximo juego de mesa o cartas.",
-    extraLabel: "Pregunta para jugar hoy",
-    extraText: "Si pudiéramos teletransportarnos hoy por 2 horas a cualquier lugar del mundo, ¿a dónde me llevarías?"
+      "Ya llegamos a la mitad de la semanita mi niña, y hoy quiero mandarte muchisimos animos, fuerzas, suerte y todo mi amor para que tengas un dia increible junto con la proteccion de Diosito. Recuerda que eres capaz de lograr todo lo que te propongas y que aqui estoy siempre apoyandote y amandote muchisimo mi Andreita"
   },
   {
     day: 10,

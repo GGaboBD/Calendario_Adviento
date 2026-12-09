@@ -97,6 +97,11 @@
   const infinityEightBtn = document.getElementById("infinity-eight-btn");
   const infinityCard = document.getElementById("infinity-card");
   const infinityMessage = document.getElementById("infinity-message");
+  const ornamentSurpriseView = document.getElementById("ornament-surprise-view");
+  const ornamentPrompt = document.getElementById("ornament-prompt");
+  const ornamentBtn = document.getElementById("ornament-btn");
+  const ornamentCard = document.getElementById("ornament-card");
+  const ornamentMessage = document.getElementById("ornament-message");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -138,6 +143,8 @@
   let activeInfinityItem = null;
   let infinityIsRotated = false;
   let infinityRevealTimer = null;
+  let activeOrnamentItem = null;
+  let ornamentIsLit = false;
   let state = loadState();
   let countdownTargets = [];
   let countdownTimerId = null;
@@ -1299,6 +1306,35 @@
     infinityRevealTimer = window.setTimeout(revealCard, reducedMotion ? 80 : 920);
   }
 
+  function initOrnamentView(item) {
+    activeOrnamentItem = item;
+    ornamentIsLit = false;
+    ornamentPrompt.textContent =
+      item.promptText || "Toca la esfera navideña para encender tu mensaje de hoy mi niña";
+    ornamentBtn.classList.remove("is-lit", "is-swinging");
+    ornamentCard.hidden = true;
+    ornamentMessage.textContent = item.message || "";
+  }
+
+  function triggerOrnamentSwing() {
+    if (!activeOrnamentItem) return;
+
+    // Reinicia la animación de péndulo si se vuelve a tocar la esfera
+    ornamentBtn.classList.remove("is-swinging");
+    void ornamentBtn.offsetWidth;
+    ornamentBtn.classList.add("is-swinging", "is-lit");
+
+    if (!ornamentIsLit) {
+      ornamentIsLit = true;
+      ornamentCard.hidden = false;
+      playSimonTone(587.33, 300, "sine");
+      triggerSoftVibrate(26);
+      launchCelebrationBurst(12);
+    } else {
+      playSimonTone(659.25, 220, "sine");
+    }
+  }
+
   function openSurpriseModal(item) {
     activeDayNumber = item.day;
     activeHangmanItem = null;
@@ -1306,6 +1342,7 @@
     activeEnvelopeItem = null;
     activeConstellationItem = null;
     activeInfinityItem = null;
+    activeOrnamentItem = null;
     clearSimonTimers();
     clearInfinityTimer();
     surpriseModalCard.classList.remove(
@@ -1315,7 +1352,8 @@
       "is-simon-mode",
       "is-envelope-mode",
       "is-constellation-mode",
-      "is-infinity-mode"
+      "is-infinity-mode",
+      "is-ornament-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -1325,6 +1363,7 @@
     envelopeSurpriseView.hidden = true;
     constellationSurpriseView.hidden = true;
     infinitySurpriseView.hidden = true;
+    ornamentSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -1384,6 +1423,11 @@
       surpriseModal.setAttribute("aria-labelledby", "infinity-prompt");
       infinitySurpriseView.hidden = false;
       initInfinityView(item);
+    } else if (item.viewType === "ornament") {
+      surpriseModalCard.classList.add("is-ornament-mode");
+      surpriseModal.setAttribute("aria-labelledby", "ornament-prompt");
+      ornamentSurpriseView.hidden = false;
+      initOrnamentView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -1467,8 +1511,10 @@
       activeEnvelopeItem = null;
       activeConstellationItem = null;
       activeInfinityItem = null;
+      activeOrnamentItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
+      ornamentIsLit = false;
       clearSimonTimers();
       clearInfinityTimer();
       surpriseModalCard.classList.remove(
@@ -1478,7 +1524,8 @@
         "is-simon-mode",
         "is-envelope-mode",
         "is-constellation-mode",
-        "is-infinity-mode"
+        "is-infinity-mode",
+        "is-ornament-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -1569,6 +1616,10 @@
 
   infinityEightBtn.addEventListener("click", () => {
     triggerInfinityRotation();
+  });
+
+  ornamentBtn.addEventListener("click", () => {
+    triggerOrnamentSwing();
   });
 
   redeemCouponBtn.addEventListener("click", () => {
