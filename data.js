@@ -177,11 +177,21 @@ window.ADVENT_DAYS = [
     size: "2x1",
     colorTheme: "purple",
     cardType: "envelope",
-    category: "Mensaje Nocturno",
-    title: "Buenas noches llenas de magia",
-    message:
-      "Antes de que termine el día, recuerda que eres profundamente amada, admirada y cuidada. Que tus sueños de esta noche tengan la paz que tú me regalas todos los días.",
-    coupon: "Vale por un masaje relajante en hombros y espalda antes de dormir."
+    viewType: "hacker",
+    badge: "10 de Diciembre",
+    promptText: "Descifra la clave secreta para hackear el sistema mi niña",
+    words: ["TE", "AMO", "GABO"],
+    winHeadline: "> ACCESO CONCEDIDO: TAMBIEN TE AMO ANDREITA",
+    streamPhrases: [
+      "te amo Andreita",
+      "bonita",
+      "linda",
+      "inteligente",
+      "eres lo mejor de mi vida",
+      "te amo te amo te amo",
+      "mi niña preciosa",
+      "te amo hasta el infinito"
+    ]
   },
   {
     day: 11,

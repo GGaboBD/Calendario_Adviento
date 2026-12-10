@@ -102,6 +102,22 @@
   const ornamentBtn = document.getElementById("ornament-btn");
   const ornamentCard = document.getElementById("ornament-card");
   const ornamentMessage = document.getElementById("ornament-message");
+  const hackerSurpriseView = document.getElementById("hacker-surprise-view");
+  const hackerBadge = document.getElementById("hacker-badge");
+  const hackerAttemptPill = document.getElementById("hacker-attempt-pill");
+  const hackerPrompt = document.getElementById("hacker-prompt");
+  const hackerStatus = document.getElementById("hacker-status");
+  const hackerBoard = document.getElementById("hacker-board");
+  const hackerDiscardedBox = document.getElementById("hacker-discarded-box");
+  const hackerDiscardedList = document.getElementById("hacker-discarded-list");
+  const hackerKeyboard = document.getElementById("hacker-keyboard");
+  const hackerActions = document.getElementById("hacker-actions");
+  const hackerBackspaceBtn = document.getElementById("hacker-backspace-btn");
+  const hackerSubmitBtn = document.getElementById("hacker-submit-btn");
+  const hackerAdminWinBtn = document.getElementById("hacker-admin-win-btn");
+  const hackerTerminal = document.getElementById("hacker-terminal");
+  const hackerWinHeadline = document.getElementById("hacker-win-headline");
+  const hackerTerminalLog = document.getElementById("hacker-terminal-log");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -145,6 +161,20 @@
   let infinityRevealTimer = null;
   let activeOrnamentItem = null;
   let ornamentIsLit = false;
+  let activeHackerItem = null;
+  let hackerTarget = "";
+  let hackerWords = [];
+  let hackerCurrentGuess = [];
+  let hackerLockedGreens = [];
+  let hackerLastEval = [];
+  let hackerKeyStates = {};
+  let hackerDiscarded = [];
+  let hackerAttempts = 0;
+  let hackerAttemptNeedsClear = false;
+  let hackerWon = false;
+  let hackerClearTimer = null;
+  let hackerStreamTimer = null;
+  let hackerStreamCursor = 0;
   let state = loadState();
   let countdownTargets = [];
   let countdownTimerId = null;
@@ -459,9 +489,16 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       stopCountdownLoop();
+      if (hackerStreamTimer !== null) {
+        window.clearInterval(hackerStreamTimer);
+        hackerStreamTimer = null;
+      }
     } else {
       tickCountdowns();
       startCountdownLoop();
+      if (activeHackerItem && hackerWon) {
+        startHackerStreamLoop();
+      }
     }
   });
 
@@ -1335,6 +1372,336 @@
     }
   }
 
+  // --------------------------------------------------------------------------
+  // Mini-juego Día 10: Wordle Hacker ("TE AMO GABO")
+  // --------------------------------------------------------------------------
+
+  const HACKER_KEY_ROWS = [
+    ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+    ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+    ["Z", "X", "C", "V", "B", "N", "M"]
+  ];
+
+  const HACKER_KEY_PRIORITY = { "": 0, "is-red": 1, "is-yellow": 2, "is-green": 3 };
+  const HACKER_MAX_TERMINAL_LINES = 25;
+
+  function clearHackerTimers() {
+    if (hackerClearTimer !== null) {
+      window.clearTimeout(hackerClearTimer);
+      hackerClearTimer = null;
+    }
+    if (hackerStreamTimer !== null) {
+      window.clearInterval(hackerStreamTimer);
+      hackerStreamTimer = null;
+    }
+  }
+
+  function setHackerStatus(text, tone) {
+    hackerStatus.textContent = text;
+    hackerStatus.classList.remove("is-error", "is-won");
+    if (tone) {
+      hackerStatus.classList.add(tone);
+    }
+  }
+
+  function prepareNextHackerAttempt() {
+    if (!hackerAttemptNeedsClear) return;
+    if (hackerClearTimer !== null) {
+      window.clearTimeout(hackerClearTimer);
+      hackerClearTimer = null;
+    }
+    hackerAttemptNeedsClear = false;
+    for (let i = 0; i < hackerTarget.length; i += 1) {
+      if (hackerLockedGreens[i]) {
+        hackerCurrentGuess[i] = hackerTarget[i];
+        hackerLastEval[i] = "is-green";
+      } else {
+        hackerCurrentGuess[i] = "";
+        hackerLastEval[i] = "";
+      }
+    }
+  }
+
+  function renderHackerBoard() {
+    hackerBoard.innerHTML = "";
+    const fragment = document.createDocumentFragment();
+    const firstEmptyIdx = hackerCurrentGuess.findIndex((ch) => !ch);
+    let globalIdx = 0;
+
+    hackerWords.forEach((word) => {
+      const wordEl = document.createElement("div");
+      wordEl.className = "hacker-word";
+      for (let i = 0; i < word.length; i += 1) {
+        const tile = document.createElement("span");
+        const val = hackerCurrentGuess[globalIdx] || "";
+        const evalClass = hackerLastEval[globalIdx] || "";
+        tile.className = "hacker-tile";
+        if (val) tile.classList.add("is-filled");
+        if (evalClass) tile.classList.add(evalClass);
+        if (!hackerWon && !hackerAttemptNeedsClear && globalIdx === firstEmptyIdx) {
+          tile.classList.add("is-active");
+        }
+        tile.textContent = val;
+        wordEl.appendChild(tile);
+        globalIdx += 1;
+      }
+      fragment.appendChild(wordEl);
+    });
+
+    hackerBoard.appendChild(fragment);
+  }
+
+  function renderHackerDiscarded() {
+    hackerDiscardedList.innerHTML = "";
+    if (hackerDiscarded.length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "hacker-discarded-empty";
+      empty.textContent = "ninguna";
+      hackerDiscardedList.appendChild(empty);
+      return;
+    }
+    const fragment = document.createDocumentFragment();
+    hackerDiscarded.forEach((letter) => {
+      const chip = document.createElement("span");
+      chip.className = "hacker-discarded-chip";
+      chip.textContent = letter;
+      fragment.appendChild(chip);
+    });
+    hackerDiscardedList.appendChild(fragment);
+  }
+
+  function renderHackerKeyboard() {
+    hackerKeyboard.innerHTML = "";
+    const fragment = document.createDocumentFragment();
+    HACKER_KEY_ROWS.forEach((rowLetters) => {
+      const rowEl = document.createElement("div");
+      rowEl.className = "hacker-key-row";
+      rowLetters.forEach((letter) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hacker-key";
+        const keyState = hackerKeyStates[letter] || "";
+        if (keyState) btn.classList.add(keyState);
+        btn.textContent = letter;
+        btn.dataset.hackerKey = letter;
+        btn.addEventListener("click", () => handleHackerLetterInput(letter));
+        rowEl.appendChild(btn);
+      });
+      fragment.appendChild(rowEl);
+    });
+    hackerKeyboard.appendChild(fragment);
+  }
+
+  function renderHackerView() {
+    hackerAttemptPill.textContent = `Intentos: ${hackerAttempts}`;
+    renderHackerBoard();
+    renderHackerDiscarded();
+    renderHackerKeyboard();
+
+    hackerDiscardedBox.hidden = hackerWon;
+    hackerKeyboard.hidden = hackerWon;
+    hackerActions.hidden = hackerWon;
+    hackerTerminal.hidden = !hackerWon;
+
+    if (hackerAdminWinBtn) {
+      hackerAdminWinBtn.hidden = !isAdminMode || hackerWon;
+    }
+  }
+
+  function appendHackerStreamLine(item) {
+    const phrases =
+      Array.isArray(item.streamPhrases) && item.streamPhrases.length > 0
+        ? item.streamPhrases
+        : ["te amo Andreita"];
+    const phrase = phrases[hackerStreamCursor % phrases.length];
+    const colorClasses = ["hacker-log-line--green", "hacker-log-line--gold", "hacker-log-line--purple"];
+    const colorClass = colorClasses[hackerStreamCursor % colorClasses.length];
+    hackerStreamCursor += 1;
+
+    const line = document.createElement("p");
+    line.className = `hacker-log-line ${colorClass}`;
+    line.textContent = `> ${phrase}`;
+    hackerTerminalLog.appendChild(line);
+
+    while (hackerTerminalLog.children.length > HACKER_MAX_TERMINAL_LINES) {
+      hackerTerminalLog.firstElementChild.remove();
+    }
+    hackerTerminalLog.scrollTop = hackerTerminalLog.scrollHeight;
+  }
+
+  function startHackerStreamLoop() {
+    if (!activeHackerItem || !hackerWon || hackerStreamTimer !== null) return;
+    hackerStreamTimer = window.setInterval(() => {
+      if (!activeHackerItem || !hackerWon) {
+        clearHackerTimers();
+        return;
+      }
+      appendHackerStreamLine(activeHackerItem);
+    }, 480);
+  }
+
+  function triggerHackerWin() {
+    if (!activeHackerItem || hackerWon) return;
+    clearHackerTimers();
+    hackerWon = true;
+    hackerAttemptNeedsClear = false;
+    for (let i = 0; i < hackerTarget.length; i += 1) {
+      hackerCurrentGuess[i] = hackerTarget[i];
+      hackerLockedGreens[i] = true;
+      hackerLastEval[i] = "is-green";
+      const ch = hackerTarget[i];
+      hackerKeyStates[ch] = "is-green";
+    }
+
+    setHackerStatus("> ROOT DESBLOQUEADO", "is-won");
+    hackerWinHeadline.textContent =
+      activeHackerItem.winHeadline || "> ACCESO CONCEDIDO: TAMBIEN TE AMO ANDREITA";
+    hackerTerminalLog.innerHTML = "";
+    hackerStreamCursor = 0;
+    renderHackerView();
+
+    playSimonVictoryChime();
+    triggerSoftVibrate([40, 40, 60]);
+    launchCelebrationBurst(14);
+
+    for (let i = 0; i < 4; i += 1) {
+      appendHackerStreamLine(activeHackerItem);
+    }
+    startHackerStreamLoop();
+  }
+
+  function initHackerView(item) {
+    clearHackerTimers();
+    activeHackerItem = item;
+    hackerWords = Array.isArray(item.words) ? item.words : ["TE", "AMO", "GABO"];
+    hackerTarget = hackerWords.join("").toUpperCase();
+    hackerCurrentGuess = Array(hackerTarget.length).fill("");
+    hackerLockedGreens = Array(hackerTarget.length).fill(false);
+    hackerLastEval = Array(hackerTarget.length).fill("");
+    hackerKeyStates = {};
+    hackerDiscarded = [];
+    hackerAttempts = 0;
+    hackerAttemptNeedsClear = false;
+    hackerWon = false;
+    hackerStreamCursor = 0;
+
+    hackerBadge.textContent = item.badge || "10 de Diciembre";
+    hackerPrompt.textContent =
+      item.promptText || "Descifra la clave secreta para hackear el sistema mi niña";
+    hackerTerminalLog.innerHTML = "";
+    setHackerStatus("> SISTEMA BLOQUEADO: INGRESA LA CLAVE", null);
+    renderHackerView();
+  }
+
+  function handleHackerLetterInput(letter) {
+    if (!activeHackerItem || hackerWon) return;
+    if (hackerAttemptNeedsClear) {
+      prepareNextHackerAttempt();
+    }
+
+    const upper = letter.toUpperCase();
+    if (!/^[A-Z]$/.test(upper)) return;
+
+    const nextIdx = hackerCurrentGuess.findIndex((ch, idx) => !ch && !hackerLockedGreens[idx]);
+    if (nextIdx === -1) return;
+
+    hackerCurrentGuess[nextIdx] = upper;
+    hackerLastEval[nextIdx] = "";
+    playSimonTone(440, 80, "sine");
+    renderHackerBoard();
+  }
+
+  function handleHackerBackspace() {
+    if (!activeHackerItem || hackerWon) return;
+    if (hackerAttemptNeedsClear) {
+      prepareNextHackerAttempt();
+      renderHackerBoard();
+      return;
+    }
+
+    for (let i = hackerCurrentGuess.length - 1; i >= 0; i -= 1) {
+      if (!hackerLockedGreens[i] && hackerCurrentGuess[i]) {
+        hackerCurrentGuess[i] = "";
+        hackerLastEval[i] = "";
+        renderHackerBoard();
+        return;
+      }
+    }
+  }
+
+  function submitHackerGuess() {
+    if (!activeHackerItem || hackerWon) return;
+    if (hackerAttemptNeedsClear) {
+      prepareNextHackerAttempt();
+      renderHackerBoard();
+      setHackerStatus("> INGRESA TU SIGUIENTE INTENTO", null);
+      return;
+    }
+
+    if (hackerCurrentGuess.some((ch) => !ch)) {
+      setHackerStatus("> ERROR: COMPLETA LAS 9 CASILLAS", "is-error");
+      triggerSoftVibrate(35);
+      return;
+    }
+
+    hackerAttempts += 1;
+    const guessStr = hackerCurrentGuess.join("");
+
+    // Contar frecuencias para evaluación Wordle precisa
+    const remainingCounts = {};
+    for (const ch of hackerTarget) {
+      remainingCounts[ch] = (remainingCounts[ch] || 0) + 1;
+    }
+
+    const evalResult = Array(hackerTarget.length).fill("is-red");
+    for (let i = 0; i < hackerTarget.length; i += 1) {
+      if (hackerCurrentGuess[i] === hackerTarget[i]) {
+        evalResult[i] = "is-green";
+        hackerLockedGreens[i] = true;
+        remainingCounts[hackerCurrentGuess[i]] -= 1;
+      }
+    }
+
+    for (let i = 0; i < hackerTarget.length; i += 1) {
+      if (evalResult[i] === "is-green") continue;
+      const ch = hackerCurrentGuess[i];
+      if ((remainingCounts[ch] || 0) > 0) {
+        evalResult[i] = "is-yellow";
+        remainingCounts[ch] -= 1;
+      } else if (!hackerTarget.includes(ch) && !hackerDiscarded.includes(ch)) {
+        hackerDiscarded.push(ch);
+      }
+    }
+
+    for (let i = 0; i < hackerTarget.length; i += 1) {
+      const ch = hackerCurrentGuess[i];
+      const nextState = evalResult[i];
+      const prevState = hackerKeyStates[ch] || "";
+      if ((HACKER_KEY_PRIORITY[nextState] || 0) > (HACKER_KEY_PRIORITY[prevState] || 0)) {
+        hackerKeyStates[ch] = nextState;
+      }
+    }
+
+    hackerLastEval = evalResult;
+
+    if (guessStr === hackerTarget) {
+      triggerHackerWin();
+      return;
+    }
+
+    playSimonTone(210, 180, "triangle");
+    triggerSoftVibrate([35, 30, 35]);
+    setHackerStatus("> CLAVE INCORRECTA: REVISA LAS PISTAS E INTENTA OTRA VEZ", "is-error");
+    hackerAttemptNeedsClear = true;
+    renderHackerView();
+
+    hackerClearTimer = window.setTimeout(() => {
+      if (!activeHackerItem || hackerWon) return;
+      prepareNextHackerAttempt();
+      renderHackerBoard();
+    }, 1700);
+  }
+
   function openSurpriseModal(item) {
     activeDayNumber = item.day;
     activeHangmanItem = null;
@@ -1343,8 +1710,10 @@
     activeConstellationItem = null;
     activeInfinityItem = null;
     activeOrnamentItem = null;
+    activeHackerItem = null;
     clearSimonTimers();
     clearInfinityTimer();
+    clearHackerTimers();
     surpriseModalCard.classList.remove(
       "is-artwork-mode",
       "is-story-mode",
@@ -1353,7 +1722,8 @@
       "is-envelope-mode",
       "is-constellation-mode",
       "is-infinity-mode",
-      "is-ornament-mode"
+      "is-ornament-mode",
+      "is-hacker-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -1364,6 +1734,7 @@
     constellationSurpriseView.hidden = true;
     infinitySurpriseView.hidden = true;
     ornamentSurpriseView.hidden = true;
+    hackerSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -1428,6 +1799,11 @@
       surpriseModal.setAttribute("aria-labelledby", "ornament-prompt");
       ornamentSurpriseView.hidden = false;
       initOrnamentView(item);
+    } else if (item.viewType === "hacker") {
+      surpriseModalCard.classList.add("is-hacker-mode");
+      surpriseModal.setAttribute("aria-labelledby", "hacker-prompt");
+      hackerSurpriseView.hidden = false;
+      initHackerView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -1512,11 +1888,14 @@
       activeConstellationItem = null;
       activeInfinityItem = null;
       activeOrnamentItem = null;
+      activeHackerItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
       ornamentIsLit = false;
+      hackerWon = false;
       clearSimonTimers();
       clearInfinityTimer();
+      clearHackerTimers();
       surpriseModalCard.classList.remove(
         "is-artwork-mode",
         "is-story-mode",
@@ -1525,7 +1904,8 @@
         "is-envelope-mode",
         "is-constellation-mode",
         "is-infinity-mode",
-        "is-ornament-mode"
+        "is-ornament-mode",
+        "is-hacker-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -1622,6 +2002,21 @@
     triggerOrnamentSwing();
   });
 
+  hackerBackspaceBtn.addEventListener("click", () => {
+    handleHackerBackspace();
+  });
+
+  hackerSubmitBtn.addEventListener("click", () => {
+    submitHackerGuess();
+  });
+
+  if (hackerAdminWinBtn) {
+    hackerAdminWinBtn.addEventListener("click", () => {
+      if (!isAdminMode || !activeHackerItem) return;
+      triggerHackerWin();
+    });
+  }
+
   redeemCouponBtn.addEventListener("click", () => {
     if (!activeDayNumber || isCouponRedeemed(activeDayNumber)) return;
     redeemCoupon(activeDayNumber);
@@ -1663,6 +2058,29 @@
       const upper = event.key.toUpperCase();
       if (HANGMAN_ALPHABET.includes(upper)) {
         handleHangmanGuess(upper);
+      }
+      return;
+    }
+
+    if (
+      activeHackerItem &&
+      !surpriseModal.hidden &&
+      !hackerSurpriseView.hidden &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey
+    ) {
+      if (event.key === "Backspace") {
+        event.preventDefault();
+        handleHackerBackspace();
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        submitHackerGuess();
+      } else {
+        const upper = event.key.toUpperCase();
+        if (/^[A-Z]$/.test(upper)) {
+          handleHackerLetterInput(upper);
+        }
       }
     }
   });

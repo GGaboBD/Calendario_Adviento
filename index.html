@@ -557,6 +557,54 @@
           <p id="ornament-message" class="ornament-message"></p>
         </article>
       </div>
+
+      <!-- Vista especial de Wordle Hacker (Día 10) -->
+      <div id="hacker-surprise-view" class="hacker-surprise-view" hidden>
+        <div class="hacker-header">
+          <span id="hacker-badge" class="hacker-badge">10 de Diciembre</span>
+          <span id="hacker-attempt-pill" class="hacker-attempt-pill">Intentos: 0</span>
+        </div>
+
+        <p id="hacker-prompt" class="hacker-prompt">
+          Descifra la clave secreta para hackear el sistema mi niña
+        </p>
+
+        <p id="hacker-status" class="hacker-status" aria-live="polite">
+          &gt; SISTEMA BLOQUEADO: INGRESA LA CLAVE
+        </p>
+
+        <!-- Tablero agrupado en 3 palabras: 2 - 3 - 4 casillas -->
+        <div id="hacker-board" class="hacker-board" aria-label="Clave secreta de 3 palabras"></div>
+
+        <!-- Letras descartadas -->
+        <div id="hacker-discarded-box" class="hacker-discarded-box">
+          <span class="hacker-discarded-title">Letras descartadas:</span>
+          <div id="hacker-discarded-list" class="hacker-discarded-list">
+            <span class="hacker-discarded-empty">ninguna</span>
+          </div>
+        </div>
+
+        <!-- Teclado en pantalla -->
+        <div id="hacker-keyboard" class="hacker-keyboard" aria-label="Teclado hacker"></div>
+
+        <div id="hacker-actions" class="hacker-actions">
+          <button type="button" id="hacker-backspace-btn" class="hacker-btn hacker-btn--secondary">
+            Borrar
+          </button>
+          <button type="button" id="hacker-submit-btn" class="hacker-btn hacker-btn--primary">
+            Hackear
+          </button>
+          <button type="button" id="hacker-admin-win-btn" class="hangman-btn hangman-btn--admin" hidden>
+            Completar (Admin)
+          </button>
+        </div>
+
+        <!-- Terminal hacker animada al ganar (máximo 25 líneas en DOM) -->
+        <div id="hacker-terminal" class="hacker-terminal" hidden>
+          <p id="hacker-win-headline" class="hacker-win-headline"></p>
+          <div id="hacker-terminal-log" class="hacker-terminal-log" aria-live="polite"></div>
+        </div>
+      </div>
     </div>
   </div>
 
