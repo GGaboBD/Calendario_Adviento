@@ -118,6 +118,9 @@
   const hackerTerminal = document.getElementById("hacker-terminal");
   const hackerWinHeadline = document.getElementById("hacker-win-headline");
   const hackerTerminalLog = document.getElementById("hacker-terminal-log");
+  const woodsignSurpriseView = document.getElementById("woodsign-surprise-view");
+  const woodsignBadge = document.getElementById("woodsign-badge");
+  const woodsignText = document.getElementById("woodsign-text");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -1723,7 +1726,8 @@
       "is-constellation-mode",
       "is-infinity-mode",
       "is-ornament-mode",
-      "is-hacker-mode"
+      "is-hacker-mode",
+      "is-woodsign-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -1735,6 +1739,7 @@
     infinitySurpriseView.hidden = true;
     ornamentSurpriseView.hidden = true;
     hackerSurpriseView.hidden = true;
+    woodsignSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -1804,6 +1809,12 @@
       surpriseModal.setAttribute("aria-labelledby", "hacker-prompt");
       hackerSurpriseView.hidden = false;
       initHackerView(item);
+    } else if (item.viewType === "woodsign") {
+      surpriseModalCard.classList.add("is-woodsign-mode");
+      surpriseModal.setAttribute("aria-labelledby", "woodsign-badge");
+      woodsignBadge.textContent = item.badge || `${item.day} de Diciembre`;
+      woodsignText.textContent = item.signText || "te amo";
+      woodsignSurpriseView.hidden = false;
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -1905,7 +1916,8 @@
         "is-constellation-mode",
         "is-infinity-mode",
         "is-ornament-mode",
-        "is-hacker-mode"
+        "is-hacker-mode",
+        "is-woodsign-mode"
       );
     }
     if (modalEl === lockedModal) {

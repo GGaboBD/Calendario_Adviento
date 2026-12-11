@@ -3254,6 +3254,290 @@ body {
 }
 
 /* ==========================================================================
+   Modal Especial Día 11: Cartel de madera con luces navideñas "te amo"
+   ========================================================================== */
+
+.modal-card.is-woodsign-mode {
+  max-width: 540px;
+  max-height: 92vh;
+  padding: 1.85rem 1.35rem 2rem;
+  border: 2px solid #dfB45E;
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.84),
+    0 0 32px rgba(242, 201, 125, 0.2);
+  color: #fcfaf7;
+  background: radial-gradient(circle at 50% 42%, #231820 0%, #141c18 56%, #0c1014 100%);
+}
+
+.modal-card.is-woodsign-mode .modal-close {
+  background: rgba(18, 16, 22, 0.9);
+  border-color: rgba(242, 201, 125, 0.52);
+  color: #fcfaf7;
+}
+
+.modal-card.is-woodsign-mode .modal-close:hover {
+  background: #a31b33;
+  border-color: #ffe6a8;
+}
+
+.woodsign-surprise-view[hidden] {
+  display: none;
+}
+
+.woodsign-surprise-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+}
+
+.woodsign-header {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0 2.5rem;
+}
+
+.woodsign-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3d288, #c79035);
+  color: #241309;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+/* Guirnalda superior decorativa */
+.woodsign-garland {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  height: 46px;
+}
+
+.woodsign-garland-wire {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Lucecitas navideñas con rotación lenta y elegante de colores */
+.wood-bulb {
+  position: relative;
+  display: inline-block;
+  width: 12px;
+  height: 15px;
+  border-radius: 50% 50% 58% 58%;
+  animation: woodBulbCycle 14s ease-in-out infinite;
+}
+
+.wood-bulb::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 4px;
+  border-radius: 2px 2px 0 0;
+  background: #2f4232;
+}
+
+.woodsign-garland .wood-bulb {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.wood-bulb--g1 { left: 10%; top: 15px; animation-delay: 0s; }
+.wood-bulb--g2 { left: 19%; top: 22px; animation-delay: -2.2s; }
+.wood-bulb--g3 { left: 29%; top: 24px; animation-delay: -4.4s; }
+.wood-bulb--g4 { left: 39%; top: 20px; animation-delay: -6.6s; }
+.wood-bulb--g5 { left: 50%; top: 14px; animation-delay: -8.8s; }
+.wood-bulb--g6 { left: 61%; top: 20px; animation-delay: -11s; }
+.wood-bulb--g7 { left: 71%; top: 24px; animation-delay: -1.4s; }
+.wood-bulb--g8 { left: 81%; top: 22px; animation-delay: -3.6s; }
+.wood-bulb--g9 { left: 90%; top: 15px; animation-delay: -5.8s; }
+
+/* Cuerda y cartel colgante de madera */
+.woodsign-assembly {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 410px;
+}
+
+.woodsign-nail {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff2c4, #c58c34);
+  border: 1px solid #6e4813;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  z-index: 2;
+}
+
+.woodsign-rope-svg {
+  width: 180px;
+  height: 32px;
+  margin-top: -6px;
+  margin-bottom: -1px;
+  display: block;
+  pointer-events: none;
+}
+
+.woodsign-board {
+  position: relative;
+  width: 100%;
+  padding: 1.2rem 1.25rem;
+  border-radius: 16px;
+  border: 3px solid #422310;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 224, 185, 0.04) 0px,
+      rgba(255, 224, 185, 0.04) 2px,
+      transparent 2px,
+      transparent 16px
+    ),
+    linear-gradient(180deg, #86522e 0%, #6d3f20 34%, #5c3318 68%, #4b2812 100%);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.65),
+    inset 0 2px 0 rgba(255, 222, 186, 0.24),
+    inset 0 -3px 0 rgba(34, 16, 6, 0.55),
+    inset 0 0 26px rgba(24, 10, 4, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  z-index: 2;
+}
+
+.wood-rivet {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe9ad, #9f6d24);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.wood-rivet--tl { top: 10px; left: 10px; }
+.wood-rivet--tr { top: 10px; right: 10px; }
+.wood-rivet--bl { bottom: 10px; left: 10px; }
+.wood-rivet--br { bottom: 10px; right: 10px; }
+
+.woodsign-lights-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  width: 100%;
+  padding: 0 0.85rem;
+}
+
+.wood-bulb--s1  { animation-delay: -0.8s; }
+.wood-bulb--s2  { animation-delay: -3.1s; }
+.wood-bulb--s3  { animation-delay: -5.4s; }
+.wood-bulb--s4  { animation-delay: -7.7s; }
+.wood-bulb--s5  { animation-delay: -10s; }
+.wood-bulb--s6  { animation-delay: -12.3s; }
+.wood-bulb--s7  { animation-delay: -1.9s; }
+.wood-bulb--s8  { animation-delay: -4.2s; }
+.wood-bulb--s9  { animation-delay: -6.5s; }
+.wood-bulb--s10 { animation-delay: -8.8s; }
+.wood-bulb--s11 { animation-delay: -11.1s; }
+.wood-bulb--s12 { animation-delay: -13.4s; }
+
+/* Letras luminosas "te amo" en el cartel */
+.woodsign-text {
+  margin: 0.35rem 0;
+  padding: 0.35rem 0.6rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(3.15rem, 11vw, 4.35rem);
+  line-height: 1.08;
+  letter-spacing: 0.03em;
+  animation: woodTextCycle 14s ease-in-out infinite;
+  user-select: none;
+}
+
+@keyframes woodBulbCycle {
+  0%, 100% {
+    background: #ffe18c;
+    box-shadow: 0 0 12px rgba(255, 225, 140, 0.92), 0 0 22px rgba(242, 201, 125, 0.55);
+  }
+  20% {
+    background: #ff7b90;
+    box-shadow: 0 0 12px rgba(255, 123, 144, 0.92), 0 0 22px rgba(235, 68, 96, 0.55);
+  }
+  40% {
+    background: #7ef2b2;
+    box-shadow: 0 0 12px rgba(126, 242, 178, 0.92), 0 0 22px rgba(56, 214, 136, 0.55);
+  }
+  60% {
+    background: #d7b3ff;
+    box-shadow: 0 0 12px rgba(215, 179, 255, 0.92), 0 0 22px rgba(168, 107, 255, 0.58);
+  }
+  80% {
+    background: #fff9f2;
+    box-shadow: 0 0 12px rgba(255, 249, 242, 0.95), 0 0 22px rgba(255, 240, 210, 0.6);
+  }
+}
+
+@keyframes woodTextCycle {
+  0%, 100% {
+    color: #ffe9a8;
+    text-shadow:
+      0 0 10px rgba(255, 224, 138, 0.95),
+      0 0 24px rgba(242, 201, 125, 0.72),
+      0 2px 4px rgba(24, 10, 4, 0.85);
+  }
+  20% {
+    color: #ffd1da;
+    text-shadow:
+      0 0 10px rgba(255, 132, 156, 0.95),
+      0 0 24px rgba(232, 74, 102, 0.7),
+      0 2px 4px rgba(24, 10, 4, 0.85);
+  }
+  40% {
+    color: #d6ffe9;
+    text-shadow:
+      0 0 10px rgba(126, 242, 178, 0.95),
+      0 0 24px rgba(56, 214, 136, 0.68),
+      0 2px 4px rgba(24, 10, 4, 0.85);
+  }
+  60% {
+    color: #edd9ff;
+    text-shadow:
+      0 0 10px rgba(206, 162, 255, 0.95),
+      0 0 24px rgba(160, 102, 245, 0.72),
+      0 2px 4px rgba(24, 10, 4, 0.85);
+  }
+  80% {
+    color: #fffcf7;
+    text-shadow:
+      0 0 10px rgba(255, 250, 240, 0.96),
+      0 0 24px rgba(255, 232, 184, 0.72),
+      0 2px 4px rgba(24, 10, 4, 0.85);
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-card.is-woodsign-mode {
+    padding: 1.55rem 0.95rem 1.65rem;
+  }
+
+  .woodsign-board {
+    padding: 1.05rem 0.85rem;
+  }
+}
+
+/* ==========================================================================
    Diseño Responsivo (iPad y Celular) manteniendo 2x2, 2x1, 1x2 y 1x1
    ========================================================================== */
 

@@ -198,11 +198,9 @@ window.ADVENT_DAYS = [
     size: "1x1",
     colorTheme: "red",
     cardType: "gift",
-    category: "Antojo Especial",
-    title: "Dulce como tú",
-    message:
-      "Hoy se vale consentirse sin excusas. Pensé en tu postre favorito y en esa carita feliz que haces cuando pruebas algo que te encanta.",
-    coupon: "Vale por tu postre o dulce favorito en el momento que más se te antoje."
+    viewType: "woodsign",
+    badge: "11 de Diciembre",
+    signText: "te amo"
   },
   {
     day: 12,
