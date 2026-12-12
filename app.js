@@ -121,6 +121,14 @@
   const woodsignSurpriseView = document.getElementById("woodsign-surprise-view");
   const woodsignBadge = document.getElementById("woodsign-badge");
   const woodsignText = document.getElementById("woodsign-text");
+  const clockSurpriseView = document.getElementById("clock-surprise-view");
+  const clockBadge = document.getElementById("clock-badge");
+  const clockPrompt = document.getElementById("clock-prompt");
+  const clockBtn = document.getElementById("clock-btn");
+  const clockMinute = document.getElementById("clock-minute");
+  const clockAlignBtn = document.getElementById("clock-align-btn");
+  const clockCard = document.getElementById("clock-card");
+  const clockMessageBox = document.getElementById("clock-message-box");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -178,6 +186,9 @@
   let hackerClearTimer = null;
   let hackerStreamTimer = null;
   let hackerStreamCursor = 0;
+  let activeClockItem = null;
+  let clockAligned = false;
+  let clockRevealTimer = null;
   let state = loadState();
   let countdownTargets = [];
   let countdownTimerId = null;
@@ -1705,6 +1716,62 @@
     }, 1700);
   }
 
+  function clearClockTimer() {
+    if (clockRevealTimer !== null) {
+      window.clearTimeout(clockRevealTimer);
+      clockRevealTimer = null;
+    }
+  }
+
+  function initClockView(item) {
+    clearClockTimer();
+    activeClockItem = item;
+    clockAligned = false;
+    clockBadge.textContent = item.badge || "12 de Diciembre";
+    clockPrompt.textContent =
+      item.promptText || "Toca el reloj para alinear nuestra hora espejo";
+    clockBtn.classList.remove("is-aligned");
+    clockBtn.disabled = false;
+    clockMinute.textContent = "11";
+    clockMinute.classList.add("is-blinking");
+    clockMinute.classList.remove("is-flipping");
+    clockAlignBtn.hidden = false;
+    clockCard.hidden = true;
+
+    clockMessageBox.innerHTML = "";
+    const list = Array.isArray(item.paragraphs) ? item.paragraphs : [item.message || ""];
+    list.forEach((paragraphText) => {
+      const p = document.createElement("p");
+      p.className = "clock-paragraph";
+      p.textContent = paragraphText;
+      clockMessageBox.appendChild(p);
+    });
+  }
+
+  function triggerClockAlign() {
+    if (!activeClockItem || clockAligned) return;
+    clockAligned = true;
+    clockBtn.disabled = true;
+    clockAlignBtn.hidden = true;
+    clockMinute.classList.remove("is-blinking");
+    clockMinute.classList.add("is-flipping");
+    clockMinute.textContent = "12";
+    clockBtn.classList.add("is-aligned");
+    playSimonTone(587.33, 280, "sine");
+    triggerSoftVibrate(26);
+
+    const revealCard = () => {
+      clearClockTimer();
+      if (!activeClockItem || !clockAligned) return;
+      clockCard.hidden = false;
+      playSimonTone(659.25, 320, "triangle");
+      launchCelebrationBurst(12);
+    };
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    clockRevealTimer = window.setTimeout(revealCard, reducedMotion ? 80 : 660);
+  }
+
   function openSurpriseModal(item) {
     activeDayNumber = item.day;
     activeHangmanItem = null;
@@ -1714,9 +1781,11 @@
     activeInfinityItem = null;
     activeOrnamentItem = null;
     activeHackerItem = null;
+    activeClockItem = null;
     clearSimonTimers();
     clearInfinityTimer();
     clearHackerTimers();
+    clearClockTimer();
     surpriseModalCard.classList.remove(
       "is-artwork-mode",
       "is-story-mode",
@@ -1727,7 +1796,8 @@
       "is-infinity-mode",
       "is-ornament-mode",
       "is-hacker-mode",
-      "is-woodsign-mode"
+      "is-woodsign-mode",
+      "is-clock-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -1740,6 +1810,7 @@
     ornamentSurpriseView.hidden = true;
     hackerSurpriseView.hidden = true;
     woodsignSurpriseView.hidden = true;
+    clockSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -1815,6 +1886,11 @@
       woodsignBadge.textContent = item.badge || `${item.day} de Diciembre`;
       woodsignText.textContent = item.signText || "te amo";
       woodsignSurpriseView.hidden = false;
+    } else if (item.viewType === "clock") {
+      surpriseModalCard.classList.add("is-clock-mode");
+      surpriseModal.setAttribute("aria-labelledby", "clock-prompt");
+      clockSurpriseView.hidden = false;
+      initClockView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -1900,13 +1976,16 @@
       activeInfinityItem = null;
       activeOrnamentItem = null;
       activeHackerItem = null;
+      activeClockItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
       ornamentIsLit = false;
       hackerWon = false;
+      clockAligned = false;
       clearSimonTimers();
       clearInfinityTimer();
       clearHackerTimers();
+      clearClockTimer();
       surpriseModalCard.classList.remove(
         "is-artwork-mode",
         "is-story-mode",
@@ -1917,7 +1996,8 @@
         "is-infinity-mode",
         "is-ornament-mode",
         "is-hacker-mode",
-        "is-woodsign-mode"
+        "is-woodsign-mode",
+        "is-clock-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -2028,6 +2108,14 @@
       triggerHackerWin();
     });
   }
+
+  clockBtn.addEventListener("click", () => {
+    triggerClockAlign();
+  });
+
+  clockAlignBtn.addEventListener("click", () => {
+    triggerClockAlign();
+  });
 
   redeemCouponBtn.addEventListener("click", () => {
     if (!activeDayNumber || isCouponRedeemed(activeDayNumber)) return;

@@ -207,11 +207,13 @@ window.ADVENT_DAYS = [
     size: "1x1",
     colorTheme: "green",
     cardType: "envelope",
-    category: "Detalle Invernal",
-    title: "Mi abrigo favorito son tus abrazos",
-    message:
-      "Aunque diciembre traiga aire fresco, contigo nunca hace frío. Gracias por ser mi refugio, mi calma y mi compañía favorita en cada estación.",
-    coupon: "Vale por un abrazo largo de al menos 60 segundos (renovable todo el día)."
+    viewType: "clock",
+    badge: "12 de Diciembre",
+    promptText: "Toca el reloj para alinear nuestra hora espejo",
+    paragraphs: [
+      "Hoy es doce del doce, un dia espejo lleno de buena suerte y amor, jsjsjs ya lo conoces, pide tu deseo 💜",
+      "yo ya pedí el mio, y se cumplió desde que te tengo a ti a mi ladito, gracias por ser mi primer pensamiento al desear algo y mi motivacion mas grande para darlo todo de mi, cada dia, y por hacer de mi vida, una mucho mas bonita, te amo muchisimo mi Andreita"
+    ]
   },
   {
     day: 13,

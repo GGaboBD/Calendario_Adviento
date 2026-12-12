@@ -671,6 +671,37 @@
           </div>
         </div>
       </div>
+
+      <!-- Vista especial de Hora Espejo 12:12 (Día 12) -->
+      <div id="clock-surprise-view" class="clock-surprise-view" hidden>
+        <div class="clock-header">
+          <span id="clock-badge" class="clock-badge">12 de Diciembre</span>
+        </div>
+
+        <p id="clock-prompt" class="clock-prompt">
+          Toca el reloj para alinear nuestra hora espejo
+        </p>
+
+        <button
+          type="button"
+          id="clock-btn"
+          class="clock-btn"
+          aria-label="Toca el reloj para alinear nuestra hora espejo"
+        >
+          <span class="clock-digit">12</span>
+          <span class="clock-colon">:</span>
+          <span id="clock-minute" class="clock-digit clock-minute is-blinking">11</span>
+        </button>
+
+        <button type="button" id="clock-align-btn" class="clock-align-btn">
+          Alinear 12:12
+        </button>
+
+        <article id="clock-card" class="clock-card" hidden>
+          <span class="clock-card-date">12 : 12</span>
+          <div id="clock-message-box" class="clock-message-box"></div>
+        </article>
+      </div>
     </div>
   </div>
 
