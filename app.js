@@ -129,6 +129,14 @@
   const clockAlignBtn = document.getElementById("clock-align-btn");
   const clockCard = document.getElementById("clock-card");
   const clockMessageBox = document.getElementById("clock-message-box");
+  const catchSurpriseView = document.getElementById("catch-surprise-view");
+  const catchBadge = document.getElementById("catch-badge");
+  const catchScoreEl = document.getElementById("catch-score");
+  const catchGrid = document.getElementById("catch-grid");
+  const catchFinalCard = document.getElementById("catch-final-card");
+  const catchFinalText = document.getElementById("catch-final-text");
+  const catchResetBtn = document.getElementById("catch-reset-btn");
+  const catchAdminWinBtn = document.getElementById("catch-admin-win-btn");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -189,6 +197,12 @@
   let activeClockItem = null;
   let clockAligned = false;
   let clockRevealTimer = null;
+  let activeCatchItem = null;
+  let catchScore = 0;
+  let catchLitIndex = -1;
+  let catchWon = false;
+  let catchTimer = null;
+  let catchCells = [];
   let state = loadState();
   let countdownTargets = [];
   let countdownTimerId = null;
@@ -507,11 +521,18 @@
         window.clearInterval(hackerStreamTimer);
         hackerStreamTimer = null;
       }
+      if (catchTimer !== null) {
+        window.clearInterval(catchTimer);
+        catchTimer = null;
+      }
     } else {
       tickCountdowns();
       startCountdownLoop();
       if (activeHackerItem && hackerWon) {
         startHackerStreamLoop();
+      }
+      if (activeCatchItem && !catchWon) {
+        startCatchLoop();
       }
     }
   });
@@ -1772,6 +1793,132 @@
     clockRevealTimer = window.setTimeout(revealCard, reducedMotion ? 80 : 660);
   }
 
+  function clearCatchLoop() {
+    if (catchTimer !== null) {
+      window.clearInterval(catchTimer);
+      catchTimer = null;
+    }
+  }
+
+  function ensureCatchGrid() {
+    if (catchCells.length === 9) return;
+    catchGrid.innerHTML = "";
+    catchCells = [];
+    const svgNS = "http://www.w3.org/2000/svg";
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 0; i < 9; i += 1) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "catch-cell";
+      btn.dataset.catchIndex = String(i);
+      btn.setAttribute("aria-label", `Casilla ${i + 1}`);
+
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("class", "catch-star-svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", "M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4Z");
+      svg.appendChild(path);
+      btn.appendChild(svg);
+
+      btn.addEventListener("click", () => handleCatchCellClick(i));
+      fragment.appendChild(btn);
+      catchCells.push(btn);
+    }
+
+    catchGrid.appendChild(fragment);
+  }
+
+  function setCatchLitCell(nextIdx) {
+    catchCells.forEach((cell, idx) => {
+      cell.classList.toggle("is-lit", idx === nextIdx);
+    });
+    catchLitIndex = nextIdx;
+  }
+
+  function spawnNextCatchStar() {
+    if (!activeCatchItem || catchWon) return;
+    let nextIdx = Math.floor(Math.random() * 9);
+    if (nextIdx === catchLitIndex) {
+      nextIdx = (nextIdx + 1 + Math.floor(Math.random() * 8)) % 9;
+    }
+    setCatchLitCell(nextIdx);
+  }
+
+  function startCatchLoop() {
+    clearCatchLoop();
+    if (!activeCatchItem || catchWon) return;
+    const ms = Number(activeCatchItem.intervalMs) || 900;
+    catchTimer = window.setInterval(spawnNextCatchStar, ms);
+  }
+
+  function syncCatchUI() {
+    if (!activeCatchItem) return;
+    const target = Number(activeCatchItem.targetScore) || 10;
+    catchBadge.textContent = activeCatchItem.badge || "13 de Diciembre";
+    catchScoreEl.textContent = `Estrellas atrapadas: ${catchScore} / ${target}`;
+    catchGrid.hidden = catchWon;
+    catchFinalCard.hidden = !catchWon;
+
+    if (catchAdminWinBtn) {
+      catchAdminWinBtn.hidden = !isAdminMode || catchWon;
+    }
+  }
+
+  function triggerCatchVictory() {
+    if (!activeCatchItem || catchWon) return;
+    clearCatchLoop();
+    catchWon = true;
+    setCatchLitCell(-1);
+    catchScore = Number(activeCatchItem.targetScore) || 10;
+    catchFinalText.textContent = activeCatchItem.victoryMessage || "";
+    syncCatchUI();
+    playSimonVictoryChime();
+    triggerSoftVibrate([40, 45, 65]);
+    launchCelebrationBurst(14);
+  }
+
+  function handleCatchCellClick(index) {
+    if (!activeCatchItem || catchWon) return;
+    if (index !== catchLitIndex) return;
+
+    const cell = catchCells[index];
+    setCatchLitCell(-1);
+    if (cell) {
+      cell.classList.remove("is-caught");
+      void cell.offsetWidth;
+      cell.classList.add("is-caught");
+    }
+
+    catchScore += 1;
+    playSimonTone(587.33, 140, "sine");
+    triggerSoftVibrate(22);
+
+    const target = Number(activeCatchItem.targetScore) || 10;
+    if (catchScore >= target) {
+      triggerCatchVictory();
+    } else {
+      syncCatchUI();
+    }
+  }
+
+  function initCatchGame(item) {
+    clearCatchLoop();
+    ensureCatchGrid();
+    activeCatchItem = item;
+    catchScore = 0;
+    catchWon = false;
+    catchLitIndex = -1;
+    catchFinalText.textContent = "";
+    catchCells.forEach((cell) => cell.classList.remove("is-lit", "is-caught"));
+    syncCatchUI();
+    spawnNextCatchStar();
+    startCatchLoop();
+  }
+
   function openSurpriseModal(item) {
     activeDayNumber = item.day;
     activeHangmanItem = null;
@@ -1782,10 +1929,12 @@
     activeOrnamentItem = null;
     activeHackerItem = null;
     activeClockItem = null;
+    activeCatchItem = null;
     clearSimonTimers();
     clearInfinityTimer();
     clearHackerTimers();
     clearClockTimer();
+    clearCatchLoop();
     surpriseModalCard.classList.remove(
       "is-artwork-mode",
       "is-story-mode",
@@ -1797,7 +1946,8 @@
       "is-ornament-mode",
       "is-hacker-mode",
       "is-woodsign-mode",
-      "is-clock-mode"
+      "is-clock-mode",
+      "is-catch-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -1811,6 +1961,7 @@
     hackerSurpriseView.hidden = true;
     woodsignSurpriseView.hidden = true;
     clockSurpriseView.hidden = true;
+    catchSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -1891,6 +2042,11 @@
       surpriseModal.setAttribute("aria-labelledby", "clock-prompt");
       clockSurpriseView.hidden = false;
       initClockView(item);
+    } else if (item.viewType === "starcatch") {
+      surpriseModalCard.classList.add("is-catch-mode");
+      surpriseModal.setAttribute("aria-labelledby", "catch-score");
+      catchSurpriseView.hidden = false;
+      initCatchGame(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -1977,15 +2133,18 @@
       activeOrnamentItem = null;
       activeHackerItem = null;
       activeClockItem = null;
+      activeCatchItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
       ornamentIsLit = false;
       hackerWon = false;
       clockAligned = false;
+      catchWon = false;
       clearSimonTimers();
       clearInfinityTimer();
       clearHackerTimers();
       clearClockTimer();
+      clearCatchLoop();
       surpriseModalCard.classList.remove(
         "is-artwork-mode",
         "is-story-mode",
@@ -1997,7 +2156,8 @@
         "is-ornament-mode",
         "is-hacker-mode",
         "is-woodsign-mode",
-        "is-clock-mode"
+        "is-clock-mode",
+        "is-catch-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -2116,6 +2276,18 @@
   clockAlignBtn.addEventListener("click", () => {
     triggerClockAlign();
   });
+
+  catchResetBtn.addEventListener("click", () => {
+    if (!activeCatchItem) return;
+    initCatchGame(activeCatchItem);
+  });
+
+  if (catchAdminWinBtn) {
+    catchAdminWinBtn.addEventListener("click", () => {
+      if (!isAdminMode || !activeCatchItem) return;
+      triggerCatchVictory();
+    });
+  }
 
   redeemCouponBtn.addEventListener("click", () => {
     if (!activeDayNumber || isCouponRedeemed(activeDayNumber)) return;

@@ -3768,6 +3768,246 @@ body {
 }
 
 /* ==========================================================================
+   Modal Especial Día 13: Mini-juego de reflejos 3x3 (Estrellas)
+   ========================================================================== */
+
+.modal-card.is-catch-mode {
+  max-width: 520px;
+  max-height: 92vh;
+  padding: 1.8rem 1.35rem 1.6rem;
+  border: 2px solid #dfB45E;
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.84),
+    0 0 32px rgba(242, 201, 125, 0.22);
+  color: #fcfaf7;
+  background: radial-gradient(circle at 50% 30%, #261242 0%, #160a28 58%, #0c0517 100%);
+}
+
+.modal-card.is-catch-mode .modal-close {
+  background: rgba(22, 10, 40, 0.9);
+  border-color: rgba(242, 201, 125, 0.52);
+  color: #fcfaf7;
+}
+
+.modal-card.is-catch-mode .modal-close:hover {
+  background: #6a2ca0;
+  border-color: #ffe6a8;
+}
+
+.catch-surprise-view[hidden] {
+  display: none;
+}
+
+.catch-surprise-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.9rem;
+}
+
+.catch-header {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0 2.5rem;
+}
+
+.catch-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3d288, #c79035);
+  color: #210a38;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.catch-score {
+  margin: 0;
+  padding: 0.45rem 1.05rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(242, 201, 125, 0.48);
+  color: #ffe8ad;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.catch-grid[hidden] {
+  display: none;
+}
+
+.catch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.72rem;
+  width: 100%;
+  max-width: 324px;
+  padding: 0.78rem;
+  border-radius: 20px;
+  background: rgba(12, 5, 23, 0.72);
+  border: 1.5px solid rgba(242, 201, 125, 0.34);
+}
+
+.catch-cell {
+  position: relative;
+  appearance: none;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  padding: 0;
+  border-radius: 14px;
+  border: 1.5px solid rgba(242, 201, 125, 0.34);
+  background: linear-gradient(160deg, rgba(46, 22, 78, 0.88) 0%, rgba(22, 10, 40, 0.95) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.catch-cell:active {
+  transform: scale(0.95);
+}
+
+.catch-star-svg {
+  width: 44px;
+  height: 44px;
+  fill: #ffe391;
+  stroke: #fff9df;
+  stroke-width: 1.2;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
+  pointer-events: none;
+}
+
+.catch-cell.is-lit {
+  border-color: #ffe394;
+  background: radial-gradient(circle at center, rgba(242, 201, 125, 0.28) 0%, rgba(62, 28, 104, 0.92) 72%);
+  box-shadow: 0 0 22px rgba(255, 224, 138, 0.45), inset 0 0 12px rgba(255, 229, 163, 0.25);
+}
+
+.catch-cell.is-lit .catch-star-svg {
+  opacity: 1;
+  transform: scale(1);
+  filter: drop-shadow(0 0 10px rgba(255, 220, 118, 0.95));
+}
+
+.catch-cell.is-caught {
+  animation: catchFlash 0.34s ease-out;
+}
+
+@keyframes catchFlash {
+  0% {
+    background: rgba(255, 232, 166, 0.65);
+    border-color: #ffffff;
+    box-shadow: 0 0 28px rgba(255, 232, 166, 0.95);
+  }
+  100% {
+    background: linear-gradient(160deg, rgba(46, 22, 78, 0.88) 0%, rgba(22, 10, 40, 0.95) 100%);
+    border-color: rgba(242, 201, 125, 0.34);
+    box-shadow: none;
+  }
+}
+
+/* Tarjeta final en blanco nieve con bordes dorados */
+.catch-final-card[hidden] {
+  display: none;
+}
+
+.catch-final-card {
+  width: 100%;
+  padding: 1.35rem 1.2rem 1.4rem;
+  border-radius: 18px;
+  background: linear-gradient(170deg, #fffdf9 0%, #fbf5eb 60%, #f6ede0 100%);
+  border: 2px solid #d7a951;
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.44),
+    inset 0 0 0 5px rgba(215, 169, 81, 0.22);
+  color: #361942;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.72rem;
+  animation: infinityCardReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.catch-final-date {
+  display: inline-block;
+  padding: 0.22rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(196, 143, 54, 0.5);
+  background: rgba(242, 201, 125, 0.22);
+  color: #8f5c16;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.catch-final-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.14rem, 2.95vw, 1.32rem);
+  font-weight: 600;
+  line-height: 1.6;
+  color: #361942;
+  text-align: center;
+}
+
+.catch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.catch-reset-btn {
+  appearance: none;
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.5px solid rgba(242, 201, 125, 0.45);
+  color: #fcfaf7;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.catch-reset-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 480px) {
+  .modal-card.is-catch-mode {
+    padding: 1.55rem 0.95rem 1.35rem;
+  }
+
+  .catch-grid {
+    gap: 0.55rem;
+    padding: 0.62rem;
+  }
+
+  .catch-star-svg {
+    width: 38px;
+    height: 38px;
+  }
+
+  .catch-reset-btn {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
    Diseño Responsivo (iPad y Celular) manteniendo 2x2, 2x1, 1x2 y 1x1
    ========================================================================== */
 

@@ -220,11 +220,12 @@ window.ADVENT_DAYS = [
     size: "1x2",
     colorTheme: "red",
     cardType: "gift",
-    category: "Microhistoria",
-    title: "Érase una vez nosotros",
-    message:
-      "Había una vez dos corazones que se encontraron y decidieron convertir los días normales en pequeñas aventuras. Spoiler: siguen escribiendo su capítulo favorito cada mañana.",
-    coupon: "Vale por escribir juntos 3 metas o aventuras lindas para hacer el próximo año."
+    viewType: "starcatch",
+    badge: "13 de Diciembre",
+    targetScore: 10,
+    intervalMs: 900,
+    victoryMessage:
+      "Reflejos de pilota mi niña, hoy te espera un dominguito muy bonito, como tu, lleno de cosas muy lindas, tambien como tu HJASHJASHJ te amo muchisimo mi Andreita"
   },
   {
     day: 14,

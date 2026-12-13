@@ -702,6 +702,33 @@
           <div id="clock-message-box" class="clock-message-box"></div>
         </article>
       </div>
+
+      <!-- Vista especial de reflejos: Atrapa 10 estrellas (Día 13) -->
+      <div id="catch-surprise-view" class="catch-surprise-view" hidden>
+        <div class="catch-header">
+          <span id="catch-badge" class="catch-badge">13 de Diciembre</span>
+        </div>
+
+        <p id="catch-score" class="catch-score" aria-live="polite">
+          Estrellas atrapadas: 0 / 10
+        </p>
+
+        <div id="catch-grid" class="catch-grid" aria-label="Cuadrícula de reflejos 3 por 3"></div>
+
+        <article id="catch-final-card" class="catch-final-card" hidden>
+          <span class="catch-final-date">13 de Diciembre</span>
+          <p id="catch-final-text" class="catch-final-text"></p>
+        </article>
+
+        <div class="catch-actions">
+          <button type="button" id="catch-reset-btn" class="catch-reset-btn">
+            Jugar de nuevo
+          </button>
+          <button type="button" id="catch-admin-win-btn" class="hangman-btn hangman-btn--admin" hidden>
+            Completar (Admin)
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
