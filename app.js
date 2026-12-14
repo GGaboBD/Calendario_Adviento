@@ -137,6 +137,16 @@
   const catchFinalText = document.getElementById("catch-final-text");
   const catchResetBtn = document.getElementById("catch-reset-btn");
   const catchAdminWinBtn = document.getElementById("catch-admin-win-btn");
+  const diffSurpriseView = document.getElementById("diff-surprise-view");
+  const diffBadge = document.getElementById("diff-badge");
+  const diffCounter = document.getElementById("diff-counter");
+  const diffPrompt = document.getElementById("diff-prompt");
+  const diffSceneTop = document.getElementById("diff-scene-top");
+  const diffSceneBottom = document.getElementById("diff-scene-bottom");
+  const diffFinalCard = document.getElementById("diff-final-card");
+  const diffFinalText = document.getElementById("diff-final-text");
+  const diffResetBtn = document.getElementById("diff-reset-btn");
+  const diffAdminWinBtn = document.getElementById("diff-admin-win-btn");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -203,6 +213,8 @@
   let catchWon = false;
   let catchTimer = null;
   let catchCells = [];
+  let activeDiffItem = null;
+  let diffFound = new Set();
   let state = loadState();
   let countdownTargets = [];
   let countdownTimerId = null;
@@ -1930,6 +1942,8 @@
     activeHackerItem = null;
     activeClockItem = null;
     activeCatchItem = null;
+    activeDiffItem = null;
+    diffFound = new Set();
     clearSimonTimers();
     clearInfinityTimer();
     clearHackerTimers();
@@ -1947,7 +1961,8 @@
       "is-hacker-mode",
       "is-woodsign-mode",
       "is-clock-mode",
-      "is-catch-mode"
+      "is-catch-mode",
+      "is-diff-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -1962,6 +1977,7 @@
     woodsignSurpriseView.hidden = true;
     clockSurpriseView.hidden = true;
     catchSurpriseView.hidden = true;
+    if (diffSurpriseView) diffSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -2047,6 +2063,11 @@
       surpriseModal.setAttribute("aria-labelledby", "catch-score");
       catchSurpriseView.hidden = false;
       initCatchGame(item);
+    } else if (item.viewType === "differences") {
+      surpriseModalCard.classList.add("is-diff-mode");
+      surpriseModal.setAttribute("aria-labelledby", "diff-counter");
+      diffSurpriseView.hidden = false;
+      initDiffGame(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -2134,6 +2155,7 @@
       activeHackerItem = null;
       activeClockItem = null;
       activeCatchItem = null;
+      activeDiffItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
       ornamentIsLit = false;
@@ -2157,7 +2179,8 @@
         "is-hacker-mode",
         "is-woodsign-mode",
         "is-clock-mode",
-        "is-catch-mode"
+        "is-catch-mode",
+        "is-diff-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -2286,6 +2309,235 @@
     catchAdminWinBtn.addEventListener("click", () => {
       if (!isAdminMode || !activeCatchItem) return;
       triggerCatchVictory();
+    });
+  }
+
+  // --- Day 14: Encuentra las 7 diferencias ---
+  const DIFF_SPOTS = [
+    { id: "moon", cx: 46, cy: 36, r: 21, label: "Diferencia en la luna" },
+    { id: "star", cx: 160, cy: 40, r: 16, label: "Diferencia en la estrella del árbol" },
+    { id: "scarf", cx: 78, cy: 120, r: 17, label: "Diferencia en la bufanda" },
+    { id: "smoke", cx: 274, cy: 68, r: 18, label: "Diferencia en el humo de la chimenea" },
+    { id: "gift", cx: 125, cy: 157, r: 17, label: "Diferencia en el regalo junto al árbol" },
+    { id: "window", cx: 254, cy: 136, r: 17, label: "Diferencia en la ventana de la casita" },
+    { id: "heart", cx: 174, cy: 114, r: 15, label: "Diferencia en el adorno del árbol" }
+  ];
+
+  function buildDiffSceneSVG(isModified) {
+    const uid = isModified ? "bot" : "top";
+    const moonMarkup = isModified
+      ? `<circle cx="46" cy="36" r="15" fill="#f7d774" />
+         <circle cx="53" cy="32" r="13" fill="#211238" />`
+      : `<circle cx="46" cy="36" r="20" fill="#fdeaa8" opacity="0.22" />
+         <circle cx="46" cy="36" r="15" fill="#f7d774" />`;
+
+    const treeStarMarkup = isModified
+      ? ""
+      : `<polygon points="160,28 163.5,36 172,36.8 165.5,42.3 167.4,50.5 160,46 152.6,50.5 154.5,42.3 148,36.8 156.5,36"
+           fill="#ffd966" stroke="#fff4c2" stroke-width="1" />`;
+
+    const scarfColor = isModified ? "#e63946" : "#9d4edd";
+    const scarfStripe = isModified ? "#ff8fa3" : "#d8b4fe";
+
+    const smokeMarkup = isModified
+      ? ""
+      : `<circle cx="274" cy="76" r="5" fill="#e9dcf5" opacity="0.72" />
+         <circle cx="279" cy="65" r="6.5" fill="#e9dcf5" opacity="0.58" />
+         <circle cx="272" cy="54" r="5.5" fill="#e9dcf5" opacity="0.45" />`;
+
+    const extraGiftMarkup = isModified
+      ? ""
+      : `<g>
+           <rect x="115" y="148" width="20" height="18" rx="2.5" fill="#7b2cbf" stroke="#ffd966" stroke-width="1" />
+           <rect x="123" y="148" width="4" height="18" fill="#ffd966" />
+           <rect x="115" y="155" width="20" height="4" fill="#ffd966" />
+           <path d="M125 148 C120 142, 117 146, 125 148 C133 146, 130 142, 125 148 Z" fill="#ffd966" />
+         </g>`;
+
+    const windowFill = isModified ? "#201533" : "#ffd166";
+    const windowGlow = isModified
+      ? ""
+      : `<rect x="242" y="124" width="24" height="24" rx="3" fill="#ffd166" opacity="0.28" />`;
+
+    const extraHeartMarkup = isModified
+      ? `<path d="M174 120 C174 120, 166 114.5, 166 110 C166 107.2, 168.5 105.5, 171 105.5 C172.7 105.5, 173.6 106.5, 174 107.5 C174.4 106.5, 175.3 105.5, 177 105.5 C179.5 105.5, 182 107.2, 182 110 C182 114.5, 174 120, 174 120 Z"
+           fill="#d88cff" stroke="#ffd966" stroke-width="1.2" />`
+      : "";
+
+    const hotspotsMarkup = DIFF_SPOTS.map(
+      (spot) => `
+        <circle class="diff-ring" data-diff-ring="${spot.id}" cx="${spot.cx}" cy="${spot.cy}" r="${spot.r}" />
+        <circle class="diff-hotspot" data-diff-id="${spot.id}" cx="${spot.cx}" cy="${spot.cy}" r="${Math.max(spot.r, 20)}"
+          role="button" tabindex="0" aria-label="${spot.label}" />`
+    ).join("");
+
+    return `
+      <svg class="diff-svg" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="false">
+        <defs>
+          <linearGradient id="diff-sky-${uid}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#140924" />
+            <stop offset="60%" stop-color="#261342" />
+            <stop offset="100%" stop-color="#3c2063" />
+          </linearGradient>
+        </defs>
+        <rect width="320" height="200" fill="url(#diff-sky-${uid})" />
+        <circle cx="95" cy="24" r="1.4" fill="#fdeaa8" opacity="0.9" />
+        <circle cx="122" cy="42" r="1.1" fill="#ffffff" opacity="0.75" />
+        <circle cx="145" cy="18" r="1.5" fill="#fdeaa8" opacity="0.85" />
+        <circle cx="192" cy="26" r="1.2" fill="#ffffff" opacity="0.8" />
+        <circle cx="220" cy="44" r="1.5" fill="#fdeaa8" opacity="0.9" />
+        <circle cx="255" cy="22" r="1.1" fill="#ffffff" opacity="0.75" />
+        <circle cx="292" cy="36" r="1.6" fill="#fdeaa8" opacity="0.9" />
+        <circle cx="24" cy="72" r="1.2" fill="#ffffff" opacity="0.7" />
+        <circle cx="302" cy="78" r="1.3" fill="#fdeaa8" opacity="0.75" />
+
+        ${moonMarkup}
+
+        <path d="M0 162 Q80 152 160 160 T320 156 L320 200 L0 200 Z" fill="#f3ecfa" />
+        <path d="M0 172 Q110 166 210 174 T320 170 L320 200 L0 200 Z" fill="#e5d9f2" opacity="0.65" />
+
+        <circle cx="78" cy="150" r="16" fill="#ffffff" stroke="#d9cceb" stroke-width="1" />
+        <circle cx="78" cy="127" r="12" fill="#ffffff" stroke="#d9cceb" stroke-width="1" />
+        <circle cx="78" cy="107" r="9" fill="#ffffff" stroke="#d9cceb" stroke-width="1" />
+        <rect x="69" y="96" width="18" height="3" rx="1.5" fill="#2d1947" />
+        <rect x="72" y="86" width="12" height="11" rx="1.5" fill="#2d1947" />
+        <rect x="72" y="94" width="12" height="2" fill="#f7d774" />
+        <circle cx="75" cy="105" r="1.2" fill="#1e1233" />
+        <circle cx="81" cy="105" r="1.2" fill="#1e1233" />
+        <polygon points="78,107 85,109 78,110.5" fill="#f48c06" />
+        <circle cx="78" cy="126" r="1.4" fill="#2d1947" />
+        <circle cx="78" cy="133" r="1.4" fill="#2d1947" />
+        <rect x="69" y="114" width="18" height="5" rx="2.5" fill="${scarfColor}" />
+        <path d="M81 118 L86 131 L80 132 L77 119 Z" fill="${scarfColor}" />
+        <line x1="72" y1="116.5" x2="84" y2="116.5" stroke="${scarfStripe}" stroke-width="1.2" />
+
+        <rect x="153" y="142" width="14" height="22" rx="2" fill="#5e3a24" />
+        <polygon points="160,92 122,146 198,146" fill="#1b4d3e" />
+        <polygon points="160,68 130,114 190,114" fill="#23604e" />
+        <polygon points="160,44 139,82 181,82" fill="#2b7560" />
+        <circle cx="151" cy="72" r="3" fill="#ffd966" />
+        <circle cx="168" cy="76" r="3" fill="#e63946" />
+        <circle cx="145" cy="102" r="3.2" fill="#c77dff" />
+        <circle cx="161" cy="96" r="3" fill="#ffd966" />
+        <circle cx="141" cy="134" r="3.4" fill="#ffd966" />
+        <circle cx="162" cy="128" r="3.4" fill="#e63946" />
+        <circle cx="180" cy="136" r="3.2" fill="#c77dff" />
+        ${treeStarMarkup}
+        ${extraHeartMarkup}
+
+        ${extraGiftMarkup}
+        <g>
+          <rect x="184" y="150" width="18" height="16" rx="2" fill="#c9184a" stroke="#ffd966" stroke-width="1" />
+          <rect x="191" y="150" width="4" height="16" fill="#ffd966" />
+          <rect x="184" y="156" width="18" height="3.5" fill="#ffd966" />
+        </g>
+
+        ${smokeMarkup}
+        <rect x="268" y="83" width="12" height="22" rx="1.5" fill="#6b3e4f" />
+        <rect x="224" y="112" width="62" height="48" rx="2" fill="#522e48" />
+        <polygon points="218,114 255,86 292,114" fill="#e9dcf5" />
+        <polygon points="222,114 255,90 288,114" fill="#3c1e38" />
+        <rect x="228" y="132" width="12" height="28" rx="1.5" fill="#7f4f24" />
+        <circle cx="237" cy="146" r="1.3" fill="#ffd966" />
+        ${windowGlow}
+        <rect x="244" y="126" width="20" height="20" rx="2" fill="${windowFill}" stroke="#e9dcf5" stroke-width="1.5" />
+        <line x1="254" y1="126" x2="254" y2="146" stroke="#3c1e38" stroke-width="1.4" />
+        <line x1="244" y1="136" x2="264" y2="136" stroke="#3c1e38" stroke-width="1.4" />
+
+        ${hotspotsMarkup}
+      </svg>
+    `;
+  }
+
+  function updateDiffCounter() {
+    if (!diffCounter || !activeDiffItem) return;
+    const total = activeDiffItem.totalDifferences || DIFF_SPOTS.length;
+    diffCounter.textContent = `Diferencias encontradas: ${diffFound.size} / ${total}`;
+  }
+
+  function triggerDiffVictory() {
+    if (!activeDiffItem) return;
+    DIFF_SPOTS.forEach((spot) => {
+      diffFound.add(spot.id);
+      document.querySelectorAll(`[data-diff-ring="${spot.id}"]`).forEach((ring) => {
+        ring.classList.add("is-found");
+      });
+    });
+    updateDiffCounter();
+    if (diffFinalText) {
+      diffFinalText.textContent = activeDiffItem.victoryMessage;
+    }
+    if (diffFinalCard) {
+      diffFinalCard.hidden = false;
+    }
+    playSimonVictoryChime();
+    triggerSoftVibrate([30, 40, 60]);
+    launchCelebrationBurst(32);
+  }
+
+  function handleDiffHit(diffId) {
+    if (!activeDiffItem || !diffId || diffFound.has(diffId)) return;
+    diffFound.add(diffId);
+    document.querySelectorAll(`[data-diff-ring="${diffId}"]`).forEach((ring) => {
+      ring.classList.add("is-found");
+    });
+    updateDiffCounter();
+    playSimonTone(659.25, 160, "sine");
+    triggerSoftVibrate(20);
+
+    const total = activeDiffItem.totalDifferences || DIFF_SPOTS.length;
+    if (diffFound.size >= total) {
+      triggerDiffVictory();
+    }
+  }
+
+  function attachDiffSceneListeners(container) {
+    if (!container) return;
+    container.querySelectorAll(".diff-hotspot").forEach((hotspot) => {
+      hotspot.addEventListener("click", () => {
+        handleDiffHit(hotspot.dataset.diffId);
+      });
+      hotspot.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          handleDiffHit(hotspot.dataset.diffId);
+        }
+      });
+    });
+  }
+
+  function initDiffGame(item) {
+    activeDiffItem = item;
+    diffFound = new Set();
+
+    if (diffBadge) diffBadge.textContent = item.badge || "14 de Diciembre";
+    if (diffPrompt) diffPrompt.textContent = item.promptText || "";
+    if (diffFinalCard) diffFinalCard.hidden = true;
+    if (diffFinalText) diffFinalText.textContent = "";
+    if (diffAdminWinBtn) diffAdminWinBtn.hidden = !isAdminMode;
+
+    if (diffSceneTop) {
+      diffSceneTop.innerHTML = buildDiffSceneSVG(false);
+      attachDiffSceneListeners(diffSceneTop);
+    }
+    if (diffSceneBottom) {
+      diffSceneBottom.innerHTML = buildDiffSceneSVG(true);
+      attachDiffSceneListeners(diffSceneBottom);
+    }
+    updateDiffCounter();
+  }
+
+  if (diffResetBtn) {
+    diffResetBtn.addEventListener("click", () => {
+      if (!activeDiffItem) return;
+      initDiffGame(activeDiffItem);
+    });
+  }
+
+  if (diffAdminWinBtn) {
+    diffAdminWinBtn.addEventListener("click", () => {
+      if (!isAdminMode || !activeDiffItem) return;
+      triggerDiffVictory();
     });
   }
 

@@ -729,6 +729,45 @@
           </button>
         </div>
       </div>
+
+      <!-- Vista especial: Encuentra las 7 diferencias (Día 14) -->
+      <div id="diff-surprise-view" class="diff-surprise-view" hidden>
+        <div class="diff-header">
+          <span id="diff-badge" class="diff-badge">14 de Diciembre</span>
+          <span id="diff-counter" class="diff-counter" aria-live="polite">
+            Diferencias encontradas: 0 / 7
+          </span>
+        </div>
+
+        <p id="diff-prompt" class="diff-prompt">
+          Encuentra las siete diferencias entre estas dos escenas, mi niña
+        </p>
+
+        <div id="diff-scenes" class="diff-scenes">
+          <div class="diff-scene-card">
+            <span class="diff-scene-label">Escena 1</span>
+            <div id="diff-scene-top" class="diff-scene-slot"></div>
+          </div>
+          <div class="diff-scene-card">
+            <span class="diff-scene-label">Escena 2</span>
+            <div id="diff-scene-bottom" class="diff-scene-slot"></div>
+          </div>
+        </div>
+
+        <article id="diff-final-card" class="diff-final-card" hidden>
+          <span class="diff-final-date">14 de Diciembre</span>
+          <p id="diff-final-text" class="diff-final-text"></p>
+        </article>
+
+        <div class="diff-actions">
+          <button type="button" id="diff-reset-btn" class="diff-reset-btn">
+            Reiniciar juego
+          </button>
+          <button type="button" id="diff-admin-win-btn" class="hangman-btn hangman-btn--admin" hidden>
+            Completar (Admin)
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 

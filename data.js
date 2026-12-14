@@ -232,11 +232,12 @@ window.ADVENT_DAYS = [
     size: "2x2",
     colorTheme: "white",
     cardType: "envelope",
-    category: "Lista de Gratitud",
-    title: "5 cosas que agradezco de ti",
-    message:
-      "1. Tu paciencia y ternura.\n2. Tu risa contagiosa.\n3. Cómo me escuchas con el corazón.\n4. Tu fuerza y tu dulzura.\n5. Simplemente existir en mi vida.",
-    coupon: "Vale por un día entero libre de tareas aburridas: hoy yo me encargo por ti."
+    viewType: "differences",
+    badge: "14 de Diciembre",
+    promptText: "Encuentra las siete diferencias entre estas dos escenas, mi niña",
+    totalDifferences: 7,
+    victoryMessage:
+      "Encontraste las siete diferencias mi estrellita, pero hay algo que nunca cambia, y es que entre millones y billones de personas tú sigues siendo única y mi favorita en todo el mundo. Te amo muchísimo mi Andreita"
   },
   {
     day: 15,
