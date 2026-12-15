@@ -244,11 +244,11 @@ window.ADVENT_DAYS = [
     size: "1x1",
     colorTheme: "gold",
     cardType: "gift",
-    category: "Mitad de Mes",
-    title: "Llegamos a la mitad del calendario",
-    message:
-      "Ya van 15 días de magia y apenas estamos calentando motores para Navidad. Me encanta celebrar cada pequeña fecha contigo como si fuera extraordinaria.",
-    coupon: "Vale por una sorpresa secreta adicional que te daré en nuestra próxima cita."
+    viewType: "flight",
+    badge: "15 de Diciembre • Punto Medio",
+    buttonText: "Despegar hacia la mitad de mes",
+    victoryMessage:
+      "Ya llegamos a la mitad de este calendario mi Andreita, y cada día contigo ha sido el mejor viaje de mi vida. Gracias por ser mi copiloto favorita en todo aspecto de mi vida. Todavía nos quedan dieciséis días más de sorpresitas juntos. Te amo muchísimo mi Andreita"
   },
   {
     day: 16,

@@ -147,6 +147,16 @@
   const diffFinalText = document.getElementById("diff-final-text");
   const diffResetBtn = document.getElementById("diff-reset-btn");
   const diffAdminWinBtn = document.getElementById("diff-admin-win-btn");
+  const flightSurpriseView = document.getElementById("flight-surprise-view");
+  const flightBadge = document.getElementById("flight-badge");
+  const flightRoutePath = document.getElementById("flight-route-path");
+  const flightProgressPath = document.getElementById("flight-progress-path");
+  const flightMidHalo = document.getElementById("flight-mid-halo");
+  const flightPlane = document.getElementById("flight-plane");
+  const flightTakeoffBtn = document.getElementById("flight-takeoff-btn");
+  const flightResetBtn = document.getElementById("flight-reset-btn");
+  const flightFinalCard = document.getElementById("flight-final-card");
+  const flightFinalText = document.getElementById("flight-final-text");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -215,6 +225,10 @@
   let catchCells = [];
   let activeDiffItem = null;
   let diffFound = new Set();
+  let activeFlightItem = null;
+  let flightInProgress = false;
+  let flightArrived = false;
+  let flightAnimFrameId = null;
   let state = loadState();
   let countdownTargets = [];
   let countdownTimerId = null;
@@ -1943,12 +1957,14 @@
     activeClockItem = null;
     activeCatchItem = null;
     activeDiffItem = null;
+    activeFlightItem = null;
     diffFound = new Set();
     clearSimonTimers();
     clearInfinityTimer();
     clearHackerTimers();
     clearClockTimer();
     clearCatchLoop();
+    clearFlightAnim();
     surpriseModalCard.classList.remove(
       "is-artwork-mode",
       "is-story-mode",
@@ -1962,7 +1978,8 @@
       "is-woodsign-mode",
       "is-clock-mode",
       "is-catch-mode",
-      "is-diff-mode"
+      "is-diff-mode",
+      "is-flight-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -1978,6 +1995,7 @@
     clockSurpriseView.hidden = true;
     catchSurpriseView.hidden = true;
     if (diffSurpriseView) diffSurpriseView.hidden = true;
+    if (flightSurpriseView) flightSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -2068,6 +2086,11 @@
       surpriseModal.setAttribute("aria-labelledby", "diff-counter");
       diffSurpriseView.hidden = false;
       initDiffGame(item);
+    } else if (item.viewType === "flight") {
+      surpriseModalCard.classList.add("is-flight-mode");
+      surpriseModal.setAttribute("aria-labelledby", "flight-badge");
+      flightSurpriseView.hidden = false;
+      initFlightView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -2156,17 +2179,21 @@
       activeClockItem = null;
       activeCatchItem = null;
       activeDiffItem = null;
+      activeFlightItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
       ornamentIsLit = false;
       hackerWon = false;
       clockAligned = false;
       catchWon = false;
+      flightInProgress = false;
+      flightArrived = false;
       clearSimonTimers();
       clearInfinityTimer();
       clearHackerTimers();
       clearClockTimer();
       clearCatchLoop();
+      clearFlightAnim();
       surpriseModalCard.classList.remove(
         "is-artwork-mode",
         "is-story-mode",
@@ -2180,7 +2207,8 @@
         "is-woodsign-mode",
         "is-clock-mode",
         "is-catch-mode",
-        "is-diff-mode"
+        "is-diff-mode",
+        "is-flight-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -2538,6 +2566,108 @@
     diffAdminWinBtn.addEventListener("click", () => {
       if (!isAdminMode || !activeDiffItem) return;
       triggerDiffVictory();
+    });
+  }
+
+  // --- Day 15: Ruta de Vuelo a Mitad de Mes ---
+  function clearFlightAnim() {
+    if (flightAnimFrameId) {
+      cancelAnimationFrame(flightAnimFrameId);
+      flightAnimFrameId = null;
+    }
+  }
+
+  function setPlaneAtLength(len, totalLen) {
+    if (!flightRoutePath || !flightPlane) return;
+    const pt = flightRoutePath.getPointAtLength(len);
+    const nextPt = flightRoutePath.getPointAtLength(Math.min(totalLen, len + 2));
+    const prevPt = flightRoutePath.getPointAtLength(Math.max(0, len - 2));
+    const dx = nextPt.x - prevPt.x;
+    const dy = nextPt.y - prevPt.y;
+    const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+    flightPlane.setAttribute(
+      "transform",
+      `translate(${pt.x.toFixed(2)}, ${pt.y.toFixed(2)}) rotate(${angle.toFixed(2)})`
+    );
+
+    if (flightProgressPath) {
+      flightProgressPath.style.opacity = len > 0 ? "1" : "0";
+      flightProgressPath.style.strokeDasharray = `${totalLen}`;
+      flightProgressPath.style.strokeDashoffset = `${Math.max(0, totalLen - len)}`;
+    }
+  }
+
+  function initFlightView(item) {
+    clearFlightAnim();
+    activeFlightItem = item;
+    flightInProgress = false;
+    flightArrived = false;
+
+    if (flightBadge) {
+      flightBadge.textContent = item.badge || "15 de Diciembre • Punto Medio";
+    }
+    if (flightTakeoffBtn) {
+      flightTakeoffBtn.disabled = false;
+      flightTakeoffBtn.textContent = item.buttonText || "Despegar hacia la mitad de mes";
+    }
+    if (flightResetBtn) flightResetBtn.hidden = true;
+    if (flightFinalCard) flightFinalCard.hidden = true;
+    if (flightFinalText) flightFinalText.textContent = "";
+    if (flightMidHalo) flightMidHalo.classList.remove("is-arrived");
+
+    if (flightRoutePath) {
+      const totalLen = flightRoutePath.getTotalLength();
+      setPlaneAtLength(0, totalLen);
+    }
+  }
+
+  function startFlightAnimation() {
+    if (!activeFlightItem || flightInProgress || flightArrived || !flightRoutePath) return;
+    flightInProgress = true;
+    if (flightTakeoffBtn) flightTakeoffBtn.disabled = true;
+
+    playSimonTone(523.25, 160, "sine");
+    triggerSoftVibrate(20);
+
+    const totalLen = flightRoutePath.getTotalLength();
+    const targetLen = totalLen * 0.5;
+    const duration = 1650;
+    const startTime = performance.now();
+
+    function step(now) {
+      const raw = Math.min(1, (now - startTime) / duration);
+      const eased =
+        raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+      setPlaneAtLength(targetLen * eased, totalLen);
+
+      if (raw < 1) {
+        flightAnimFrameId = requestAnimationFrame(step);
+      } else {
+        flightAnimFrameId = null;
+        flightInProgress = false;
+        flightArrived = true;
+        setPlaneAtLength(targetLen, totalLen);
+        if (flightMidHalo) flightMidHalo.classList.add("is-arrived");
+        if (flightFinalText) flightFinalText.textContent = activeFlightItem.victoryMessage;
+        if (flightFinalCard) flightFinalCard.hidden = false;
+        if (flightResetBtn) flightResetBtn.hidden = false;
+        playSimonVictoryChime();
+        triggerSoftVibrate([30, 40, 60]);
+        launchCelebrationBurst(30);
+      }
+    }
+
+    flightAnimFrameId = requestAnimationFrame(step);
+  }
+
+  if (flightTakeoffBtn) {
+    flightTakeoffBtn.addEventListener("click", startFlightAnimation);
+  }
+
+  if (flightResetBtn) {
+    flightResetBtn.addEventListener("click", () => {
+      if (!activeFlightItem) return;
+      initFlightView(activeFlightItem);
     });
   }
 

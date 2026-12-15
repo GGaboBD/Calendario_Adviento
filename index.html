@@ -768,6 +768,108 @@
           </button>
         </div>
       </div>
+
+      <!-- Vista especial: Ruta de Vuelo a Mitad de Mes (Día 15) -->
+      <div id="flight-surprise-view" class="flight-surprise-view" hidden>
+        <div class="flight-header">
+          <span id="flight-badge" class="flight-badge">15 de Diciembre • Punto Medio</span>
+        </div>
+
+        <div class="flight-map-card">
+          <svg
+            id="flight-svg"
+            class="flight-svg"
+            viewBox="0 0 360 175"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Ruta de vuelo desde el Día 1 hasta el Día 31 con punto medio en el Día 15"
+          >
+            <defs>
+              <linearGradient id="flight-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#140826" />
+                <stop offset="100%" stop-color="#2b144d" />
+              </linearGradient>
+              <radialGradient id="flight-mid-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffe799" stop-opacity="0.95" />
+                <stop offset="55%" stop-color="#f2c97d" stop-opacity="0.38" />
+                <stop offset="100%" stop-color="#f2c97d" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <rect width="360" height="175" rx="14" fill="url(#flight-sky)" />
+
+            <!-- Estrellas sutiles -->
+            <circle cx="42" cy="34" r="1.3" fill="#fdeaa8" opacity="0.75" />
+            <circle cx="96" cy="24" r="1.1" fill="#ffffff" opacity="0.6" />
+            <circle cx="148" cy="40" r="1.4" fill="#fdeaa8" opacity="0.8" />
+            <circle cx="212" cy="30" r="1.2" fill="#ffffff" opacity="0.65" />
+            <circle cx="270" cy="24" r="1.5" fill="#fdeaa8" opacity="0.8" />
+            <circle cx="318" cy="46" r="1.2" fill="#ffffff" opacity="0.6" />
+            <circle cx="72" cy="146" r="1.1" fill="#ffffff" opacity="0.5" />
+            <circle cx="290" cy="148" r="1.3" fill="#fdeaa8" opacity="0.65" />
+
+            <!-- Ruta punteada curva Día 1 -> Día 31 -->
+            <path
+              id="flight-route-path"
+              d="M 42 122 Q 180 28 318 122"
+              fill="none"
+              stroke="rgba(242, 201, 125, 0.52)"
+              stroke-width="2.5"
+              stroke-dasharray="6 6"
+              stroke-linecap="round"
+            />
+
+            <!-- Trazo dorado recorrido -->
+            <path
+              id="flight-progress-path"
+              d="M 42 122 Q 180 28 318 122"
+              fill="none"
+              stroke="#ffd978"
+              stroke-width="3"
+              stroke-linecap="round"
+              opacity="0"
+            />
+
+            <!-- Punto inicio: Día 1 -->
+            <circle cx="42" cy="122" r="5.5" fill="#7b2cbf" stroke="#f2c97d" stroke-width="2" />
+            <text x="42" y="145" text-anchor="middle" class="flight-label">Día 1</text>
+
+            <!-- Punto final: Día 31 -->
+            <circle cx="318" cy="122" r="5.5" fill="#3a1c61" stroke="rgba(242, 201, 125, 0.6)" stroke-width="2" />
+            <text x="318" y="145" text-anchor="middle" class="flight-label">Día 31</text>
+
+            <!-- Punto medio brillante: Día 15 (50%) -->
+            <circle id="flight-mid-halo" cx="180" cy="75" r="22" fill="url(#flight-mid-glow)" class="flight-mid-halo" />
+            <circle id="flight-mid-dot" cx="180" cy="75" r="6.5" fill="#ffd978" stroke="#fff7d6" stroke-width="2" />
+            <text x="180" y="54" text-anchor="middle" class="flight-label flight-label--mid">Día 15 (50%)</text>
+
+            <!-- Avioncito dorado -->
+            <g id="flight-plane" transform="translate(42, 122) rotate(-34)">
+              <path
+                d="M 11 0 L -7 -7 L -3.5 0 L -7 7 Z"
+                fill="#ffd978"
+                stroke="#fff6d6"
+                stroke-width="1.2"
+                stroke-linejoin="round"
+              />
+            </g>
+          </svg>
+        </div>
+
+        <div class="flight-actions">
+          <button type="button" id="flight-takeoff-btn" class="flight-takeoff-btn">
+            Despegar hacia la mitad de mes
+          </button>
+          <button type="button" id="flight-reset-btn" class="flight-reset-btn" hidden>
+            Repetir vuelo
+          </button>
+        </div>
+
+        <article id="flight-final-card" class="flight-final-card" hidden>
+          <span class="flight-final-date">15 de Diciembre • Punto Medio</span>
+          <p id="flight-final-text" class="flight-final-text"></p>
+        </article>
+      </div>
     </div>
   </div>
 
