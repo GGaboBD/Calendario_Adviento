@@ -870,6 +870,44 @@
           <p id="flight-final-text" class="flight-final-text"></p>
         </article>
       </div>
+
+      <!-- Vista especial: Ruleta de Premios (Día 16) -->
+      <div id="wheel-surprise-view" class="wheel-surprise-view" hidden>
+        <div class="wheel-header">
+          <span id="wheel-badge" class="wheel-badge">16 de Diciembre • Ruleta de Mitad de Semana</span>
+        </div>
+
+        <p id="wheel-prompt" class="wheel-prompt">
+          Gira la ruleta para descubrir qué premio te toca cobrarme hoy mi niña
+        </p>
+
+        <div class="wheel-stage">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <div id="wheel-disc" class="wheel-disc" role="img" aria-label="Ruleta de 6 premios">
+            <span class="wheel-divider wheel-divider--1" aria-hidden="true"></span>
+            <span class="wheel-divider wheel-divider--2" aria-hidden="true"></span>
+            <span class="wheel-divider wheel-divider--3" aria-hidden="true"></span>
+            <div id="wheel-labels" class="wheel-labels"></div>
+            <div class="wheel-hub" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="wheel-actions">
+          <button type="button" id="wheel-spin-btn" class="wheel-spin-btn">
+            Girar ruleta
+          </button>
+          <button type="button" id="wheel-admin-reset-btn" class="hangman-btn hangman-btn--admin" hidden>
+            Reiniciar (Admin)
+          </button>
+        </div>
+
+        <article id="wheel-final-card" class="wheel-final-card" hidden>
+          <span class="wheel-final-date">16 de Diciembre • Premio Ganado</span>
+          <h3 id="wheel-prize-title" class="wheel-prize-title"></h3>
+          <p id="wheel-final-text" class="wheel-final-text"></p>
+          <div id="wheel-accumulated" class="wheel-accumulated" hidden></div>
+        </article>
+      </div>
     </div>
   </div>
 

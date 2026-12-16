@@ -255,11 +255,19 @@ window.ADVENT_DAYS = [
     size: "2x1",
     colorTheme: "green",
     cardType: "envelope",
-    category: "Adivinanza",
-    title: "Adivinanza romántica del día",
-    message:
-      "No es estrella, pero brilla en mi cielo.\nNo es canción, pero alegra mi alma.\nEs dueña de mi corazón en esta historia...\n¿Ya sabes quién es? Exacto, eres tú.",
-    coupon: "Vale por una tarde de juegos, risas y cero prisas juntos."
+    viewType: "roulette",
+    badge: "16 de Diciembre • Ruleta de Mitad de Semana",
+    promptText: "Gira la ruleta para descubrir qué premio te toca cobrarme hoy mi niña",
+    options: [
+      "Postre favorito",
+      "Sesión de besitos",
+      "Tú eliges la cena",
+      "Abrazote de tiempo ilimitado",
+      "Antojo sorpresa",
+      "Comodín libre"
+    ],
+    victoryMessage:
+      "Te ganaste ese premio sin excusas ni peros mi Andreita. Gracias por hacer que hasta los miércoles normales se sientan bonitos, te amo muchísimo mi Andreita"
   },
   {
     day: 17,

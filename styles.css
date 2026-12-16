@@ -4436,6 +4436,294 @@ body {
 }
 
 /* ==========================================================================
+   Vista Especial: Ruleta de Premios (Día 16)
+   ========================================================================== */
+
+.modal-card.is-wheel-mode {
+  max-width: 560px;
+  background: radial-gradient(circle at top center, #2f1252 0%, #17082b 68%, #10051e 100%);
+  border: 2px solid rgba(242, 201, 125, 0.72);
+  color: #fff6dc;
+  box-shadow: 0 24px 64px rgba(8, 2, 18, 0.72);
+}
+
+.modal-card.is-wheel-mode .modal-close {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(242, 201, 125, 0.55);
+  color: #ffe8ad;
+}
+
+.modal-card.is-wheel-mode .modal-close:hover {
+  background: #6a2ca0;
+  border-color: #ffe6a8;
+}
+
+.wheel-surprise-view[hidden] {
+  display: none;
+}
+
+.wheel-surprise-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.72rem;
+}
+
+.wheel-header {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0 2.4rem;
+}
+
+.wheel-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.34rem 0.95rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3d288, #c79035);
+  color: #210a38;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.wheel-prompt {
+  margin: 0;
+  padding: 0 0.75rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.16rem, 3vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.32;
+  color: #fff2cc;
+}
+
+.wheel-stage {
+  position: relative;
+  width: 268px;
+  height: 268px;
+  margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wheel-pointer {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 24px solid #ffd978;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+  z-index: 5;
+}
+
+.wheel-disc {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 5px solid #f2c97d;
+  background: conic-gradient(
+    #5a189a 0deg 60deg,
+    #1b5e3c 60deg 120deg,
+    #a61c34 120deg 180deg,
+    #5a189a 180deg 240deg,
+    #1b5e3c 240deg 300deg,
+    #a61c34 300deg 360deg
+  );
+  box-shadow:
+    0 0 0 4px rgba(242, 201, 125, 0.22),
+    0 16px 36px rgba(0, 0, 0, 0.55);
+  transition: transform 3s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.wheel-disc.is-instant {
+  transition: none;
+}
+
+.wheel-divider {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 100%;
+  margin-left: -1px;
+  background: rgba(247, 215, 134, 0.72);
+  pointer-events: none;
+}
+
+.wheel-divider--1 {
+  transform: rotate(0deg);
+}
+
+.wheel-divider--2 {
+  transform: rotate(60deg);
+}
+
+.wheel-divider--3 {
+  transform: rotate(120deg);
+}
+
+.wheel-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.wheel-slice-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 72px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1.14;
+  color: #fff9eb;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+  text-align: center;
+  transform: translate(-50%, -50%) rotate(var(--slice-angle)) translateY(-80px);
+}
+
+.wheel-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff0bd, #c98f32);
+  border: 2.5px solid #fff7dc;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  z-index: 3;
+}
+
+.wheel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.wheel-spin-btn {
+  border: 1.5px solid #ffe7a8;
+  background: linear-gradient(135deg, #f5d487, #c98f32);
+  color: #220a38;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 700;
+  padding: 0.66rem 1.45rem;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(242, 201, 125, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.wheel-spin-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(242, 201, 125, 0.44);
+}
+
+.wheel-spin-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.wheel-final-card[hidden] {
+  display: none;
+}
+
+.wheel-final-card {
+  width: 100%;
+  padding: 1rem 1.2rem;
+  border-radius: 18px;
+  background: #fffcf7;
+  border: 2px solid #e6c170;
+  box-shadow: 0 14px 34px rgba(10, 4, 22, 0.45);
+  color: #2f1a45;
+  animation: fadeSlideUp 0.45s ease forwards;
+}
+
+.wheel-final-date {
+  display: inline-block;
+  margin-bottom: 0.45rem;
+  padding: 0.22rem 0.72rem;
+  border-radius: 999px;
+  background: #f8efd8;
+  border: 1px solid #e2bf72;
+  color: #785012;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wheel-prize-title {
+  margin: 0 0 0.5rem;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #5a189a;
+}
+
+.wheel-final-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.12rem, 2.8vw, 1.32rem);
+  font-weight: 600;
+  line-height: 1.55;
+  color: #2d1842;
+}
+
+.wheel-accumulated[hidden] {
+  display: none;
+}
+
+.wheel-accumulated {
+  margin-top: 0.8rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed rgba(199, 144, 53, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.wheel-accumulated-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #785012;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.wheel-accumulated-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.wheel-prize-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  background: #f5ecff;
+  border: 1px solid rgba(90, 24, 154, 0.25);
+  color: #4a148c;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+/* ==========================================================================
    Diseño Responsivo (iPad y Celular) manteniendo 2x2, 2x1, 1x2 y 1x1
    ========================================================================== */
 

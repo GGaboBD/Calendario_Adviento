@@ -157,6 +157,17 @@
   const flightResetBtn = document.getElementById("flight-reset-btn");
   const flightFinalCard = document.getElementById("flight-final-card");
   const flightFinalText = document.getElementById("flight-final-text");
+  const wheelSurpriseView = document.getElementById("wheel-surprise-view");
+  const wheelBadge = document.getElementById("wheel-badge");
+  const wheelPrompt = document.getElementById("wheel-prompt");
+  const wheelDisc = document.getElementById("wheel-disc");
+  const wheelLabels = document.getElementById("wheel-labels");
+  const wheelSpinBtn = document.getElementById("wheel-spin-btn");
+  const wheelAdminResetBtn = document.getElementById("wheel-admin-reset-btn");
+  const wheelFinalCard = document.getElementById("wheel-final-card");
+  const wheelPrizeTitle = document.getElementById("wheel-prize-title");
+  const wheelFinalText = document.getElementById("wheel-final-text");
+  const wheelAccumulated = document.getElementById("wheel-accumulated");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -228,6 +239,11 @@
   let activeFlightItem = null;
   let flightInProgress = false;
   let flightArrived = false;
+  let activeWheelItem = null;
+  let wheelSpinning = false;
+  let wheelSpinTimer = null;
+  let wheelTickTimer = null;
+  let wheelCurrentAngle = 0;
   let flightAnimFrameId = null;
   let state = loadState();
   let countdownTargets = [];
@@ -1958,6 +1974,7 @@
     activeCatchItem = null;
     activeDiffItem = null;
     activeFlightItem = null;
+    activeWheelItem = null;
     diffFound = new Set();
     clearSimonTimers();
     clearInfinityTimer();
@@ -1965,6 +1982,7 @@
     clearClockTimer();
     clearCatchLoop();
     clearFlightAnim();
+    clearWheelTimer();
     surpriseModalCard.classList.remove(
       "is-artwork-mode",
       "is-story-mode",
@@ -1979,7 +1997,8 @@
       "is-clock-mode",
       "is-catch-mode",
       "is-diff-mode",
-      "is-flight-mode"
+      "is-flight-mode",
+      "is-wheel-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -1996,6 +2015,7 @@
     catchSurpriseView.hidden = true;
     if (diffSurpriseView) diffSurpriseView.hidden = true;
     if (flightSurpriseView) flightSurpriseView.hidden = true;
+    if (wheelSurpriseView) wheelSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -2091,6 +2111,11 @@
       surpriseModal.setAttribute("aria-labelledby", "flight-badge");
       flightSurpriseView.hidden = false;
       initFlightView(item);
+    } else if (item.viewType === "roulette") {
+      surpriseModalCard.classList.add("is-wheel-mode");
+      surpriseModal.setAttribute("aria-labelledby", "wheel-badge");
+      wheelSurpriseView.hidden = false;
+      initWheelView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -2180,6 +2205,7 @@
       activeCatchItem = null;
       activeDiffItem = null;
       activeFlightItem = null;
+      activeWheelItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
       ornamentIsLit = false;
@@ -2188,12 +2214,14 @@
       catchWon = false;
       flightInProgress = false;
       flightArrived = false;
+      wheelSpinning = false;
       clearSimonTimers();
       clearInfinityTimer();
       clearHackerTimers();
       clearClockTimer();
       clearCatchLoop();
       clearFlightAnim();
+      clearWheelTimer();
       surpriseModalCard.classList.remove(
         "is-artwork-mode",
         "is-story-mode",
@@ -2208,7 +2236,8 @@
         "is-clock-mode",
         "is-catch-mode",
         "is-diff-mode",
-        "is-flight-mode"
+        "is-flight-mode",
+        "is-wheel-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -2668,6 +2697,219 @@
     flightResetBtn.addEventListener("click", () => {
       if (!activeFlightItem) return;
       initFlightView(activeFlightItem);
+    });
+  }
+
+  // --- Day 16: Ruleta de Premios ---
+  const WHEEL_STORAGE_KEY = "adviento_day16_roulette_v1";
+
+  function clearWheelTimer() {
+    if (wheelSpinTimer) {
+      clearTimeout(wheelSpinTimer);
+      wheelSpinTimer = null;
+    }
+    if (wheelTickTimer) {
+      clearTimeout(wheelTickTimer);
+      wheelTickTimer = null;
+    }
+  }
+
+  function playWheelTick() {
+    try {
+      const ctx = getSimonAudioContext();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const now = ctx.currentTime;
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(920, now);
+      osc.frequency.exponentialRampToValueAtTime(320, now + 0.025);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.1, now + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.032);
+    } catch {
+      // Silencioso si el navegador bloquea audio
+    }
+  }
+
+  function startWheelTickSound(durationMs) {
+    const startTime = performance.now();
+    function scheduleNext() {
+      const elapsed = performance.now() - startTime;
+      if (!wheelSpinning || elapsed >= durationMs - 80) {
+        wheelTickTimer = null;
+        return;
+      }
+      playWheelTick();
+      const progress = Math.min(1, elapsed / durationMs);
+      const delay = 48 + Math.pow(progress, 2.2) * 235;
+      wheelTickTimer = setTimeout(scheduleNext, delay);
+    }
+    scheduleNext();
+  }
+
+  function loadWheelResult() {
+    try {
+      const raw = localStorage.getItem(WHEEL_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      const prizes = Array.isArray(parsed.prizes)
+        ? parsed.prizes
+        : parsed.prize
+          ? [parsed.prize]
+          : [];
+      return { prizes, angle: typeof parsed.angle === "number" ? parsed.angle : 0 };
+    } catch {
+      return null;
+    }
+  }
+
+  function saveWheelResult(result) {
+    try {
+      localStorage.setItem(WHEEL_STORAGE_KEY, JSON.stringify(result));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function setWheelAngleInstant(deg) {
+    if (!wheelDisc) return;
+    wheelDisc.classList.add("is-instant");
+    wheelDisc.style.transform = `rotate(${deg}deg)`;
+    void wheelDisc.offsetWidth;
+    wheelDisc.classList.remove("is-instant");
+  }
+
+  function renderWheelResultCard(item, prizes) {
+    if (!wheelFinalCard || !wheelPrizeTitle || !wheelFinalText) return;
+    const latestPrize = prizes[prizes.length - 1];
+    wheelPrizeTitle.textContent = `Premio ganado: ${latestPrize}`;
+    wheelFinalText.textContent = item.victoryMessage || "";
+
+    if (wheelAccumulated) {
+      const counts = new Map();
+      prizes.forEach((p) => counts.set(p, (counts.get(p) || 0) + 1));
+      const chipsHtml = Array.from(counts.entries())
+        .map(([name, qty]) => `<span class="wheel-prize-chip">${qty > 1 ? `${name} ×${qty}` : name}</span>`)
+        .join("");
+      wheelAccumulated.innerHTML = `
+        <span class="wheel-accumulated-title">Premios acumulados (${prizes.length})</span>
+        <div class="wheel-accumulated-list">${chipsHtml}</div>
+      `;
+      wheelAccumulated.hidden = false;
+    }
+
+    wheelFinalCard.hidden = false;
+  }
+
+  function initWheelView(item) {
+    clearWheelTimer();
+    activeWheelItem = item;
+    wheelSpinning = false;
+
+    if (wheelBadge) {
+      wheelBadge.textContent = item.badge || "16 de Diciembre • Ruleta de Mitad de Semana";
+    }
+    if (wheelPrompt) {
+      wheelPrompt.textContent = item.promptText || "";
+    }
+    if (wheelLabels && Array.isArray(item.options)) {
+      wheelLabels.innerHTML = item.options
+        .map(
+          (opt, idx) =>
+            `<span class="wheel-slice-label" style="--slice-angle: ${idx * 60 + 30}deg;">${opt}</span>`
+        )
+        .join("");
+    }
+    if (wheelAdminResetBtn) {
+      wheelAdminResetBtn.hidden = !isAdminMode;
+    }
+
+    const saved = loadWheelResult();
+    if (saved && saved.prizes.length > 0) {
+      wheelCurrentAngle = saved.angle || 0;
+      setWheelAngleInstant(wheelCurrentAngle);
+      if (wheelSpinBtn) {
+        wheelSpinBtn.disabled = false;
+        wheelSpinBtn.textContent = "Girar de nuevo";
+      }
+      renderWheelResultCard(item, saved.prizes);
+    } else {
+      wheelCurrentAngle = 0;
+      setWheelAngleInstant(0);
+      if (wheelSpinBtn) {
+        wheelSpinBtn.disabled = false;
+        wheelSpinBtn.textContent = "Girar ruleta";
+      }
+      if (wheelAccumulated) {
+        wheelAccumulated.innerHTML = "";
+        wheelAccumulated.hidden = true;
+      }
+      if (wheelFinalCard) wheelFinalCard.hidden = true;
+    }
+  }
+
+  function spinWheel() {
+    if (!activeWheelItem || wheelSpinning || !wheelDisc) return;
+    const options = activeWheelItem.options || [];
+    if (!options.length) return;
+
+    wheelSpinning = true;
+    if (wheelSpinBtn) {
+      wheelSpinBtn.disabled = true;
+      wheelSpinBtn.textContent = "Girando...";
+    }
+
+    const chosenIndex = Math.floor(Math.random() * options.length);
+    const jitter = (Math.random() - 0.5) * 22;
+    const targetMod = (360 - (chosenIndex * 60 + 30 + jitter) + 360) % 360;
+    const currentMod = ((wheelCurrentAngle % 360) + 360) % 360;
+    const forwardDelta = (targetMod - currentMod + 360) % 360;
+    const nextAngle = wheelCurrentAngle + 5 * 360 + forwardDelta;
+    wheelCurrentAngle = nextAngle;
+
+    triggerSoftVibrate(20);
+    wheelDisc.style.transform = `rotate(${nextAngle}deg)`;
+    startWheelTickSound(3000);
+
+    wheelSpinTimer = setTimeout(() => {
+      clearWheelTimer();
+      wheelSpinning = false;
+      const prize = options[chosenIndex];
+      const existing = loadWheelResult();
+      const prizes = existing ? [...existing.prizes, prize] : [prize];
+      saveWheelResult({ prizes, angle: nextAngle });
+      if (wheelSpinBtn) {
+        wheelSpinBtn.disabled = false;
+        wheelSpinBtn.textContent = "Girar de nuevo";
+      }
+      renderWheelResultCard(activeWheelItem, prizes);
+      playSimonVictoryChime();
+      triggerSoftVibrate([30, 40, 60]);
+      launchCelebrationBurst(32);
+    }, 3050);
+  }
+
+  if (wheelSpinBtn) {
+    wheelSpinBtn.addEventListener("click", spinWheel);
+  }
+
+  if (wheelAdminResetBtn) {
+    wheelAdminResetBtn.addEventListener("click", () => {
+      if (!isAdminMode || !activeWheelItem) return;
+      try {
+        localStorage.removeItem(WHEEL_STORAGE_KEY);
+      } catch {
+        // Ignore
+      }
+      initWheelView(activeWheelItem);
     });
   }
 
