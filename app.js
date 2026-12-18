@@ -168,6 +168,27 @@
   const wheelPrizeTitle = document.getElementById("wheel-prize-title");
   const wheelFinalText = document.getElementById("wheel-final-text");
   const wheelAccumulated = document.getElementById("wheel-accumulated");
+  const treeSurpriseView = document.getElementById("tree-surprise-view");
+  const treeBadge = document.getElementById("tree-badge");
+  const treeCounter = document.getElementById("tree-counter");
+  const treePrompt = document.getElementById("tree-prompt");
+  const treeTopStar = document.getElementById("tree-top-star");
+  const treeStarHalo = document.getElementById("tree-star-halo");
+  const treeFinalCard = document.getElementById("tree-final-card");
+  const treeFinalText = document.getElementById("tree-final-text");
+  const treeResetBtn = document.getElementById("tree-reset-btn");
+  const treeAdminWinBtn = document.getElementById("tree-admin-win-btn");
+  const treeOrnaments = Array.from(document.querySelectorAll(".tree-ornament"));
+  const lanternSurpriseView = document.getElementById("lantern-surprise-view");
+  const lanternBadge = document.getElementById("lantern-badge");
+  const lanternPrompt = document.getElementById("lantern-prompt");
+  const lanternBox = document.getElementById("lantern-box");
+  const lanternHiddenText = document.getElementById("lantern-hidden-text");
+  const lanternMask = document.getElementById("lantern-mask");
+  const lanternRevealBtn = document.getElementById("lantern-reveal-btn");
+  const lanternResetBtn = document.getElementById("lantern-reset-btn");
+  const lanternFinalCard = document.getElementById("lantern-final-card");
+  const lanternFinalText = document.getElementById("lantern-final-text");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -241,6 +262,10 @@
   let flightArrived = false;
   let activeWheelItem = null;
   let wheelSpinning = false;
+  let activeTreeItem = null;
+  let treeLitSlots = new Set();
+  let activeLanternItem = null;
+  let lanternRevealed = false;
   let wheelSpinTimer = null;
   let wheelTickTimer = null;
   let wheelCurrentAngle = 0;
@@ -1975,7 +2000,11 @@
     activeDiffItem = null;
     activeFlightItem = null;
     activeWheelItem = null;
+    activeTreeItem = null;
+    activeLanternItem = null;
+    lanternRevealed = false;
     diffFound = new Set();
+    treeLitSlots = new Set();
     clearSimonTimers();
     clearInfinityTimer();
     clearHackerTimers();
@@ -1998,7 +2027,9 @@
       "is-catch-mode",
       "is-diff-mode",
       "is-flight-mode",
-      "is-wheel-mode"
+      "is-wheel-mode",
+      "is-tree-mode",
+      "is-lantern-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -2016,6 +2047,8 @@
     if (diffSurpriseView) diffSurpriseView.hidden = true;
     if (flightSurpriseView) flightSurpriseView.hidden = true;
     if (wheelSurpriseView) wheelSurpriseView.hidden = true;
+    if (treeSurpriseView) treeSurpriseView.hidden = true;
+    if (lanternSurpriseView) lanternSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -2116,6 +2149,16 @@
       surpriseModal.setAttribute("aria-labelledby", "wheel-badge");
       wheelSurpriseView.hidden = false;
       initWheelView(item);
+    } else if (item.viewType === "tree") {
+      surpriseModalCard.classList.add("is-tree-mode");
+      surpriseModal.setAttribute("aria-labelledby", "tree-counter");
+      treeSurpriseView.hidden = false;
+      initTreeView(item);
+    } else if (item.viewType === "lantern") {
+      surpriseModalCard.classList.add("is-lantern-mode");
+      surpriseModal.setAttribute("aria-labelledby", "lantern-badge");
+      lanternSurpriseView.hidden = false;
+      initLanternView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -2206,6 +2249,8 @@
       activeDiffItem = null;
       activeFlightItem = null;
       activeWheelItem = null;
+      activeTreeItem = null;
+      activeLanternItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
       ornamentIsLit = false;
@@ -2215,6 +2260,8 @@
       flightInProgress = false;
       flightArrived = false;
       wheelSpinning = false;
+      lanternRevealed = false;
+      treeLitSlots = new Set();
       clearSimonTimers();
       clearInfinityTimer();
       clearHackerTimers();
@@ -2237,7 +2284,9 @@
         "is-catch-mode",
         "is-diff-mode",
         "is-flight-mode",
-        "is-wheel-mode"
+        "is-wheel-mode",
+        "is-tree-mode",
+        "is-lantern-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -2910,6 +2959,176 @@
         // Ignore
       }
       initWheelView(activeWheelItem);
+    });
+  }
+
+  // --- Day 17: Árbol de 7 Días ---
+  function updateTreeCounter() {
+    if (!treeCounter || !activeTreeItem) return;
+    const total = activeTreeItem.totalOrnaments || treeOrnaments.length;
+    treeCounter.textContent = `Esferas encendidas: ${treeLitSlots.size} / ${total}`;
+  }
+
+  function triggerTreeVictory() {
+    if (!activeTreeItem) return;
+    treeOrnaments.forEach((orb, idx) => {
+      const slot = orb.dataset.treeSlot;
+      if (!treeLitSlots.has(slot)) {
+        treeLitSlots.add(slot);
+        orb.classList.add(idx % 2 === 0 ? "is-lit-gold" : "is-lit-lavender");
+      }
+    });
+    updateTreeCounter();
+    if (treeTopStar) treeTopStar.classList.add("is-lit");
+    if (treeStarHalo) treeStarHalo.classList.add("is-lit");
+    if (treeFinalText) treeFinalText.textContent = activeTreeItem.victoryMessage || "";
+    if (treeFinalCard) treeFinalCard.hidden = false;
+    playSimonVictoryChime();
+    triggerSoftVibrate([30, 40, 60]);
+    launchCelebrationBurst(32);
+  }
+
+  function handleTreeOrnamentTap(orb) {
+    if (!activeTreeItem || !orb) return;
+    const slot = orb.dataset.treeSlot;
+    if (!slot || treeLitSlots.has(slot)) return;
+
+    const litOrder = treeLitSlots.size;
+    treeLitSlots.add(slot);
+    orb.classList.add(litOrder % 2 === 0 ? "is-lit-gold" : "is-lit-lavender");
+    updateTreeCounter();
+    playSimonTone(litOrder % 2 === 0 ? 659.25 : 587.33, 150, "sine");
+    triggerSoftVibrate(18);
+
+    const total = activeTreeItem.totalOrnaments || treeOrnaments.length;
+    if (treeLitSlots.size >= total) {
+      triggerTreeVictory();
+    }
+  }
+
+  function initTreeView(item) {
+    activeTreeItem = item;
+    treeLitSlots = new Set();
+
+    if (treeBadge) {
+      treeBadge.textContent = item.badge || "17 de Diciembre - A 7 días de Navidad";
+    }
+    if (treePrompt) {
+      treePrompt.textContent = item.promptText || "";
+    }
+    if (treeTopStar) treeTopStar.classList.remove("is-lit");
+    if (treeStarHalo) treeStarHalo.classList.remove("is-lit");
+    if (treeFinalCard) treeFinalCard.hidden = true;
+    if (treeFinalText) treeFinalText.textContent = "";
+    if (treeAdminWinBtn) treeAdminWinBtn.hidden = !isAdminMode;
+
+    treeOrnaments.forEach((orb) => {
+      orb.classList.remove("is-lit-gold", "is-lit-lavender");
+    });
+    updateTreeCounter();
+  }
+
+  treeOrnaments.forEach((orb) => {
+    orb.addEventListener("click", () => handleTreeOrnamentTap(orb));
+    orb.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        handleTreeOrnamentTap(orb);
+      }
+    });
+  });
+
+  if (treeResetBtn) {
+    treeResetBtn.addEventListener("click", () => {
+      if (!activeTreeItem) return;
+      initTreeView(activeTreeItem);
+    });
+  }
+
+  if (treeAdminWinBtn) {
+    treeAdminWinBtn.addEventListener("click", () => {
+      if (!isAdminMode || !activeTreeItem) return;
+      triggerTreeVictory();
+    });
+  }
+
+  // --- Day 18: Linterna Mágica ---
+  function updateLanternPosition(clientX, clientY) {
+    if (!lanternBox || lanternRevealed) return;
+    const rect = lanternBox.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+    const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+    lanternBox.style.setProperty("--x", `${x.toFixed(1)}px`);
+    lanternBox.style.setProperty("--y", `${y.toFixed(1)}px`);
+  }
+
+  function revealAllLantern() {
+    if (!activeLanternItem || lanternRevealed) return;
+    lanternRevealed = true;
+    if (lanternMask) lanternMask.classList.add("is-revealed");
+    if (lanternRevealBtn) lanternRevealBtn.hidden = true;
+    if (lanternResetBtn) lanternResetBtn.hidden = false;
+    if (lanternFinalText) lanternFinalText.textContent = activeLanternItem.victoryMessage || "";
+    if (lanternFinalCard) lanternFinalCard.hidden = false;
+    playSimonVictoryChime();
+    triggerSoftVibrate([30, 40, 60]);
+    launchCelebrationBurst(28);
+  }
+
+  function initLanternView(item) {
+    activeLanternItem = item;
+    lanternRevealed = false;
+
+    if (lanternBadge) lanternBadge.textContent = item.badge || "18 de Diciembre";
+    if (lanternPrompt) lanternPrompt.textContent = item.promptText || "";
+    if (lanternHiddenText) lanternHiddenText.textContent = item.victoryMessage || "";
+    if (lanternBox) {
+      lanternBox.style.setProperty("--x", "22%");
+      lanternBox.style.setProperty("--y", "50%");
+    }
+    if (lanternMask) lanternMask.classList.remove("is-revealed");
+    if (lanternRevealBtn) lanternRevealBtn.hidden = false;
+    if (lanternResetBtn) lanternResetBtn.hidden = true;
+    if (lanternFinalCard) lanternFinalCard.hidden = true;
+    if (lanternFinalText) lanternFinalText.textContent = "";
+  }
+
+  if (lanternBox) {
+    lanternBox.addEventListener("pointerdown", (event) => {
+      updateLanternPosition(event.clientX, event.clientY);
+    });
+    lanternBox.addEventListener("pointermove", (event) => {
+      updateLanternPosition(event.clientX, event.clientY);
+    });
+    lanternBox.addEventListener(
+      "touchstart",
+      (event) => {
+        if (event.touches && event.touches[0]) {
+          updateLanternPosition(event.touches[0].clientX, event.touches[0].clientY);
+        }
+      },
+      { passive: true }
+    );
+    lanternBox.addEventListener(
+      "touchmove",
+      (event) => {
+        if (event.touches && event.touches[0]) {
+          updateLanternPosition(event.touches[0].clientX, event.touches[0].clientY);
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  if (lanternRevealBtn) {
+    lanternRevealBtn.addEventListener("click", revealAllLantern);
+  }
+
+  if (lanternResetBtn) {
+    lanternResetBtn.addEventListener("click", () => {
+      if (!activeLanternItem) return;
+      initLanternView(activeLanternItem);
     });
   }
 

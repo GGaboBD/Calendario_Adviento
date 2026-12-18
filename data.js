@@ -274,24 +274,25 @@ window.ADVENT_DAYS = [
     size: "1x1",
     colorTheme: "purple",
     cardType: "gift",
-    category: "Plan Dulce",
-    title: "Receta de felicidad compartida",
-    message:
-      "Ingredientes: 1 pizca de música navideña, 2 tazas de risas, 1 abrazo enorme y tú a mi lado. Resultado: el mejor recuerdo de la semana.",
-    coupon: "Vale por cocinar o hornear algo delicioso juntos (con degustación incluida)."
+    viewType: "tree",
+    badge: "17 de Diciembre - A 7 días de Navidad",
+    promptText:
+      "Toca cada espacio del árbol para encender los siete días que faltan para Navidad mi niña",
+    totalOrnaments: 7,
+    victoryMessage:
+      "Gracias por ser mi mejor regalo desde mucho antes de que llegara diciembre. Que tengas un jueves muy bonito, te amo con toda mi alma"
   },
   {
     day: 18,
     size: "1x1",
     colorTheme: "red",
     cardType: "envelope",
-    category: "Regalito Digital",
-    title: "Un audio guardado en el corazón",
-    message:
-      "A veces las palabras escritas se quedan cortas frente a lo que siento al escucharte. Hoy quiero dedicarte una nota de voz especial contándote por qué me encantas tanto.",
-    coupon: "Vale por una nota de voz o llamada romántica dedicada solo para ti esta noche.",
-    extraLabel: "Idea para personalizar",
-    extraText: "Grábale un audio cortito hoy y dile que este día del calendario va acompañado de ese mensaje."
+    viewType: "lantern",
+    badge: "18 de Diciembre",
+    promptText:
+      "Desliza tu dedo por el cielo oscuro para encontrar el mensaje escondido, mi niña",
+    victoryMessage:
+      "Faltan muuuuuuy poquito para Navidad, y hasta en los días oscuros o cansados tú sigues siendo la luz más bonita y brillante de mi dia a dia. Te amo muchísimo mi Andreita"
   },
   {
     day: 19,

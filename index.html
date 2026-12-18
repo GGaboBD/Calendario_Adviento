@@ -908,6 +908,132 @@
           <div id="wheel-accumulated" class="wheel-accumulated" hidden></div>
         </article>
       </div>
+
+      <!-- Vista especial: Árbol de 7 Días (Día 17) -->
+      <div id="tree-surprise-view" class="tree-surprise-view" hidden>
+        <div class="tree-header">
+          <span id="tree-badge" class="tree-badge">17 de Diciembre - A 7 días de Navidad</span>
+          <span id="tree-counter" class="tree-counter" aria-live="polite">
+            Esferas encendidas: 0 / 7
+          </span>
+        </div>
+
+        <p id="tree-prompt" class="tree-prompt">
+          Toca cada espacio del árbol para encender los siete días que faltan para Navidad mi niña
+        </p>
+
+        <div class="tree-stage">
+          <svg
+            id="tree-svg"
+            class="tree-svg"
+            viewBox="0 0 280 285"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Árbol navideño con 7 espacios para encender esferas"
+          >
+            <defs>
+              <linearGradient id="tree-night-bg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#150826" />
+                <stop offset="100%" stop-color="#2c144a" />
+              </linearGradient>
+              <radialGradient id="tree-star-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff4b8" stop-opacity="0.95" />
+                <stop offset="55%" stop-color="#f2c97d" stop-opacity="0.4" />
+                <stop offset="100%" stop-color="#f2c97d" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <rect width="280" height="285" rx="16" fill="url(#tree-night-bg)" />
+
+            <!-- Estrellitas de fondo -->
+            <circle cx="34" cy="36" r="1.3" fill="#fdeaa8" opacity="0.75" />
+            <circle cx="72" cy="24" r="1.1" fill="#ffffff" opacity="0.6" />
+            <circle cx="212" cy="28" r="1.4" fill="#fdeaa8" opacity="0.8" />
+            <circle cx="248" cy="52" r="1.2" fill="#ffffff" opacity="0.65" />
+            <circle cx="28" cy="112" r="1.2" fill="#fdeaa8" opacity="0.65" />
+            <circle cx="252" cy="126" r="1.3" fill="#ffffff" opacity="0.55" />
+
+            <!-- Base nevada -->
+            <path d="M0 248 Q70 238 140 245 T280 242 L280 285 L0 285 Z" fill="#efe6fa" opacity="0.92" />
+
+            <!-- Tronco -->
+            <rect x="126" y="226" width="28" height="28" rx="4" fill="#5e3a24" />
+
+            <!-- Ramas de pino -->
+            <polygon points="140,136 56,232 224,232" fill="#184d37" stroke="#236a4d" stroke-width="1.5" stroke-linejoin="round" />
+            <polygon points="140,94 74,172 206,172" fill="#1f5e44" stroke="#2c7c5b" stroke-width="1.5" stroke-linejoin="round" />
+            <polygon points="140,54 96,118 184,118" fill="#277354" stroke="#368f6b" stroke-width="1.5" stroke-linejoin="round" />
+
+            <!-- Estrella en la punta -->
+            <circle id="tree-star-halo" cx="140" cy="40" r="24" fill="url(#tree-star-glow)" class="tree-star-halo" />
+            <polygon
+              id="tree-top-star"
+              class="tree-top-star"
+              points="140,22 145,33 157,34.5 148,42.5 150.5,54.5 140,48.5 129.5,54.5 132,42.5 123,34.5 135,33"
+            />
+
+            <!-- 7 espacios circulares para esferas -->
+            <circle class="tree-ornament" data-tree-slot="0" cx="140" cy="94" r="13" role="button" tabindex="0" aria-label="Esfera 1 del árbol" />
+            <circle class="tree-ornament" data-tree-slot="1" cx="116" cy="138" r="13" role="button" tabindex="0" aria-label="Esfera 2 del árbol" />
+            <circle class="tree-ornament" data-tree-slot="2" cx="164" cy="140" r="13" role="button" tabindex="0" aria-label="Esfera 3 del árbol" />
+            <circle class="tree-ornament" data-tree-slot="3" cx="94" cy="186" r="13" role="button" tabindex="0" aria-label="Esfera 4 del árbol" />
+            <circle class="tree-ornament" data-tree-slot="4" cx="140" cy="178" r="13" role="button" tabindex="0" aria-label="Esfera 5 del árbol" />
+            <circle class="tree-ornament" data-tree-slot="5" cx="186" cy="186" r="13" role="button" tabindex="0" aria-label="Esfera 6 del árbol" />
+            <circle class="tree-ornament" data-tree-slot="6" cx="140" cy="214" r="13" role="button" tabindex="0" aria-label="Esfera 7 del árbol" />
+          </svg>
+        </div>
+
+        <article id="tree-final-card" class="tree-final-card" hidden>
+          <span class="tree-final-date">17 de Diciembre - A 7 días de Navidad</span>
+          <p id="tree-final-text" class="tree-final-text"></p>
+        </article>
+
+        <div class="tree-actions">
+          <button type="button" id="tree-reset-btn" class="tree-reset-btn">
+            Reiniciar árbol
+          </button>
+          <button type="button" id="tree-admin-win-btn" class="hangman-btn hangman-btn--admin" hidden>
+            Completar (Admin)
+          </button>
+        </div>
+      </div>
+
+      <!-- Vista especial: Linterna Mágica (Día 18) -->
+      <div id="lantern-surprise-view" class="lantern-surprise-view" hidden>
+        <div class="lantern-header">
+          <span id="lantern-badge" class="lantern-badge">18 de Diciembre</span>
+        </div>
+
+        <p id="lantern-prompt" class="lantern-prompt">
+          Desliza tu dedo por el cielo oscuro para encontrar el mensaje escondido, mi niña
+        </p>
+
+        <div
+          id="lantern-box"
+          class="lantern-box"
+          role="region"
+          aria-label="Área interactiva de linterna mágica"
+        >
+          <div class="lantern-secret-layer">
+            <p id="lantern-hidden-text" class="lantern-hidden-text"></p>
+          </div>
+          <div id="lantern-mask" class="lantern-mask" aria-hidden="true"></div>
+        </div>
+
+        <div class="lantern-actions">
+          <button type="button" id="lantern-reveal-btn" class="lantern-reveal-btn">
+            Encender todo
+          </button>
+          <button type="button" id="lantern-reset-btn" class="lantern-reset-btn" hidden>
+            Volver a ocultar
+          </button>
+        </div>
+
+        <article id="lantern-final-card" class="lantern-final-card" hidden>
+          <span class="lantern-final-date">18 de Diciembre</span>
+          <p id="lantern-final-text" class="lantern-final-text"></p>
+        </article>
+      </div>
     </div>
   </div>
 
