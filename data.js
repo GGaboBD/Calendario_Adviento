@@ -299,11 +299,11 @@ window.ADVENT_DAYS = [
     size: "1x2",
     colorTheme: "green",
     cardType: "gift",
-    category: "Momento Zen",
-    title: "Una pausa solo para nosotros",
-    message:
-      "A días de Navidad el mundo corre mucho, así que hoy bajemos el ritmo. Respira hondo, suelta el estrés y recuerda que aquí estoy para cuidarte siempre.",
-    coupon: "Vale por una sesión de spa casero: música suave, cremita y muchos mimos."
+    viewType: "takeoff",
+    badge: "19 de Diciembre • Buen Viaje",
+    buttonText: "Despegar",
+    victoryMessage:
+      "FELIZ VIAJE MI NIÑAAAA. Que tengas un vuelo y vacaciones súper tranquilas, sin contratiempos y siempre bajo la protección de Diosito. Aprovecha cada momentito por allá, disfruta muchísimo y recuerda que aunque estemos lejos unos días, mi corazón viaja siempre contigo, mantiendo siempre esa calidez y amor por ti. Te amo mucho mucho mucho mucho mucho muchísimooooo mi Andreita, te amo con mi almita entera"
   },
   {
     day: 20,

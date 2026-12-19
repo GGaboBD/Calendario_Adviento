@@ -189,6 +189,16 @@
   const lanternResetBtn = document.getElementById("lantern-reset-btn");
   const lanternFinalCard = document.getElementById("lantern-final-card");
   const lanternFinalText = document.getElementById("lantern-final-text");
+  const takeoffSurpriseView = document.getElementById("takeoff-surprise-view");
+  const takeoffBadge = document.getElementById("takeoff-badge");
+  const takeoffRoutePath = document.getElementById("takeoff-route-path");
+  const takeoffProgressPath = document.getElementById("takeoff-progress-path");
+  const takeoffUsaHalo = document.getElementById("takeoff-usa-halo");
+  const takeoffPlane = document.getElementById("takeoff-plane");
+  const takeoffBtn = document.getElementById("takeoff-btn");
+  const takeoffResetBtn = document.getElementById("takeoff-reset-btn");
+  const takeoffFinalCard = document.getElementById("takeoff-final-card");
+  const takeoffFinalText = document.getElementById("takeoff-final-text");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -266,6 +276,10 @@
   let treeLitSlots = new Set();
   let activeLanternItem = null;
   let lanternRevealed = false;
+  let activeTakeoffItem = null;
+  let takeoffInProgress = false;
+  let takeoffArrived = false;
+  let takeoffAnimFrameId = null;
   let wheelSpinTimer = null;
   let wheelTickTimer = null;
   let wheelCurrentAngle = 0;
@@ -2002,7 +2016,10 @@
     activeWheelItem = null;
     activeTreeItem = null;
     activeLanternItem = null;
+    activeTakeoffItem = null;
     lanternRevealed = false;
+    takeoffInProgress = false;
+    takeoffArrived = false;
     diffFound = new Set();
     treeLitSlots = new Set();
     clearSimonTimers();
@@ -2012,6 +2029,7 @@
     clearCatchLoop();
     clearFlightAnim();
     clearWheelTimer();
+    clearTakeoffAnim();
     surpriseModalCard.classList.remove(
       "is-artwork-mode",
       "is-story-mode",
@@ -2029,7 +2047,8 @@
       "is-flight-mode",
       "is-wheel-mode",
       "is-tree-mode",
-      "is-lantern-mode"
+      "is-lantern-mode",
+      "is-takeoff-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -2049,6 +2068,7 @@
     if (wheelSurpriseView) wheelSurpriseView.hidden = true;
     if (treeSurpriseView) treeSurpriseView.hidden = true;
     if (lanternSurpriseView) lanternSurpriseView.hidden = true;
+    if (takeoffSurpriseView) takeoffSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -2159,6 +2179,11 @@
       surpriseModal.setAttribute("aria-labelledby", "lantern-badge");
       lanternSurpriseView.hidden = false;
       initLanternView(item);
+    } else if (item.viewType === "takeoff") {
+      surpriseModalCard.classList.add("is-takeoff-mode");
+      surpriseModal.setAttribute("aria-labelledby", "takeoff-badge");
+      takeoffSurpriseView.hidden = false;
+      initTakeoffView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -2251,6 +2276,7 @@
       activeWheelItem = null;
       activeTreeItem = null;
       activeLanternItem = null;
+      activeTakeoffItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
       ornamentIsLit = false;
@@ -2261,6 +2287,8 @@
       flightArrived = false;
       wheelSpinning = false;
       lanternRevealed = false;
+      takeoffInProgress = false;
+      takeoffArrived = false;
       treeLitSlots = new Set();
       clearSimonTimers();
       clearInfinityTimer();
@@ -2269,6 +2297,7 @@
       clearCatchLoop();
       clearFlightAnim();
       clearWheelTimer();
+      clearTakeoffAnim();
       surpriseModalCard.classList.remove(
         "is-artwork-mode",
         "is-story-mode",
@@ -2286,7 +2315,8 @@
         "is-flight-mode",
         "is-wheel-mode",
         "is-tree-mode",
-        "is-lantern-mode"
+        "is-lantern-mode",
+        "is-takeoff-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -3129,6 +3159,105 @@
     lanternResetBtn.addEventListener("click", () => {
       if (!activeLanternItem) return;
       initLanternView(activeLanternItem);
+    });
+  }
+
+  // --- Day 19: Despegue Seguro ---
+  function clearTakeoffAnim() {
+    if (takeoffAnimFrameId) {
+      cancelAnimationFrame(takeoffAnimFrameId);
+      takeoffAnimFrameId = null;
+    }
+  }
+
+  function setTakeoffPlaneAtLength(len, totalLen) {
+    if (!takeoffRoutePath || !takeoffPlane) return;
+    const pt = takeoffRoutePath.getPointAtLength(len);
+    const nextPt = takeoffRoutePath.getPointAtLength(Math.min(totalLen, len + 2));
+    const prevPt = takeoffRoutePath.getPointAtLength(Math.max(0, len - 2));
+    const angle = (Math.atan2(nextPt.y - prevPt.y, nextPt.x - prevPt.x) * 180) / Math.PI;
+    takeoffPlane.setAttribute(
+      "transform",
+      `translate(${pt.x.toFixed(2)}, ${pt.y.toFixed(2)}) rotate(${angle.toFixed(2)})`
+    );
+
+    if (takeoffProgressPath) {
+      takeoffProgressPath.style.opacity = len > 0 ? "1" : "0";
+      takeoffProgressPath.style.strokeDasharray = `${totalLen}`;
+      takeoffProgressPath.style.strokeDashoffset = `${Math.max(0, totalLen - len)}`;
+    }
+  }
+
+  function initTakeoffView(item) {
+    clearTakeoffAnim();
+    activeTakeoffItem = item;
+    takeoffInProgress = false;
+    takeoffArrived = false;
+
+    if (takeoffBadge) {
+      takeoffBadge.textContent = item.badge || "19 de Diciembre • Buen Viaje";
+    }
+    if (takeoffBtn) {
+      takeoffBtn.disabled = false;
+      takeoffBtn.textContent = item.buttonText || "Despegar";
+    }
+    if (takeoffResetBtn) takeoffResetBtn.hidden = true;
+    if (takeoffFinalCard) takeoffFinalCard.hidden = true;
+    if (takeoffFinalText) takeoffFinalText.textContent = "";
+    if (takeoffUsaHalo) takeoffUsaHalo.classList.remove("is-arrived");
+
+    if (takeoffRoutePath) {
+      const totalLen = takeoffRoutePath.getTotalLength();
+      setTakeoffPlaneAtLength(0, totalLen);
+    }
+  }
+
+  function startTakeoffAnimation() {
+    if (!activeTakeoffItem || takeoffInProgress || takeoffArrived || !takeoffRoutePath) return;
+    takeoffInProgress = true;
+    if (takeoffBtn) takeoffBtn.disabled = true;
+
+    playSimonTone(523.25, 160, "sine");
+    triggerSoftVibrate(20);
+
+    const totalLen = takeoffRoutePath.getTotalLength();
+    const duration = 1800;
+    const startTime = performance.now();
+
+    function step(now) {
+      const raw = Math.min(1, (now - startTime) / duration);
+      const eased =
+        raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+      setTakeoffPlaneAtLength(totalLen * eased, totalLen);
+
+      if (raw < 1) {
+        takeoffAnimFrameId = requestAnimationFrame(step);
+      } else {
+        takeoffAnimFrameId = null;
+        takeoffInProgress = false;
+        takeoffArrived = true;
+        setTakeoffPlaneAtLength(totalLen, totalLen);
+        if (takeoffUsaHalo) takeoffUsaHalo.classList.add("is-arrived");
+        if (takeoffFinalText) takeoffFinalText.textContent = activeTakeoffItem.victoryMessage || "";
+        if (takeoffFinalCard) takeoffFinalCard.hidden = false;
+        if (takeoffResetBtn) takeoffResetBtn.hidden = false;
+        playSimonVictoryChime();
+        triggerSoftVibrate([30, 40, 60]);
+        launchCelebrationBurst(32);
+      }
+    }
+
+    takeoffAnimFrameId = requestAnimationFrame(step);
+  }
+
+  if (takeoffBtn) {
+    takeoffBtn.addEventListener("click", startTakeoffAnimation);
+  }
+
+  if (takeoffResetBtn) {
+    takeoffResetBtn.addEventListener("click", () => {
+      if (!activeTakeoffItem) return;
+      initTakeoffView(activeTakeoffItem);
     });
   }
 
