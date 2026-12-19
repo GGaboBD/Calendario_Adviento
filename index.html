@@ -1045,49 +1045,83 @@
           <svg
             id="takeoff-svg"
             class="takeoff-svg"
-            viewBox="0 0 360 155"
+            viewBox="0 0 360 205"
             xmlns="http://www.w3.org/2000/svg"
             role="img"
-            aria-label="Ruta de vuelo desde SAL hasta USA"
+            aria-label="Mapa de vuelo desde El Salvador (SAL) hasta Los Ángeles, EEUU (USA)"
           >
             <defs>
               <linearGradient id="takeoff-sky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#140826" />
-                <stop offset="100%" stop-color="#2b144d" />
+                <stop offset="0%" stop-color="#120722" />
+                <stop offset="100%" stop-color="#251144" />
+              </linearGradient>
+              <linearGradient id="takeoff-land" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3c1f69" />
+                <stop offset="100%" stop-color="#2c154f" />
               </linearGradient>
               <radialGradient id="takeoff-usa-glow" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stop-color="#ffe799" stop-opacity="0.95" />
-                <stop offset="55%" stop-color="#f2c97d" stop-opacity="0.38" />
+                <stop offset="55%" stop-color="#f2c97d" stop-opacity="0.4" />
                 <stop offset="100%" stop-color="#f2c97d" stop-opacity="0" />
               </radialGradient>
             </defs>
 
-            <rect width="360" height="155" rx="14" fill="url(#takeoff-sky)" />
+            <!-- Océano / fondo nocturno -->
+            <rect width="360" height="205" rx="14" fill="url(#takeoff-sky)" />
 
-            <!-- Estrellas sutiles -->
-            <circle cx="44" cy="30" r="1.3" fill="#fdeaa8" opacity="0.75" />
-            <circle cx="102" cy="22" r="1.1" fill="#ffffff" opacity="0.6" />
-            <circle cx="178" cy="28" r="1.4" fill="#fdeaa8" opacity="0.8" />
-            <circle cx="242" cy="24" r="1.2" fill="#ffffff" opacity="0.65" />
-            <circle cx="310" cy="36" r="1.5" fill="#fdeaa8" opacity="0.8" />
-            <circle cx="88" cy="128" r="1.1" fill="#ffffff" opacity="0.5" />
-            <circle cx="272" cy="130" r="1.3" fill="#fdeaa8" opacity="0.65" />
+            <!-- Estrellas sutiles sobre el Pacífico -->
+            <circle cx="32" cy="112" r="1.2" fill="#fdeaa8" opacity="0.65" />
+            <circle cx="58" cy="152" r="1.1" fill="#ffffff" opacity="0.5" />
+            <circle cx="112" cy="168" r="1.4" fill="#fdeaa8" opacity="0.7" />
+            <circle cx="168" cy="182" r="1.1" fill="#ffffff" opacity="0.55" />
+            <circle cx="298" cy="42" r="1.3" fill="#fdeaa8" opacity="0.65" />
+            <circle cx="332" cy="78" r="1.1" fill="#ffffff" opacity="0.5" />
 
-            <!-- Ruta punteada suave SAL -> USA -->
+            <!-- Silueta geográfica: Costa Oeste de EEUU, México (con Baja California) y Centroamérica -->
+            <path
+              class="takeoff-landmass"
+              d="M 38 0 L 296 0 L 288 38 L 260 75 L 242 96 L 237 119 L 250 138 L 278 140 L 294 125 L 320 126 L 314 148 L 328 158 L 338 184 L 326 205 L 308 192 L 314 174 L 296 171 L 257 156 L 221 152 L 180 129 L 171 113 L 148 80 L 122 58 L 144 115 L 132 117 L 106 72 L 88 56 L 80 47 L 62 44 L 47 23 Z"
+              fill="url(#takeoff-land)"
+              stroke="rgba(242, 201, 125, 0.32)"
+              stroke-width="1.2"
+              stroke-linejoin="round"
+            />
+
+            <!-- Frontera sutil EEUU - México -->
+            <path
+              d="M 88 56 L 107 55 L 170 60 L 210 82 L 242 96"
+              fill="none"
+              stroke="rgba(242, 201, 125, 0.24)"
+              stroke-width="1"
+              stroke-dasharray="3 3"
+            />
+
+            <!-- Pequeño resaltado de El Salvador -->
+            <ellipse
+              cx="303"
+              cy="171"
+              rx="10"
+              ry="6"
+              fill="rgba(199, 125, 255, 0.28)"
+              stroke="rgba(242, 201, 125, 0.45)"
+              stroke-width="0.9"
+            />
+
+            <!-- Ruta punteada curva SAL -> Los Ángeles, USA -->
             <path
               id="takeoff-route-path"
-              d="M 46 106 Q 180 34 314 106"
+              d="M 303 171 Q 170 118 80 47"
               fill="none"
-              stroke="rgba(242, 201, 125, 0.48)"
-              stroke-width="2.5"
-              stroke-dasharray="6 6"
+              stroke="rgba(242, 201, 125, 0.5)"
+              stroke-width="2.4"
+              stroke-dasharray="6 5"
               stroke-linecap="round"
             />
 
             <!-- Línea dorada iluminada al volar -->
             <path
               id="takeoff-progress-path"
-              d="M 46 106 Q 180 34 314 106"
+              d="M 303 171 Q 170 118 80 47"
               fill="none"
               stroke="#ffd978"
               stroke-width="3.2"
@@ -1095,17 +1129,17 @@
               opacity="0"
             />
 
-            <!-- Punto inicio: SAL -->
-            <circle cx="46" cy="106" r="6" fill="#7b2cbf" stroke="#f2c97d" stroke-width="2" />
-            <text x="46" y="132" text-anchor="middle" class="takeoff-label">SAL</text>
+            <!-- Punto inicio: El Salvador (SAL) -->
+            <circle cx="303" cy="171" r="5.5" fill="#9d4edd" stroke="#f2c97d" stroke-width="2" />
+            <text x="303" y="191" text-anchor="middle" class="takeoff-label">El Salvador (SAL)</text>
 
-            <!-- Punto destino: USA -->
-            <circle id="takeoff-usa-halo" cx="314" cy="106" r="20" fill="url(#takeoff-usa-glow)" class="takeoff-usa-halo" />
-            <circle cx="314" cy="106" r="6" fill="#ffd978" stroke="#fff7d6" stroke-width="2" />
-            <text x="314" y="132" text-anchor="middle" class="takeoff-label takeoff-label--usa">USA</text>
+            <!-- Punto destino: Los Ángeles, EEUU (USA) -->
+            <circle id="takeoff-usa-halo" cx="80" cy="47" r="22" fill="url(#takeoff-usa-glow)" class="takeoff-usa-halo" />
+            <circle cx="80" cy="47" r="6" fill="#ffd978" stroke="#fff7d6" stroke-width="2" />
+            <text x="86" y="30" text-anchor="middle" class="takeoff-label takeoff-label--usa">Los Ángeles, USA</text>
 
             <!-- Avión dorado -->
-            <g id="takeoff-plane" transform="translate(46, 106) rotate(-28)">
+            <g id="takeoff-plane" transform="translate(303, 171) rotate(-158)">
               <path
                 d="M 12 0 L -7 -7.5 L -3.5 0 L -7 7.5 Z"
                 fill="#ffd978"
