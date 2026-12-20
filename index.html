@@ -1165,6 +1165,99 @@
           <p id="takeoff-final-text" class="takeoff-final-text"></p>
         </article>
       </div>
+
+      <!-- Vista especial: Guirnalda de 5 Luces (Día 20) -->
+      <div id="garland-surprise-view" class="garland-surprise-view" hidden>
+        <div class="garland-header">
+          <span id="garland-badge" class="garland-badge">20 de Diciembre</span>
+        </div>
+
+        <p id="garland-prompt" class="garland-prompt">
+          Enciende las cinco luces para ver el mensaje de hoy
+        </p>
+
+        <div class="garland-stage">
+          <svg
+            id="garland-svg"
+            class="garland-svg"
+            viewBox="0 0 360 132"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Guirnalda con cinco foquitos navideños interactivos"
+          >
+            <defs>
+              <linearGradient id="garland-night" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#140826" />
+                <stop offset="100%" stop-color="#291347" />
+              </linearGradient>
+            </defs>
+
+            <rect width="360" height="132" rx="16" fill="url(#garland-night)" />
+
+            <!-- Estrellitas sutiles -->
+            <circle cx="38" cy="22" r="1.2" fill="#fdeaa8" opacity="0.7" />
+            <circle cx="148" cy="24" r="1.1" fill="#ffffff" opacity="0.55" />
+            <circle cx="212" cy="20" r="1.3" fill="#fdeaa8" opacity="0.75" />
+            <circle cx="322" cy="24" r="1.2" fill="#ffffff" opacity="0.6" />
+            <circle cx="28" cy="104" r="1.1" fill="#fdeaa8" opacity="0.5" />
+            <circle cx="332" cy="106" r="1.2" fill="#ffffff" opacity="0.5" />
+
+            <!-- Cable curvo sutil -->
+            <path
+              d="M 18 36 Q 180 82 342 36"
+              fill="none"
+              stroke="rgba(242, 201, 125, 0.55)"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+
+            <!-- 5 foquitos navideños -->
+            <g class="garland-bulb" data-garland-slot="0" data-garland-color="gold" role="button" tabindex="0" aria-label="Foco 1 dorado">
+              <circle class="garland-bulb-glow" cx="60" cy="72" r="24" />
+              <rect class="garland-bulb-cap" x="54" y="45" width="12" height="9" rx="2" />
+              <ellipse class="garland-bulb-glass" cx="60" cy="72" rx="13" ry="17" />
+            </g>
+
+            <g class="garland-bulb" data-garland-slot="1" data-garland-color="lavender" role="button" tabindex="0" aria-label="Foco 2 morado lavanda">
+              <circle class="garland-bulb-glow" cx="120" cy="82" r="24" />
+              <rect class="garland-bulb-cap" x="114" y="55" width="12" height="9" rx="2" />
+              <ellipse class="garland-bulb-glass" cx="120" cy="82" rx="13" ry="17" />
+            </g>
+
+            <g class="garland-bulb" data-garland-slot="2" data-garland-color="snow" role="button" tabindex="0" aria-label="Foco 3 blanco nieve">
+              <circle class="garland-bulb-glow" cx="180" cy="85" r="24" />
+              <rect class="garland-bulb-cap" x="174" y="58" width="12" height="9" rx="2" />
+              <ellipse class="garland-bulb-glass" cx="180" cy="85" rx="13" ry="17" />
+            </g>
+
+            <g class="garland-bulb" data-garland-slot="3" data-garland-color="coral" role="button" tabindex="0" aria-label="Foco 4 rojo suave">
+              <circle class="garland-bulb-glow" cx="240" cy="82" r="24" />
+              <rect class="garland-bulb-cap" x="234" y="55" width="12" height="9" rx="2" />
+              <ellipse class="garland-bulb-glass" cx="240" cy="82" rx="13" ry="17" />
+            </g>
+
+            <g class="garland-bulb" data-garland-slot="4" data-garland-color="gold" role="button" tabindex="0" aria-label="Foco 5 dorado">
+              <circle class="garland-bulb-glow" cx="300" cy="72" r="24" />
+              <rect class="garland-bulb-cap" x="294" y="45" width="12" height="9" rx="2" />
+              <ellipse class="garland-bulb-glass" cx="300" cy="72" rx="13" ry="17" />
+            </g>
+          </svg>
+        </div>
+
+        <article id="garland-final-card" class="garland-final-card" hidden>
+          <span class="garland-final-date">20 de Diciembre</span>
+          <p id="garland-final-text" class="garland-final-text"></p>
+        </article>
+
+        <div class="garland-actions">
+          <button type="button" id="garland-reset-btn" class="garland-reset-btn">
+            Apagar luces
+          </button>
+          <button type="button" id="garland-admin-win-btn" class="hangman-btn hangman-btn--admin" hidden>
+            Completar (Admin)
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 

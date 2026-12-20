@@ -5358,6 +5358,220 @@ body {
 }
 
 /* ==========================================================================
+   Vista Especial: Guirnalda de 5 Luces (Día 20)
+   ========================================================================== */
+
+.modal-card.is-garland-mode {
+  max-width: 560px;
+  background: radial-gradient(circle at top center, #2d1250 0%, #150826 70%, #0f041c 100%);
+  border: 2px solid rgba(242, 201, 125, 0.72);
+  color: #fff6dc;
+  box-shadow: 0 24px 64px rgba(8, 2, 18, 0.72);
+}
+
+.modal-card.is-garland-mode .modal-close {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(242, 201, 125, 0.55);
+  color: #ffe8ad;
+}
+
+.modal-card.is-garland-mode .modal-close:hover {
+  background: #6a2ca0;
+  border-color: #ffe6a8;
+}
+
+.garland-surprise-view[hidden] {
+  display: none;
+}
+
+.garland-surprise-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.88rem;
+}
+
+.garland-header {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0 2.4rem;
+}
+
+.garland-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.32rem 0.92rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3d288, #c79035);
+  color: #210a38;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.garland-prompt {
+  margin: 0;
+  padding: 0 0.7rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.16rem, 3vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.32;
+  color: #fff2cc;
+}
+
+.garland-stage {
+  width: 100%;
+  padding: 0.45rem;
+  border-radius: 18px;
+  background: rgba(12, 5, 24, 0.68);
+  border: 1.5px solid rgba(242, 201, 125, 0.45);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.garland-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.garland-bulb {
+  cursor: pointer;
+}
+
+.garland-bulb-cap {
+  fill: #8c6a32;
+  stroke: #d9b673;
+  stroke-width: 1;
+}
+
+.garland-bulb-glow {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.garland-bulb-glass {
+  fill: rgba(255, 255, 255, 0.12);
+  stroke: rgba(242, 201, 125, 0.48);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.25s ease, fill 0.3s ease, stroke 0.3s ease, filter 0.3s ease;
+}
+
+.garland-bulb:hover .garland-bulb-glass {
+  transform: scale(1.07);
+}
+
+.garland-bulb.is-lit .garland-bulb-glow {
+  opacity: 0.42;
+}
+
+.garland-bulb.is-lit .garland-bulb-glass {
+  animation: treeOrnamentPop 0.38s ease;
+}
+
+.garland-bulb.is-lit[data-garland-color="gold"] .garland-bulb-glow {
+  fill: #ffd166;
+}
+.garland-bulb.is-lit[data-garland-color="gold"] .garland-bulb-glass {
+  fill: #ffd166;
+  stroke: #fff7d6;
+  filter: drop-shadow(0 0 10px rgba(255, 209, 102, 0.95));
+}
+
+.garland-bulb.is-lit[data-garland-color="lavender"] .garland-bulb-glow {
+  fill: #c77dff;
+}
+.garland-bulb.is-lit[data-garland-color="lavender"] .garland-bulb-glass {
+  fill: #c77dff;
+  stroke: #f3e8ff;
+  filter: drop-shadow(0 0 10px rgba(199, 125, 255, 0.95));
+}
+
+.garland-bulb.is-lit[data-garland-color="snow"] .garland-bulb-glow {
+  fill: #ffffff;
+}
+.garland-bulb.is-lit[data-garland-color="snow"] .garland-bulb-glass {
+  fill: #fffaf0;
+  stroke: #ffffff;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.95));
+}
+
+.garland-bulb.is-lit[data-garland-color="coral"] .garland-bulb-glow {
+  fill: #ff758f;
+}
+.garland-bulb.is-lit[data-garland-color="coral"] .garland-bulb-glass {
+  fill: #ff758f;
+  stroke: #ffe5ec;
+  filter: drop-shadow(0 0 10px rgba(255, 117, 143, 0.95));
+}
+
+.garland-final-card[hidden] {
+  display: none;
+}
+
+.garland-final-card {
+  width: 100%;
+  padding: 1.15rem 1.3rem;
+  border-radius: 18px;
+  background: #fffcf7;
+  border: 2px solid #e6c170;
+  box-shadow: 0 14px 34px rgba(10, 4, 22, 0.45);
+  color: #2f1a45;
+  animation: fadeSlideUp 0.45s ease forwards;
+}
+
+.garland-final-date {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  padding: 0.22rem 0.72rem;
+  border-radius: 999px;
+  background: #f8efd8;
+  border: 1px solid #e2bf72;
+  color: #785012;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.garland-final-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.12rem, 2.8vw, 1.32rem);
+  font-weight: 600;
+  line-height: 1.55;
+  color: #2d1842;
+}
+
+.garland-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.garland-reset-btn {
+  border: 1px solid rgba(242, 201, 125, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffe8ad;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 0.55rem 1.15rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.garland-reset-btn:hover {
+  background: rgba(242, 201, 125, 0.16);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
    Diseño Responsivo (iPad y Celular) manteniendo 2x2, 2x1, 1x2 y 1x1
    ========================================================================== */
 

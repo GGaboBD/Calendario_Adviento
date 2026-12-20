@@ -310,11 +310,12 @@ window.ADVENT_DAYS = [
     size: "2x1",
     colorTheme: "purple",
     cardType: "envelope",
-    category: "Poema Breve",
-    title: "En tono lavanda, verde y oro",
-    message:
-      "Si el invierno pintara tus ojos de estrellas,\ny la luna trajera promesas más bellas,\nyo pediría tan solo un deseo al pasar:\nseguir caminando contigo sin parar.",
-    coupon: "Vale por un paseo nocturno para ver las luces navideñas tomados de la mano."
+    viewType: "garland",
+    badge: "20 de Diciembre",
+    promptText: "Enciende las cinco luces para ver el mensaje de hoy",
+    totalBulbs: 5,
+    victoryMessage:
+      "Cinco días para Navidad y mi plan favorito de diciembre sigue siendo pasar tiempo contigo, reírnos de cualquier cosa y disfrutar los domingos tranquilos. Te extraño mucho mi Andreita..."
   },
   {
     day: 21,

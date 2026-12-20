@@ -199,6 +199,14 @@
   const takeoffResetBtn = document.getElementById("takeoff-reset-btn");
   const takeoffFinalCard = document.getElementById("takeoff-final-card");
   const takeoffFinalText = document.getElementById("takeoff-final-text");
+  const garlandSurpriseView = document.getElementById("garland-surprise-view");
+  const garlandBadge = document.getElementById("garland-badge");
+  const garlandPrompt = document.getElementById("garland-prompt");
+  const garlandFinalCard = document.getElementById("garland-final-card");
+  const garlandFinalText = document.getElementById("garland-final-text");
+  const garlandResetBtn = document.getElementById("garland-reset-btn");
+  const garlandAdminWinBtn = document.getElementById("garland-admin-win-btn");
+  const garlandBulbs = Array.from(document.querySelectorAll(".garland-bulb"));
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -278,6 +286,8 @@
   let lanternRevealed = false;
   let activeTakeoffItem = null;
   let takeoffInProgress = false;
+  let activeGarlandItem = null;
+  let garlandLitSlots = new Set();
   let takeoffArrived = false;
   let takeoffAnimFrameId = null;
   let wheelSpinTimer = null;
@@ -2017,11 +2027,13 @@
     activeTreeItem = null;
     activeLanternItem = null;
     activeTakeoffItem = null;
+    activeGarlandItem = null;
     lanternRevealed = false;
     takeoffInProgress = false;
     takeoffArrived = false;
     diffFound = new Set();
     treeLitSlots = new Set();
+    garlandLitSlots = new Set();
     clearSimonTimers();
     clearInfinityTimer();
     clearHackerTimers();
@@ -2048,7 +2060,8 @@
       "is-wheel-mode",
       "is-tree-mode",
       "is-lantern-mode",
-      "is-takeoff-mode"
+      "is-takeoff-mode",
+      "is-garland-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -2069,6 +2082,7 @@
     if (treeSurpriseView) treeSurpriseView.hidden = true;
     if (lanternSurpriseView) lanternSurpriseView.hidden = true;
     if (takeoffSurpriseView) takeoffSurpriseView.hidden = true;
+    if (garlandSurpriseView) garlandSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -2184,6 +2198,11 @@
       surpriseModal.setAttribute("aria-labelledby", "takeoff-badge");
       takeoffSurpriseView.hidden = false;
       initTakeoffView(item);
+    } else if (item.viewType === "garland") {
+      surpriseModalCard.classList.add("is-garland-mode");
+      surpriseModal.setAttribute("aria-labelledby", "garland-badge");
+      garlandSurpriseView.hidden = false;
+      initGarlandView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -2277,6 +2296,7 @@
       activeTreeItem = null;
       activeLanternItem = null;
       activeTakeoffItem = null;
+      activeGarlandItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
       ornamentIsLit = false;
@@ -2290,6 +2310,7 @@
       takeoffInProgress = false;
       takeoffArrived = false;
       treeLitSlots = new Set();
+      garlandLitSlots = new Set();
       clearSimonTimers();
       clearInfinityTimer();
       clearHackerTimers();
@@ -2316,7 +2337,8 @@
         "is-wheel-mode",
         "is-tree-mode",
         "is-lantern-mode",
-        "is-takeoff-mode"
+        "is-takeoff-mode",
+        "is-garland-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -3258,6 +3280,79 @@
     takeoffResetBtn.addEventListener("click", () => {
       if (!activeTakeoffItem) return;
       initTakeoffView(activeTakeoffItem);
+    });
+  }
+
+  // --- Day 20: Guirnalda de 5 Luces ---
+  const GARLAND_TONES = [523.25, 587.33, 659.25, 783.99, 880.0];
+
+  function triggerGarlandVictory() {
+    if (!activeGarlandItem) return;
+    garlandBulbs.forEach((bulb) => {
+      const slot = bulb.dataset.garlandSlot;
+      garlandLitSlots.add(slot);
+      bulb.classList.add("is-lit");
+    });
+    if (garlandFinalText) garlandFinalText.textContent = activeGarlandItem.victoryMessage || "";
+    if (garlandFinalCard) garlandFinalCard.hidden = false;
+    playSimonVictoryChime();
+    triggerSoftVibrate([30, 40, 60]);
+    launchCelebrationBurst(30);
+  }
+
+  function handleGarlandBulbTap(bulb) {
+    if (!activeGarlandItem || !bulb) return;
+    const slot = bulb.dataset.garlandSlot;
+    if (!slot || garlandLitSlots.has(slot)) return;
+
+    const order = garlandLitSlots.size;
+    garlandLitSlots.add(slot);
+    bulb.classList.add("is-lit");
+    playSimonTone(GARLAND_TONES[order % GARLAND_TONES.length], 160, "sine");
+    triggerSoftVibrate(18);
+
+    const total = activeGarlandItem.totalBulbs || garlandBulbs.length;
+    if (garlandLitSlots.size >= total) {
+      triggerGarlandVictory();
+    }
+  }
+
+  function initGarlandView(item) {
+    activeGarlandItem = item;
+    garlandLitSlots = new Set();
+
+    if (garlandBadge) garlandBadge.textContent = item.badge || "20 de Diciembre";
+    if (garlandPrompt) garlandPrompt.textContent = item.promptText || "";
+    if (garlandFinalCard) garlandFinalCard.hidden = true;
+    if (garlandFinalText) garlandFinalText.textContent = "";
+    if (garlandAdminWinBtn) garlandAdminWinBtn.hidden = !isAdminMode;
+
+    garlandBulbs.forEach((bulb) => {
+      bulb.classList.remove("is-lit");
+    });
+  }
+
+  garlandBulbs.forEach((bulb) => {
+    bulb.addEventListener("click", () => handleGarlandBulbTap(bulb));
+    bulb.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        handleGarlandBulbTap(bulb);
+      }
+    });
+  });
+
+  if (garlandResetBtn) {
+    garlandResetBtn.addEventListener("click", () => {
+      if (!activeGarlandItem) return;
+      initGarlandView(activeGarlandItem);
+    });
+  }
+
+  if (garlandAdminWinBtn) {
+    garlandAdminWinBtn.addEventListener("click", () => {
+      if (!isAdminMode || !activeGarlandItem) return;
+      triggerGarlandVictory();
     });
   }
 
