@@ -322,11 +322,41 @@ window.ADVENT_DAYS = [
     size: "1x1",
     colorTheme: "white",
     cardType: "gift",
-    category: "Solsticio de Invierno",
-    title: "La noche más larga, el amor más cálido",
-    message:
-      "Hoy empieza oficialmente el invierno y no existe mejor abrigo que saber que nos tenemos. Que nuestra calidez sea siempre más fuerte que cualquier frío.",
-    coupon: "Vale por elegir la cena especial de esta noche."
+    viewType: "gaboGift",
+    badge: "21 de Diciembre • 4 Meses",
+    statusInitial: "Aún no encuentras el regalo ideal...",
+    statusFound: "¡Encontraste el regalo ideal! ✨",
+    initialDialogue: "A ver qué me vas a regalar hoy por nuestros cuatro meses, mi niña...",
+    hugButtonText: "🫂 Darle un abrazo a Gabo",
+    hugDialogue: "No hay nada en el mundo que quiera más que un abrazo tuyo, mi Andreita",
+    unlockThreshold: 3,
+    finalMessage:
+      "Es el regalo más valioso que me puedes dar, tu sola presencia en mi vida, alegría y corazón, vale más que cualquier cosa en el mundo.",
+    whatsappButtonText: "Una última cosa",
+    whatsappUrl:
+      "https://wa.me/50377961556?text=Felices%204%20mesesitos%2C%20te%20amo%20muchisimo%20%F0%9F%92%9C",
+    gifts: [
+      { id: "frappe", emoji: "☕", name: "Frappe de moka helado", face: "😊", dialogue: "Rico para estas navidades" },
+      { id: "calcetines", emoji: "🧦", name: "Calcetines de pollo", face: "😂", dialogue: "Pues sí, al parecer tengo patas de pollo JHAHJSJH" },
+      { id: "despertador", emoji: "⏰", name: "Despertador a las 5:00 AM", face: "😭", dialogue: "ESTOY DE VACACIONES 😭" },
+      { id: "carta-mano", emoji: "💌", name: "Carta escrita a mano", face: "🥹", dialogue: "Me encanta sentirme recordado y amado en un papelito" },
+      { id: "monster", emoji: "🤍", name: "Monster blanca sin azúcar", face: "🤓", dialogue: "La mejor para estudiar 🤓" },
+      { id: "papa-frita", emoji: "🍟", name: "Una sola papa frita", face: "😾", dialogue: "Me molesto porque está muy chiquita, y la quería compartir contigo" },
+      { id: "peluche-suave", emoji: "🐻", name: "Peluche suave para abrazar", face: "🥰", dialogue: "Nunca dejaré de abrazarlo 🥰" },
+      { id: "peluche-triste", emoji: "🧸", name: "Peluche solo con cara triste", face: "😔", dialogue: "Está bello pero te extraño" },
+      { id: "papelito-encantas", emoji: "📄", name: "Papelito: \"Me encantas, Gabo\"", face: "😳", dialogue: "🥰" },
+      { id: "cheesecake", emoji: "🍮", name: "Porción de cheesecake casero", face: "❤️", dialogue: "Solo acepto los preparados por ti" },
+      { id: "pollo-hule", emoji: "🐔", name: "Pollo de hule chillón", face: "😂", dialogue: "Jajaja ¿de dónde sacaste esto? 😂" },
+      { id: "maleta", emoji: "🧳", name: "Maleta lista para el aeropuerto", face: "😞", dialogue: "Ya sabes que me duele que te vayas a ir tan lejos 😭" },
+      { id: "tres-leches", emoji: "🍰", name: "Porción de tres leches", face: "😊", dialogue: "Hace mucho no como uno" },
+      { id: "examen", emoji: "📝", name: "Examen sorpresa", face: "😭", dialogue: "Aún no estudio para él 😭" },
+      { id: "patito", emoji: "🦆", name: "Patito de hule con gafas", face: "🤓", dialogue: "Soy yo por programador 🤓" },
+      { id: "llavero", emoji: "🔑", name: "Llavero en pareja (matching)", face: "🥰", dialogue: "Se los presumiré a todos 🥰" },
+      { id: "gorrito", emoji: "🎅", name: "Gorrito navideño exagerado", face: "😂", dialogue: "Imposible tomarse en serio con eso JASJHSAJH" },
+      { id: "carta-no-ver", emoji: "✉️", name: "Carta: \"Hoy no nos podemos ver\"", face: "😭", dialogue: "😭" },
+      { id: "sudadera", emoji: "🖤", name: "Sudadera negra", face: "😊", dialogue: "Amo usar sudaderas" },
+      { id: "flores", emoji: "💐", name: "Ramo de flores", face: "🤓", dialogue: "No soy jardinero pero hoy empiezo 🤓" }
+    ]
   },
   {
     day: 22,

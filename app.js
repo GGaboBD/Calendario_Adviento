@@ -207,6 +207,17 @@
   const garlandResetBtn = document.getElementById("garland-reset-btn");
   const garlandAdminWinBtn = document.getElementById("garland-admin-win-btn");
   const garlandBulbs = Array.from(document.querySelectorAll(".garland-bulb"));
+  const gaboSurpriseView = document.getElementById("gabo-surprise-view");
+  const gaboBadge = document.getElementById("gabo-badge");
+  const gaboStatus = document.getElementById("gabo-status");
+  const gaboPortraitFrame = document.getElementById("gabo-portrait-frame");
+  const gaboPortrait = document.getElementById("gabo-portrait");
+  const gaboDialogue = document.getElementById("gabo-dialogue");
+  const gaboHugBtn = document.getElementById("gabo-hug-btn");
+  const gaboFinalCard = document.getElementById("gabo-final-card");
+  const gaboFinalText = document.getElementById("gabo-final-text");
+  const gaboWhatsappBtn = document.getElementById("gabo-whatsapp-btn");
+  const gaboGiftsGrid = document.getElementById("gabo-gifts-grid");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -288,6 +299,9 @@
   let takeoffInProgress = false;
   let activeGarlandItem = null;
   let garlandLitSlots = new Set();
+  let activeGaboItem = null;
+  let gaboTriedGifts = new Set();
+  let gaboHugDelivered = false;
   let takeoffArrived = false;
   let takeoffAnimFrameId = null;
   let wheelSpinTimer = null;
@@ -2028,12 +2042,15 @@
     activeLanternItem = null;
     activeTakeoffItem = null;
     activeGarlandItem = null;
+    activeGaboItem = null;
     lanternRevealed = false;
     takeoffInProgress = false;
     takeoffArrived = false;
+    gaboHugDelivered = false;
     diffFound = new Set();
     treeLitSlots = new Set();
     garlandLitSlots = new Set();
+    gaboTriedGifts = new Set();
     clearSimonTimers();
     clearInfinityTimer();
     clearHackerTimers();
@@ -2061,7 +2078,8 @@
       "is-tree-mode",
       "is-lantern-mode",
       "is-takeoff-mode",
-      "is-garland-mode"
+      "is-garland-mode",
+      "is-gabo-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -2083,6 +2101,7 @@
     if (lanternSurpriseView) lanternSurpriseView.hidden = true;
     if (takeoffSurpriseView) takeoffSurpriseView.hidden = true;
     if (garlandSurpriseView) garlandSurpriseView.hidden = true;
+    if (gaboSurpriseView) gaboSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -2203,6 +2222,11 @@
       surpriseModal.setAttribute("aria-labelledby", "garland-badge");
       garlandSurpriseView.hidden = false;
       initGarlandView(item);
+    } else if (item.viewType === "gaboGift") {
+      surpriseModalCard.classList.add("is-gabo-mode");
+      surpriseModal.setAttribute("aria-labelledby", "gabo-badge");
+      gaboSurpriseView.hidden = false;
+      initGaboGiftView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -2297,6 +2321,7 @@
       activeLanternItem = null;
       activeTakeoffItem = null;
       activeGarlandItem = null;
+      activeGaboItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
       ornamentIsLit = false;
@@ -2309,8 +2334,10 @@
       lanternRevealed = false;
       takeoffInProgress = false;
       takeoffArrived = false;
+      gaboHugDelivered = false;
       treeLitSlots = new Set();
       garlandLitSlots = new Set();
+      gaboTriedGifts = new Set();
       clearSimonTimers();
       clearInfinityTimer();
       clearHackerTimers();
@@ -2338,7 +2365,8 @@
         "is-tree-mode",
         "is-lantern-mode",
         "is-takeoff-mode",
-        "is-garland-mode"
+        "is-garland-mode",
+        "is-gabo-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -3354,6 +3382,148 @@
       if (!isAdminMode || !activeGarlandItem) return;
       triggerGarlandVictory();
     });
+  }
+
+  // --- Day 21: El Regalo Perfecto para Gabo - 4 Meses ---
+  const GABO_EXPRESSIONS = {
+    "😊": { img: "img/Imagen%201.webp", pos: "0% 0%", size: "300% 200%", label: "Feliz" },
+    "😒": { img: "img/Imagen%201.webp", pos: "50% 0%", size: "300% 200%", label: "Molesto leve" },
+    "😔": { img: "img/Imagen%201.webp", pos: "100% 0%", size: "300% 200%", label: "Triste" },
+    "😂": { img: "img/Imagen%201.webp", pos: "0% 100%", size: "300% 200%", label: "Risa" },
+    "❤️": { img: "img/Imagen%201.webp", pos: "50% 100%", size: "300% 200%", label: "Amor tierno" },
+    "😳": { img: "img/Imagen%201.webp", pos: "100% 100%", size: "300% 200%", label: "Sonrojado" },
+    "🤓": { img: "img/Imagen%202.webp", pos: "0% 0%", size: "300% 200%", label: "Nerd" },
+    "😾": { img: "img/Imagen%202.webp", pos: "50% 0%", size: "300% 200%", label: "Gato molesto" },
+    "😞": { img: "img/Imagen%202.webp", pos: "100% 0%", size: "300% 200%", label: "Decepcionado" },
+    "😭": { img: "img/Imagen%202.webp", pos: "0% 100%", size: "300% 200%", label: "Llorando" },
+    "🥰": { img: "img/Imagen%202.webp", pos: "50% 100%", size: "300% 200%", label: "Enamorado" },
+    "🥹": { img: "img/Imagen%202.webp", pos: "100% 100%", size: "300% 200%", label: "Conmovido" },
+    "🫂": { img: "img/Imagen%203.webp", pos: "center", size: "cover", label: "Abrazo final", isHug: true }
+  };
+
+  function setGaboExpression(faceKey, animate) {
+    if (!gaboPortrait) return;
+    const expr = GABO_EXPRESSIONS[faceKey] || GABO_EXPRESSIONS["😊"];
+    gaboPortrait.style.backgroundImage = `url("${expr.img}")`;
+    gaboPortrait.style.backgroundSize = expr.size;
+    gaboPortrait.style.backgroundPosition = expr.pos;
+    gaboPortrait.setAttribute("aria-label", `Retrato de Gabo: ${expr.label}`);
+
+    if (gaboPortraitFrame) {
+      gaboPortraitFrame.classList.toggle("is-hug-glow", Boolean(expr.isHug));
+    }
+
+    if (animate) {
+      gaboPortrait.classList.remove("is-pop");
+      void gaboPortrait.offsetWidth;
+      gaboPortrait.classList.add("is-pop");
+    }
+  }
+
+  function handleGaboGiftSelect(gift, btnEl) {
+    if (!activeGaboItem || !gift) return;
+    const wasNew = !gaboTriedGifts.has(gift.id);
+    gaboTriedGifts.add(gift.id);
+    if (btnEl) btnEl.classList.add("is-given");
+
+    setGaboExpression(gift.face, true);
+    if (gaboDialogue) gaboDialogue.textContent = gift.dialogue || "";
+
+    playSimonTone(587.33, 120, "sine");
+    triggerSoftVibrate(15);
+
+    const threshold = activeGaboItem.unlockThreshold || 3;
+    if (wasNew && gaboTriedGifts.size >= threshold && gaboHugBtn && gaboHugBtn.hidden) {
+      gaboHugBtn.hidden = false;
+      playSimonTone(783.99, 180, "triangle");
+    }
+  }
+
+  function handleGaboHugSelect() {
+    if (!activeGaboItem) return;
+    const firstTime = !gaboHugDelivered;
+    gaboHugDelivered = true;
+
+    setGaboExpression("🫂", true);
+    if (gaboStatus) {
+      gaboStatus.textContent = activeGaboItem.statusFound || "¡Encontraste el regalo ideal! ✨";
+      gaboStatus.classList.add("is-found");
+    }
+    if (gaboDialogue) {
+      gaboDialogue.textContent =
+        activeGaboItem.hugDialogue ||
+        "No hay nada en el mundo que quiera más que un abrazo tuyo, mi Andreita";
+    }
+    if (gaboFinalText) gaboFinalText.textContent = activeGaboItem.finalMessage || "";
+    if (gaboWhatsappBtn) {
+      gaboWhatsappBtn.textContent = activeGaboItem.whatsappButtonText || "Una última cosa";
+      if (activeGaboItem.whatsappUrl) {
+        gaboWhatsappBtn.href = activeGaboItem.whatsappUrl;
+      }
+    }
+    if (gaboFinalCard) gaboFinalCard.hidden = false;
+
+    if (firstTime) {
+      playSimonVictoryChime();
+      triggerSoftVibrate([30, 40, 60]);
+      launchCelebrationBurst(32);
+    } else {
+      playSimonTone(659.25, 160, "sine");
+      triggerSoftVibrate(18);
+    }
+  }
+
+  function initGaboGiftView(item) {
+    activeGaboItem = item;
+    gaboTriedGifts = new Set();
+    gaboHugDelivered = false;
+
+    if (gaboBadge) gaboBadge.textContent = item.badge || "21 de Diciembre • 4 Meses";
+    if (gaboStatus) {
+      gaboStatus.textContent = item.statusInitial || "Aún no encuentras el regalo ideal...";
+      gaboStatus.classList.remove("is-found");
+    }
+    if (gaboDialogue) {
+      gaboDialogue.textContent =
+        item.initialDialogue ||
+        "A ver qué me vas a regalar hoy por nuestros cuatro meses, mi niña...";
+    }
+    if (gaboHugBtn) {
+      gaboHugBtn.textContent = item.hugButtonText || "🫂 Darle un abrazo a Gabo";
+      gaboHugBtn.hidden = true;
+    }
+    if (gaboFinalCard) gaboFinalCard.hidden = true;
+    if (gaboFinalText) gaboFinalText.textContent = "";
+
+    setGaboExpression("😊", false);
+
+    if (gaboGiftsGrid) {
+      gaboGiftsGrid.innerHTML = "";
+      const gifts = Array.isArray(item.gifts) ? item.gifts : [];
+      gifts.forEach((gift) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "gabo-gift-btn";
+        btn.dataset.giftId = gift.id;
+
+        const emojiSpan = document.createElement("span");
+        emojiSpan.className = "gabo-gift-emoji";
+        emojiSpan.setAttribute("aria-hidden", "true");
+        emojiSpan.textContent = gift.emoji;
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "gabo-gift-name";
+        nameSpan.textContent = gift.name;
+
+        btn.append(emojiSpan, nameSpan);
+        btn.addEventListener("click", () => handleGaboGiftSelect(gift, btn));
+        gaboGiftsGrid.appendChild(btn);
+      });
+    }
+  }
+
+  if (gaboHugBtn) {
+    gaboHugBtn.addEventListener("click", handleGaboHugSelect);
   }
 
   redeemCouponBtn.addEventListener("click", () => {

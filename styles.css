@@ -5572,6 +5572,359 @@ body {
 }
 
 /* ==========================================================================
+   Vista Especial: El Regalo Perfecto para Gabo - 4 Meses (Día 21)
+   ========================================================================== */
+
+.modal-card.is-gabo-mode {
+  max-width: 600px;
+  background: radial-gradient(circle at top center, #2f1354 0%, #160828 70%, #0e041b 100%);
+  border: 2px solid rgba(242, 201, 125, 0.72);
+  color: #fff6dc;
+  box-shadow: 0 24px 64px rgba(8, 2, 18, 0.72);
+}
+
+.modal-card.is-gabo-mode .modal-close {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(242, 201, 125, 0.55);
+  color: #ffe8ad;
+}
+
+.modal-card.is-gabo-mode .modal-close:hover {
+  background: #6a2ca0;
+  border-color: #ffe6a8;
+}
+
+.gabo-surprise-view[hidden] {
+  display: none;
+}
+
+.gabo-surprise-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.78rem;
+}
+
+.gabo-header {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0 2.4rem;
+}
+
+.gabo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3d288, #c79035);
+  color: #210a38;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.gabo-status {
+  margin: 0;
+  padding: 0.28rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(242, 201, 125, 0.36);
+  color: #e9d9f8;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+}
+
+.gabo-status.is-found {
+  background: rgba(242, 201, 125, 0.18);
+  border-color: #ffd978;
+  color: #fff1bf;
+  box-shadow: 0 0 16px rgba(242, 201, 125, 0.25);
+}
+
+.gabo-stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.gabo-portrait-frame {
+  width: 214px;
+  aspect-ratio: 448 / 378;
+  border-radius: 22px;
+  padding: 4px;
+  background: linear-gradient(135deg, #f5d487, #b98028, #f5d487);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  transition: aspect-ratio 0.35s ease, box-shadow 0.45s ease;
+}
+
+.gabo-portrait-frame.is-hug-glow {
+  aspect-ratio: 1 / 1;
+  box-shadow:
+    0 0 24px rgba(199, 125, 255, 0.58),
+    0 0 42px rgba(242, 201, 125, 0.52),
+    0 14px 32px rgba(0, 0, 0, 0.5);
+}
+
+.gabo-portrait {
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  background-color: #2c2436;
+  background-repeat: no-repeat;
+  background-size: 300% 200%;
+  background-position: 0% 0%;
+}
+
+.gabo-portrait.is-pop {
+  animation: gaboPortraitPop 0.32s ease;
+}
+
+@keyframes gaboPortraitPop {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.95);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.025);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.gabo-dialogue-box {
+  width: 100%;
+  padding: 0.78rem 1.05rem;
+  border-radius: 16px;
+  background: rgba(16, 7, 31, 0.78);
+  border: 1.5px solid rgba(242, 201, 125, 0.48);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+
+.gabo-dialogue {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.12rem, 3vw, 1.32rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #fff4d2;
+}
+
+.gabo-hug-btn[hidden] {
+  display: none;
+}
+
+.gabo-hug-btn {
+  width: 100%;
+  max-width: 340px;
+  border: 2px solid #fff0be;
+  background: linear-gradient(135deg, #f8da8d, #d49635);
+  color: #210a38;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 800;
+  padding: 0.72rem 1.25rem;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow:
+    0 0 22px rgba(242, 201, 125, 0.45),
+    0 8px 22px rgba(0, 0, 0, 0.35);
+  animation: gaboHugReveal 0.55s ease, gaboHugPulse 2.2s ease-in-out 0.6s infinite;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gabo-hug-btn:hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow:
+    0 0 28px rgba(255, 224, 140, 0.65),
+    0 12px 26px rgba(0, 0, 0, 0.4);
+}
+
+@keyframes gaboHugReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gaboHugPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 18px rgba(242, 201, 125, 0.42),
+      0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 30px rgba(255, 226, 145, 0.78),
+      0 10px 26px rgba(157, 78, 221, 0.35);
+  }
+}
+
+.gabo-final-card[hidden] {
+  display: none;
+}
+
+.gabo-final-card {
+  width: 100%;
+  padding: 1.1rem 1.25rem;
+  border-radius: 18px;
+  background: #fffcf7;
+  border: 2px solid #e6c170;
+  box-shadow: 0 14px 34px rgba(10, 4, 22, 0.45);
+  color: #2f1a45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  animation: fadeSlideUp 0.45s ease forwards;
+}
+
+.gabo-final-date {
+  display: inline-block;
+  padding: 0.22rem 0.72rem;
+  border-radius: 999px;
+  background: #f8efd8;
+  border: 1px solid #e2bf72;
+  color: #785012;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.gabo-final-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.12rem, 2.8vw, 1.32rem);
+  font-weight: 600;
+  line-height: 1.52;
+  color: #2d1842;
+}
+
+.gabo-whatsapp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  padding: 0.65rem 1.5rem;
+  border-radius: 999px;
+  border: 1.5px solid #e0a83d;
+  background: linear-gradient(135deg, #f6d586, #cc8f2e);
+  color: #210a38;
+  font-size: 0.92rem;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(204, 143, 46, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gabo-whatsapp-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(204, 143, 46, 0.48);
+}
+
+.gabo-gifts-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.gabo-gifts-caption {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(255, 232, 173, 0.8);
+}
+
+.gabo-gifts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.48rem;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 0.2rem 0.25rem 0.3rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 201, 125, 0.45) transparent;
+}
+
+.gabo-gift-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.56rem 0.68rem;
+  border-radius: 12px;
+  border: 1px solid rgba(242, 201, 125, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8effe;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.gabo-gift-btn:hover {
+  background: rgba(242, 201, 125, 0.14);
+  border-color: rgba(242, 201, 125, 0.58);
+}
+
+.gabo-gift-btn:active {
+  transform: scale(0.98);
+}
+
+.gabo-gift-btn.is-given {
+  border-color: rgba(242, 201, 125, 0.72);
+  background: rgba(242, 201, 125, 0.13);
+  padding-right: 1.55rem;
+}
+
+.gabo-gift-btn.is-given::after {
+  content: "✓";
+  position: absolute;
+  right: 0.52rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #ffd978;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.gabo-gift-emoji {
+  flex: 0 0 auto;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.gabo-gift-name {
+  min-width: 0;
+  word-break: break-word;
+}
+
+@media (max-width: 460px) {
+  .gabo-gifts-grid {
+    grid-template-columns: 1fr;
+    max-height: 210px;
+  }
+}
+
+/* ==========================================================================
    Diseño Responsivo (iPad y Celular) manteniendo 2x2, 2x1, 1x2 y 1x1
    ========================================================================== */
 
