@@ -1307,6 +1307,55 @@
           <div id="gabo-gifts-grid" class="gabo-gifts-grid" role="group" aria-label="Lista de 20 regalos para Gabo"></div>
         </div>
       </div>
+
+      <!-- Vista especial: Conecta la Luz (Día 22) -->
+      <div id="pipes-surprise-view" class="pipes-surprise-view" hidden>
+        <div class="pipes-header">
+          <span id="pipes-badge" class="pipes-badge">22 de Diciembre</span>
+        </div>
+
+        <p id="pipes-subtitle" class="pipes-subtitle">
+          Conecta la luz desde la estrella hasta el corazón pasando por todos los destellos
+        </p>
+
+        <div id="pipes-size-selector" class="pipes-size-selector" role="group" aria-label="Tamaño del tablero">
+          <button type="button" class="pipes-size-btn" data-pipe-size="5">5×5</button>
+          <button type="button" class="pipes-size-btn is-active" data-pipe-size="10">10×10</button>
+          <button type="button" class="pipes-size-btn" data-pipe-size="20">20×20</button>
+        </div>
+
+        <div class="pipes-toolbar">
+          <div class="pipes-stats">
+            <span id="pipes-moves" class="pipes-stat-pill">Movimientos: 0</span>
+            <span id="pipes-sparkles" class="pipes-stat-pill" aria-live="polite">Destellos: 0 / 3</span>
+            <span id="pipes-best" class="pipes-stat-pill pipes-stat-pill--best" hidden></span>
+          </div>
+          <div class="pipes-controls">
+            <button type="button" id="pipes-hint-btn" class="pipes-ctrl-btn">Pista</button>
+            <button type="button" id="pipes-new-btn" class="pipes-ctrl-btn">Nuevo tablero</button>
+            <button type="button" id="pipes-admin-win-btn" class="hangman-btn hangman-btn--admin" hidden>
+              Completar (Admin)
+            </button>
+          </div>
+        </div>
+
+        <div id="pipes-board-stage" class="pipes-board-stage">
+          <div
+            id="pipes-board"
+            class="pipes-board"
+            role="grid"
+            aria-label="Tablero Conecta la Luz"
+          ></div>
+        </div>
+
+        <article id="pipes-final-card" class="pipes-final-card" hidden>
+          <span class="pipes-final-date">22 de Diciembre • Circuito Completo</span>
+          <p id="pipes-final-text" class="pipes-final-text"></p>
+          <button type="button" id="pipes-play-again-btn" class="pipes-play-again-btn">
+            Generar otro 10x10
+          </button>
+        </article>
+      </div>
     </div>
   </div>
 

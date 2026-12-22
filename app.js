@@ -218,6 +218,20 @@
   const gaboFinalText = document.getElementById("gabo-final-text");
   const gaboWhatsappBtn = document.getElementById("gabo-whatsapp-btn");
   const gaboGiftsGrid = document.getElementById("gabo-gifts-grid");
+  const pipesSurpriseView = document.getElementById("pipes-surprise-view");
+  const pipesBadge = document.getElementById("pipes-badge");
+  const pipesSubtitle = document.getElementById("pipes-subtitle");
+  const pipesSizeButtons = Array.from(document.querySelectorAll(".pipes-size-btn"));
+  const pipesMovesEl = document.getElementById("pipes-moves");
+  const pipesSparklesEl = document.getElementById("pipes-sparkles");
+  const pipesBestEl = document.getElementById("pipes-best");
+  const pipesHintBtn = document.getElementById("pipes-hint-btn");
+  const pipesNewBtn = document.getElementById("pipes-new-btn");
+  const pipesAdminWinBtn = document.getElementById("pipes-admin-win-btn");
+  const pipesBoard = document.getElementById("pipes-board");
+  const pipesFinalCard = document.getElementById("pipes-final-card");
+  const pipesFinalText = document.getElementById("pipes-final-text");
+  const pipesPlayAgainBtn = document.getElementById("pipes-play-again-btn");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -302,6 +316,12 @@
   let activeGaboItem = null;
   let gaboTriedGifts = new Set();
   let gaboHugDelivered = false;
+  let activePipesItem = null;
+  let pipesSize = 10;
+  let pipesGrid = [];
+  let pipesMoves = 0;
+  let pipesWon = false;
+  let pipesUnlockedMessage = false;
   let takeoffArrived = false;
   let takeoffAnimFrameId = null;
   let wheelSpinTimer = null;
@@ -2043,10 +2063,12 @@
     activeTakeoffItem = null;
     activeGarlandItem = null;
     activeGaboItem = null;
+    activePipesItem = null;
     lanternRevealed = false;
     takeoffInProgress = false;
     takeoffArrived = false;
     gaboHugDelivered = false;
+    pipesWon = false;
     diffFound = new Set();
     treeLitSlots = new Set();
     garlandLitSlots = new Set();
@@ -2079,7 +2101,8 @@
       "is-lantern-mode",
       "is-takeoff-mode",
       "is-garland-mode",
-      "is-gabo-mode"
+      "is-gabo-mode",
+      "is-pipes-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -2102,6 +2125,7 @@
     if (takeoffSurpriseView) takeoffSurpriseView.hidden = true;
     if (garlandSurpriseView) garlandSurpriseView.hidden = true;
     if (gaboSurpriseView) gaboSurpriseView.hidden = true;
+    if (pipesSurpriseView) pipesSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -2227,6 +2251,11 @@
       surpriseModal.setAttribute("aria-labelledby", "gabo-badge");
       gaboSurpriseView.hidden = false;
       initGaboGiftView(item);
+    } else if (item.viewType === "pipes") {
+      surpriseModalCard.classList.add("is-pipes-mode");
+      surpriseModal.setAttribute("aria-labelledby", "pipes-badge");
+      pipesSurpriseView.hidden = false;
+      initPipesView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -2322,6 +2351,7 @@
       activeTakeoffItem = null;
       activeGarlandItem = null;
       activeGaboItem = null;
+      activePipesItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
       ornamentIsLit = false;
@@ -2335,6 +2365,7 @@
       takeoffInProgress = false;
       takeoffArrived = false;
       gaboHugDelivered = false;
+      pipesWon = false;
       treeLitSlots = new Set();
       garlandLitSlots = new Set();
       gaboTriedGifts = new Set();
@@ -2366,7 +2397,8 @@
         "is-lantern-mode",
         "is-takeoff-mode",
         "is-garland-mode",
-        "is-gabo-mode"
+        "is-gabo-mode",
+        "is-pipes-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -3524,6 +3556,573 @@
 
   if (gaboHugBtn) {
     gaboHugBtn.addEventListener("click", handleGaboHugSelect);
+  }
+
+  // --- Day 22: Conecta la Luz (5x5, 10x10, 20x20) ---
+  const PIPES_BEST_KEY = "adviento_day22_pipes_best_v1";
+  const PIPE_N = 1;
+  const PIPE_E = 2;
+  const PIPE_S = 4;
+  const PIPE_W = 8;
+  const PIPE_DIRS = [
+    { dr: -1, dc: 0, bit: PIPE_N, opp: PIPE_S },
+    { dr: 0, dc: 1, bit: PIPE_E, opp: PIPE_W },
+    { dr: 1, dc: 0, bit: PIPE_S, opp: PIPE_N },
+    { dr: 0, dc: -1, bit: PIPE_W, opp: PIPE_E }
+  ];
+  const PIPE_BASE_MASKS = {
+    I: PIPE_N | PIPE_S,
+    L: PIPE_N | PIPE_E,
+    T: PIPE_N | PIPE_E | PIPE_W,
+    "+": PIPE_N | PIPE_E | PIPE_S | PIPE_W
+  };
+  const PIPE_SVG_PATHS = {
+    I: `<path class="pipe-path" d="M 50 0 L 50 100" />`,
+    L: `<path class="pipe-path" d="M 50 0 L 50 50 L 100 50" />`,
+    T: `<path class="pipe-path" d="M 0 50 L 100 50 M 50 0 L 50 50" />`,
+    "+": `<path class="pipe-path" d="M 50 0 L 50 100 M 0 50 L 100 50" />`
+  };
+
+  function rotatePipeMask(mask, rotationDeg) {
+    const steps = (((rotationDeg / 90) % 4) + 4) % 4;
+    let m = mask;
+    for (let i = 0; i < steps; i++) {
+      m = ((m << 1) & 15) | (m & 8 ? 1 : 0);
+    }
+    return m;
+  }
+
+  function getCellPorts(cell) {
+    return rotatePipeMask(PIPE_BASE_MASKS[cell.type], cell.rotation);
+  }
+
+  function pieceFromMask(mask) {
+    const map = {
+      5: { type: "I", rot: 0 },
+      10: { type: "I", rot: 90 },
+      3: { type: "L", rot: 0 },
+      6: { type: "L", rot: 90 },
+      12: { type: "L", rot: 180 },
+      9: { type: "L", rot: 270 },
+      11: { type: "T", rot: 0 },
+      7: { type: "T", rot: 90 },
+      14: { type: "T", rot: 180 },
+      13: { type: "T", rot: 270 },
+      15: { type: "+", rot: 0 }
+    };
+    return map[mask] || { type: "L", rot: 0 };
+  }
+
+  function popcount4(mask) {
+    return ((mask & 1) ? 1 : 0) + ((mask & 2) ? 1 : 0) + ((mask & 4) ? 1 : 0) + ((mask & 8) ? 1 : 0);
+  }
+
+  function getPipeSparkleCoords(size) {
+    if (size === 5) return [[0, 4], [2, 2], [4, 0]];
+    if (size === 20) return [[3, 16], [10, 9], [16, 3]];
+    return [[1, 8], [5, 4], [8, 2]];
+  }
+
+  function loadPipesBestRecords() {
+    try {
+      const raw = localStorage.getItem(PIPES_BEST_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function savePipesBestRecord(size, moves) {
+    const records = loadPipesBestRecords();
+    const key = String(size);
+    if (moves > 0 && (!records[key] || moves < records[key])) {
+      records[key] = moves;
+      try {
+        localStorage.setItem(PIPES_BEST_KEY, JSON.stringify(records));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    return records[key];
+  }
+
+  function updatePipesBestBadge() {
+    if (!pipesBestEl) return;
+    const records = loadPipesBestRecords();
+    const best = records[String(pipesSize)];
+    if (typeof best === "number") {
+      pipesBestEl.textContent = `Récord ${pipesSize}×${pipesSize}: ${best}`;
+      pipesBestEl.hidden = false;
+    } else {
+      pipesBestEl.hidden = true;
+    }
+  }
+
+  function generateSolvablePipesBoard(size) {
+    const total = size * size;
+    const sparkles = getPipeSparkleCoords(size);
+    const targets = [
+      ...sparkles.map(([r, c]) => r * size + c),
+      (size - 1) * size + (size - 1)
+    ];
+    const desiredMin = size === 5 ? 12 : size === 20 ? 90 : 35;
+    const desiredMax = size === 5 ? 19 : size === 20 ? 155 : 50;
+    const maxPlus = size === 5 ? 2 : size === 20 ? 12 : 6;
+
+    let bestCandidate = null;
+    let bestScore = Infinity;
+
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const visited = new Uint8Array(total);
+      const parent = new Int32Array(total).fill(-1);
+      const parentDirBit = new Uint8Array(total);
+      const parentOppBit = new Uint8Array(total);
+
+      const stack = [{ idx: 0, lastDir: -1 }];
+      visited[0] = 1;
+
+      while (stack.length > 0) {
+        const top = stack[stack.length - 1];
+        const r = Math.floor(top.idx / size);
+        const c = top.idx % size;
+        const candidates = [];
+
+        for (let d = 0; d < 4; d++) {
+          const dir = PIPE_DIRS[d];
+          const nr = r + dir.dr;
+          const nc = c + dir.dc;
+          if (nr >= 0 && nr < size && nc >= 0 && nc < size) {
+            const nIdx = nr * size + nc;
+            if (!visited[nIdx]) {
+              candidates.push({ nIdx, d, dir });
+            }
+          }
+        }
+
+        if (candidates.length === 0) {
+          stack.pop();
+          continue;
+        }
+
+        // Prefer turning to make winding L-rich paths
+        let chosen;
+        const turns = candidates.filter((cand) => cand.d !== top.lastDir);
+        if (turns.length > 0 && Math.random() < 0.72) {
+          chosen = turns[Math.floor(Math.random() * turns.length)];
+        } else {
+          chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        }
+
+        visited[chosen.nIdx] = 1;
+        parent[chosen.nIdx] = top.idx;
+        parentDirBit[chosen.nIdx] = chosen.dir.bit;
+        parentOppBit[chosen.nIdx] = chosen.dir.opp;
+        stack.push({ idx: chosen.nIdx, lastDir: chosen.d });
+      }
+
+      const requiredMask = new Uint8Array(total);
+      const inSolution = new Uint8Array(total);
+      inSolution[0] = 1;
+
+      targets.forEach((tIdx) => {
+        let curr = tIdx;
+        while (curr !== 0 && curr !== -1) {
+          inSolution[curr] = 1;
+          const p = parent[curr];
+          if (p !== -1) {
+            requiredMask[p] |= parentDirBit[curr];
+            requiredMask[curr] |= parentOppBit[curr];
+            inSolution[p] = 1;
+          }
+          curr = p;
+        }
+      });
+
+      let solCount = 0;
+      let plusInSol = 0;
+      for (let i = 0; i < total; i++) {
+        if (inSolution[i]) {
+          solCount++;
+          if (popcount4(requiredMask[i]) === 4) plusInSol++;
+        }
+      }
+
+      const distToRange =
+        solCount < desiredMin
+          ? desiredMin - solCount
+          : solCount > desiredMax
+            ? solCount - desiredMax
+            : 0;
+      const score = distToRange * 3 + plusInSol * 8;
+      if (score < bestScore) {
+        bestScore = score;
+        bestCandidate = { requiredMask, inSolution };
+        if (distToRange === 0 && plusInSol <= 2) break;
+      }
+    }
+
+    const { requiredMask, inSolution } = bestCandidate;
+    const sparkleSet = new Set(sparkles.map(([r, c]) => r * size + c));
+    const grid = [];
+    let plusCount = 0;
+
+    for (let i = 0; i < total; i++) {
+      const r = Math.floor(i / size);
+      const c = i % size;
+      let nodeType = null;
+      if (i === 0) nodeType = "start";
+      else if (i === total - 1) nodeType = "heart";
+      else if (sparkleSet.has(i)) nodeType = "sparkle";
+
+      if (inSolution[i]) {
+        let mask = requiredMask[i];
+        if (popcount4(mask) === 1) {
+          // Turn endpoint into an L or I using a valid inward neighbor
+          const perpOptions = PIPE_DIRS.filter((d) => {
+            const nr = r + d.dr;
+            const nc = c + d.dc;
+            return nr >= 0 && nr < size && nc >= 0 && nc < size && (mask & d.bit) === 0;
+          });
+          if (perpOptions.length > 0) {
+            const extra = perpOptions[Math.floor(Math.random() * perpOptions.length)];
+            mask |= extra.bit;
+          } else {
+            mask |= (mask === PIPE_N || mask === PIPE_S) ? PIPE_E : PIPE_N;
+          }
+        }
+        const piece = pieceFromMask(mask);
+        if (piece.type === "+") plusCount++;
+        grid.push({
+          idx: i,
+          r,
+          c,
+          type: piece.type,
+          solutionRotation: piece.rot,
+          rotation: piece.rot,
+          requiredMask: requiredMask[i],
+          isSolution: true,
+          nodeType,
+          lockedByHint: false,
+          powered: false,
+          el: null,
+          rotatorEl: null
+        });
+      } else {
+        grid.push({
+          idx: i,
+          r,
+          c,
+          type: "L",
+          solutionRotation: 0,
+          rotation: 0,
+          requiredMask: 0,
+          isSolution: false,
+          nodeType,
+          lockedByHint: false,
+          powered: false,
+          el: null,
+          rotatorEl: null
+        });
+      }
+    }
+
+    // Fill distractors with convincing L, I, T and very few +
+    for (let i = 0; i < total; i++) {
+      const cell = grid[i];
+      if (!cell.isSolution) {
+        const roll = Math.random();
+        let type = "L";
+        if (roll < 0.50) type = "L";
+        else if (roll < 0.74) type = "I";
+        else if (roll < 0.96 || plusCount >= maxPlus) type = "T";
+        else {
+          type = "+";
+          plusCount++;
+        }
+        cell.type = type;
+        cell.rotation = type === "+" ? 0 : Math.floor(Math.random() * 4) * 90;
+      } else if (cell.type !== "+") {
+        // Scramble solution tiles
+        const offsets = cell.type === "I" ? [90, 270] : [90, 180, 270];
+        if (Math.random() < 0.85) {
+          cell.rotation = (cell.solutionRotation + offsets[Math.floor(Math.random() * offsets.length)]) % 360;
+        }
+      }
+    }
+
+    // Ensure board does NOT start already solved
+    const initialPower = computePipesPower(grid, size);
+    if (isPipesCircuitComplete(grid, initialPower)) {
+      const firstRotatable = grid.find((c) => c.isSolution && c.type !== "+");
+      if (firstRotatable) {
+        firstRotatable.rotation = (firstRotatable.rotation + 90) % 360;
+      }
+    }
+
+    return grid;
+  }
+
+  function computePipesPower(grid, size) {
+    const total = size * size;
+    const powered = new Uint8Array(total);
+    const queue = [0];
+    powered[0] = 1;
+    let head = 0;
+
+    while (head < queue.length) {
+      const idx = queue[head++];
+      const cell = grid[idx];
+      const ports = getCellPorts(cell);
+      const r = cell.r;
+      const c = cell.c;
+
+      for (let d = 0; d < 4; d++) {
+        const dir = PIPE_DIRS[d];
+        if ((ports & dir.bit) === 0) continue;
+        const nr = r + dir.dr;
+        const nc = c + dir.dc;
+        if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
+        const nIdx = nr * size + nc;
+        if (powered[nIdx]) continue;
+        const nPorts = getCellPorts(grid[nIdx]);
+        if ((nPorts & dir.opp) !== 0) {
+          powered[nIdx] = 1;
+          queue.push(nIdx);
+        }
+      }
+    }
+
+    return powered;
+  }
+
+  function isPipesCircuitComplete(grid, powered) {
+    let sparklesLit = 0;
+    let heartLit = false;
+    for (let i = 0; i < grid.length; i++) {
+      if (!powered[i]) continue;
+      if (grid[i].nodeType === "sparkle") sparklesLit++;
+      else if (grid[i].nodeType === "heart") heartLit = true;
+    }
+    return heartLit && sparklesLit === 3;
+  }
+
+  function syncPipesBoardPower(allowWin) {
+    const powered = computePipesPower(pipesGrid, pipesSize);
+    let sparklesLit = 0;
+    let heartLit = false;
+
+    for (let i = 0; i < pipesGrid.length; i++) {
+      const cell = pipesGrid[i];
+      const isLit = powered[i] === 1;
+      cell.powered = isLit;
+      if (cell.el) cell.el.classList.toggle("powered", isLit);
+      if (isLit) {
+        if (cell.nodeType === "sparkle") sparklesLit++;
+        else if (cell.nodeType === "heart") heartLit = true;
+      }
+    }
+
+    if (pipesMovesEl) pipesMovesEl.textContent = `Movimientos: ${pipesMoves}`;
+    if (pipesSparklesEl) pipesSparklesEl.textContent = `Destellos: ${sparklesLit} / 3`;
+
+    if (allowWin && !pipesWon && heartLit && sparklesLit === 3) {
+      triggerPipesVictory();
+    }
+  }
+
+  function triggerPipesVictory() {
+    pipesWon = true;
+    pipesUnlockedMessage = true;
+    if (pipesBoard) pipesBoard.classList.add("is-won");
+    pipesGrid.forEach((cell) => {
+      if (cell.el) cell.el.disabled = true;
+    });
+
+    savePipesBestRecord(pipesSize, pipesMoves);
+    updatePipesBestBadge();
+
+    if (pipesFinalText && activePipesItem) {
+      pipesFinalText.textContent = activePipesItem.victoryMessage || "";
+    }
+    if (pipesPlayAgainBtn) {
+      pipesPlayAgainBtn.textContent = `Generar otro ${pipesSize}x${pipesSize}`;
+    }
+    if (pipesFinalCard) pipesFinalCard.hidden = false;
+
+    playSimonVictoryChime();
+    triggerSoftVibrate([30, 40, 60]);
+    launchCelebrationBurst(32);
+  }
+
+  function handlePipeTileClick(cell) {
+    if (!activePipesItem || pipesWon || cell.lockedByHint) return;
+    cell.rotation += 90;
+    pipesMoves += 1;
+    if (cell.rotatorEl) {
+      cell.rotatorEl.style.transform = `rotate(${cell.rotation}deg)`;
+    }
+    playSimonTone(520 + (cell.rotation % 360) * 0.4, 55, "sine");
+    syncPipesBoardPower(true);
+  }
+
+  function applyPipesHint() {
+    if (!activePipesItem || pipesWon) return;
+
+    // Prefer a misaligned solution cell adjacent to a currently powered tile
+    const misaligned = pipesGrid.filter((cell) => {
+      if (!cell.isSolution || cell.lockedByHint) return false;
+      const currentPorts = getCellPorts(cell);
+      return (currentPorts & cell.requiredMask) !== cell.requiredMask;
+    });
+
+    if (misaligned.length === 0) return;
+
+    let chosen = misaligned.find((cell) => {
+      if (cell.powered) return true;
+      return PIPE_DIRS.some((dir) => {
+        const nr = cell.r + dir.dr;
+        const nc = cell.c + dir.dc;
+        if (nr < 0 || nr >= pipesSize || nc < 0 || nc >= pipesSize) return false;
+        return pipesGrid[nr * pipesSize + nc].powered;
+      });
+    });
+
+    if (!chosen) chosen = misaligned[0];
+
+    const currentMod = ((chosen.rotation % 360) + 360) % 360;
+    const forwardDelta = (chosen.solutionRotation - currentMod + 360) % 360;
+    chosen.rotation += forwardDelta === 0 ? 0 : forwardDelta;
+    chosen.lockedByHint = true;
+
+    if (chosen.rotatorEl) {
+      chosen.rotatorEl.style.transform = `rotate(${chosen.rotation}deg)`;
+    }
+    if (chosen.el) {
+      chosen.el.classList.add("is-hint-locked");
+      chosen.el.classList.remove("is-hint-flash");
+      void chosen.el.offsetWidth;
+      chosen.el.classList.add("is-hint-flash");
+    }
+
+    playSimonTone(783.99, 140, "triangle");
+    triggerSoftVibrate(18);
+    syncPipesBoardPower(true);
+  }
+
+  function renderPipesBoard(size) {
+    if (!pipesBoard) return;
+    pipesSize = size;
+    pipesMoves = 0;
+    pipesWon = false;
+
+    pipesSizeButtons.forEach((btn) => {
+      const btnSize = Number(btn.dataset.pipeSize);
+      btn.classList.toggle("is-active", btnSize === size);
+    });
+
+    pipesBoard.classList.remove("is-won", "is-size-5", "is-size-10", "is-size-20");
+    pipesBoard.classList.add(`is-size-${size}`);
+    pipesBoard.style.setProperty("--pipe-cols", String(size));
+
+    if (pipesPlayAgainBtn) {
+      pipesPlayAgainBtn.textContent = `Generar otro ${size}x${size}`;
+    }
+
+    pipesGrid = generateSolvablePipesBoard(size);
+    const fragment = document.createDocumentFragment();
+
+    pipesGrid.forEach((cell) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pipe-cell";
+      btn.dataset.pipeIdx = String(cell.idx);
+      btn.setAttribute("aria-label", `Casilla fila ${cell.r + 1} columna ${cell.c + 1}`);
+
+      const rotator = document.createElement("span");
+      rotator.className = "pipe-rotator";
+      rotator.style.transform = `rotate(${cell.rotation}deg)`;
+      rotator.innerHTML = `<svg class="pipe-svg" viewBox="0 0 100 100" aria-hidden="true">${PIPE_SVG_PATHS[cell.type]}</svg>`;
+      btn.appendChild(rotator);
+
+      if (cell.nodeType) {
+        const badge = document.createElement("span");
+        badge.className = "pipe-node-badge";
+        badge.setAttribute("aria-hidden", "true");
+        badge.textContent =
+          cell.nodeType === "start" ? "⭐" : cell.nodeType === "heart" ? "💜" : "✨";
+        btn.appendChild(badge);
+      }
+
+      btn.addEventListener("click", () => handlePipeTileClick(cell));
+      cell.el = btn;
+      cell.rotatorEl = rotator;
+      fragment.appendChild(btn);
+    });
+
+    pipesBoard.innerHTML = "";
+    pipesBoard.appendChild(fragment);
+    updatePipesBestBadge();
+    syncPipesBoardPower(false);
+  }
+
+  function initPipesView(item) {
+    activePipesItem = item;
+    if (pipesBadge) pipesBadge.textContent = item.badge || "22 de Diciembre";
+    if (pipesSubtitle) pipesSubtitle.textContent = item.subtitle || "";
+    if (pipesAdminWinBtn) pipesAdminWinBtn.hidden = !isAdminMode;
+
+    if (pipesFinalCard) {
+      pipesFinalCard.hidden = !pipesUnlockedMessage;
+      if (pipesUnlockedMessage && pipesFinalText) {
+        pipesFinalText.textContent = item.victoryMessage || "";
+      }
+    }
+
+    renderPipesBoard(item.defaultSize || 10);
+  }
+
+  pipesSizeButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!activePipesItem) return;
+      const nextSize = Number(btn.dataset.pipeSize);
+      if (![5, 10, 20].includes(nextSize)) return;
+      renderPipesBoard(nextSize);
+    });
+  });
+
+  if (pipesHintBtn) {
+    pipesHintBtn.addEventListener("click", applyPipesHint);
+  }
+
+  if (pipesNewBtn) {
+    pipesNewBtn.addEventListener("click", () => {
+      if (!activePipesItem) return;
+      renderPipesBoard(pipesSize);
+    });
+  }
+
+  if (pipesPlayAgainBtn) {
+    pipesPlayAgainBtn.addEventListener("click", () => {
+      if (!activePipesItem) return;
+      renderPipesBoard(pipesSize);
+    });
+  }
+
+  if (pipesAdminWinBtn) {
+    pipesAdminWinBtn.addEventListener("click", () => {
+      if (!isAdminMode || !activePipesItem || pipesWon) return;
+      pipesGrid.forEach((cell) => {
+        if (cell.isSolution) {
+          const currentMod = ((cell.rotation % 360) + 360) % 360;
+          const forwardDelta = (cell.solutionRotation - currentMod + 360) % 360;
+          cell.rotation += forwardDelta;
+          if (cell.rotatorEl) {
+            cell.rotatorEl.style.transform = `rotate(${cell.rotation}deg)`;
+          }
+        }
+      });
+      syncPipesBoardPower(true);
+    });
   }
 
   redeemCouponBtn.addEventListener("click", () => {

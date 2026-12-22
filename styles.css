@@ -5925,6 +5925,392 @@ body {
 }
 
 /* ==========================================================================
+   Vista Especial: Conecta la Luz (Día 22)
+   ========================================================================== */
+
+.modal-card.is-pipes-mode {
+  max-width: 600px;
+  background: radial-gradient(circle at top center, #2d1250 0%, #140724 72%, #0c0318 100%);
+  border: 2px solid rgba(242, 201, 125, 0.72);
+  color: #fff6dc;
+  box-shadow: 0 24px 64px rgba(8, 2, 18, 0.72);
+}
+
+.modal-card.is-pipes-mode .modal-close {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(242, 201, 125, 0.55);
+  color: #ffe8ad;
+}
+
+.modal-card.is-pipes-mode .modal-close:hover {
+  background: #6a2ca0;
+  border-color: #ffe6a8;
+}
+
+.pipes-surprise-view[hidden] {
+  display: none;
+}
+
+.pipes-surprise-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.pipes-header {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0 2.4rem;
+}
+
+.pipes-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3d288, #c79035);
+  color: #210a38;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.pipes-subtitle {
+  margin: 0;
+  padding: 0 0.6rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.1rem, 2.9vw, 1.32rem);
+  font-weight: 700;
+  line-height: 1.28;
+  color: #fff2cc;
+}
+
+.pipes-size-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(242, 201, 125, 0.32);
+}
+
+.pipes-size-btn {
+  border: none;
+  background: transparent;
+  color: #e6d6f5;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.32rem 0.78rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.pipes-size-btn.is-active {
+  background: linear-gradient(135deg, #f3d288, #c79035);
+  color: #210a38;
+}
+
+.pipes-toolbar {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pipes-stats,
+.pipes-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pipes-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(242, 201, 125, 0.38);
+  color: #ffe8ad;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pipes-stat-pill--best[hidden] {
+  display: none;
+}
+
+.pipes-stat-pill--best {
+  border-color: rgba(199, 125, 255, 0.5);
+  color: #e9d0ff;
+}
+
+.pipes-ctrl-btn {
+  border: 1px solid rgba(242, 201, 125, 0.48);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffe8ad;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.34rem 0.82rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.pipes-ctrl-btn:hover {
+  background: rgba(242, 201, 125, 0.18);
+  transform: translateY(-1px);
+}
+
+.pipes-board-stage {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  padding: 0.15rem 0;
+}
+
+.pipes-board {
+  --pipe-cols: 10;
+  display: grid;
+  grid-template-columns: repeat(var(--pipe-cols), 1fr);
+  gap: 2px;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 1 / 1;
+  padding: 6px;
+  border-radius: 16px;
+  background: rgba(9, 3, 19, 0.85);
+  border: 1.5px solid rgba(242, 201, 125, 0.45);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pipes-board.is-size-5 {
+  max-width: 340px;
+  gap: 4px;
+}
+
+.pipes-board.is-size-20 {
+  max-width: 520px;
+  gap: 1px;
+  padding: 4px;
+}
+
+.pipe-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1px solid rgba(242, 201, 125, 0.12);
+  border-radius: 5px;
+  background: rgba(42, 20, 74, 0.65);
+  cursor: pointer;
+  overflow: hidden;
+  touch-action: manipulation;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.pipes-board.is-size-20 .pipe-cell {
+  border-radius: 2px;
+  border-width: 0.5px;
+}
+
+.pipes-board.is-size-20 .pipe-path {
+  stroke-width: 24;
+}
+
+.pipes-board.is-size-20 .pipe-cell.powered .pipe-path {
+  stroke: #ffd95e;
+  filter: none;
+}
+
+.pipe-cell:hover:not(:disabled) {
+  background: rgba(68, 34, 114, 0.8);
+}
+
+.pipe-cell.is-hint-locked {
+  border-color: rgba(245, 197, 66, 0.65);
+}
+
+.pipe-cell.is-hint-flash {
+  animation: pipeHintFlash 0.9s ease;
+}
+
+@keyframes pipeHintFlash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 197, 66, 0.9);
+    background: rgba(245, 197, 66, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgba(245, 197, 66, 0);
+    background: rgba(42, 20, 74, 0.65);
+  }
+}
+
+.pipe-rotator {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.16s ease;
+  will-change: transform;
+}
+
+.pipe-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pipe-path {
+  fill: none;
+  stroke: #665485;
+  stroke-width: 18;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.2s ease, filter 0.2s ease;
+}
+
+.pipe-cell.powered {
+  background: rgba(65, 34, 108, 0.85);
+}
+
+.pipe-cell.powered .pipe-path {
+  stroke: #f5c542;
+  filter: drop-shadow(0 0 4px rgba(245, 197, 66, 0.78));
+}
+
+.pipes-board.is-won .pipe-cell.powered {
+  animation: pipeWinPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pipeWinPulse {
+  0%,
+  100% {
+    background: rgba(74, 38, 120, 0.88);
+  }
+  50% {
+    background: rgba(245, 197, 66, 0.28);
+  }
+}
+
+.pipe-node-badge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-size: clamp(0.72rem, 2.3vw, 1.05rem);
+  line-height: 1;
+  filter: grayscale(0.4) opacity(0.82);
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.pipes-board.is-size-5 .pipe-node-badge {
+  font-size: 1.45rem;
+}
+
+.pipes-board.is-size-20 .pipe-node-badge {
+  font-size: 0.62rem;
+}
+
+.pipe-cell.powered .pipe-node-badge {
+  filter: drop-shadow(0 0 6px rgba(255, 224, 130, 0.95)) drop-shadow(0 0 10px rgba(199, 125, 255, 0.85));
+  transform: scale(1.12);
+}
+
+.pipes-final-card[hidden] {
+  display: none;
+}
+
+.pipes-final-card {
+  width: 100%;
+  padding: 1.05rem 1.2rem;
+  border-radius: 18px;
+  background: #fffcf7;
+  border: 2px solid #e6c170;
+  box-shadow: 0 14px 34px rgba(10, 4, 22, 0.45);
+  color: #2f1a45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  animation: fadeSlideUp 0.45s ease forwards;
+}
+
+.pipes-final-date {
+  display: inline-block;
+  padding: 0.22rem 0.72rem;
+  border-radius: 999px;
+  background: #f8efd8;
+  border: 1px solid #e2bf72;
+  color: #785012;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pipes-final-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.1rem, 2.8vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #2d1842;
+}
+
+.pipes-play-again-btn {
+  border: 1px solid #d9b15e;
+  background: #f8efd8;
+  color: #5b3b09;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.46rem 1.05rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.pipes-play-again-btn:hover {
+  background: #f2e0b4;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 480px) {
+  .pipes-board.is-size-20 {
+    min-width: 420px;
+  }
+  .pipes-board-stage:has(.pipes-board.is-size-20) {
+    justify-content: flex-start;
+  }
+}
+
+/* ==========================================================================
    Diseño Responsivo (iPad y Celular) manteniendo 2x2, 2x1, 1x2 y 1x1
    ========================================================================== */
 

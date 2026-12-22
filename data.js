@@ -363,13 +363,13 @@ window.ADVENT_DAYS = [
     size: "1x2",
     colorTheme: "red",
     cardType: "envelope",
-    category: "Collage de Recuerdos",
-    title: "Nuestra galería invisible",
-    message:
-      "Guardo en mi mente tantas escenas tuyas: riendo, concentrada, recién despierta o mirando las luces. Eres arte en movimiento, amor mío.",
-    coupon: "Vale por imprimir o enmarcar juntos nuestra foto favorita del año.",
-    extraLabel: "Sugerencia",
-    extraText: "Puedes reemplazar este texto con 3 fechas importantes de su relación este año."
+    viewType: "pipes",
+    badge: "22 de Diciembre",
+    subtitle: "Conecta la luz desde la estrella hasta el corazón pasando por todos los destellos",
+    defaultSize: 10,
+    sizes: [5, 10, 20],
+    victoryMessage:
+      "LO LOGRASTEEE, ningun laberinto te puede detener. Pero aun con esa brillante luz, tu sigues siendo la luz más bonita de mi vida. Te amo con toda mi almita"
   },
   {
     day: 23,
