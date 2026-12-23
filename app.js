@@ -346,6 +346,7 @@
   let meltLastTemp = null;
   let meltLastVibrateAt = 0;
   let meltLastSparkAt = 0;
+  let meltLastSoundAt = 0;
   let takeoffArrived = false;
   let takeoffAnimFrameId = null;
   let wheelSpinTimer = null;
@@ -4275,6 +4276,137 @@
     setTimeout(() => spark.remove(), 560);
   }
 
+  function playMeltFrostSound(volumeScale) {
+    try {
+      const ctx = getSimonAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const vol = 0.028 * (volumeScale || 1);
+
+      [1480, 2093].forEach((baseFreq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(baseFreq, now + i * 0.03);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.12, now + i * 0.03 + 0.16);
+
+        gain.gain.setValueAtTime(0.0008, now + i * 0.03);
+        gain.gain.exponentialRampToValueAtTime(vol, now + i * 0.03 + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.03 + 0.18);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.03);
+        osc.stop(now + i * 0.03 + 0.2);
+      });
+    } catch {
+      // Silencioso si el navegador bloquea audio
+    }
+  }
+
+  function playMeltRefreezeSound() {
+    try {
+      const ctx = getSimonAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [1975.5, 1480, 1174.66].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const start = now + i * 0.065;
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, start);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.96, start + 0.16);
+
+        gain.gain.setValueAtTime(0.0008, start);
+        gain.gain.exponentialRampToValueAtTime(0.036, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.18);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.2);
+      });
+    } catch {
+      // Silencioso si el navegador bloquea audio
+    }
+  }
+
+  function playMeltWarmthSound(progress) {
+    try {
+      const ctx = getSimonAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const baseFreq = 285 + Math.min(1, Math.max(0, progress)) * 185;
+
+      // Soft warm harmonic swell
+      [1, 1.5].forEach((mult, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = idx === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(baseFreq * mult, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * mult * 1.04, now + 0.24);
+
+        const peak = idx === 0 ? 0.042 : 0.016;
+        gain.gain.setValueAtTime(0.0008, now);
+        gain.gain.exponentialRampToValueAtTime(peak, now + 0.055);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.26);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      });
+    } catch {
+      // Silencioso si el navegador bloquea audio
+    }
+  }
+
+  function playMeltStateSound(frostProgress, forcePlay) {
+    const now = performance.now();
+    if (!forcePlay && now - meltLastSoundAt < 280) return;
+    meltLastSoundAt = now;
+
+    if (frostProgress < 0.45) {
+      // Still frozen: soft crystalline frost + whisper of warmth
+      playMeltFrostSound(1 - frostProgress);
+      if (frostProgress >= 0.15) {
+        playMeltWarmthSound(frostProgress * 0.5);
+      }
+    } else {
+      // Melting & warming up: soft cozy warm glow
+      playMeltWarmthSound(frostProgress);
+    }
+  }
+
+  function playMeltCompleteWarmth() {
+    try {
+      const ctx = getSimonAudioContext();
+      if (ctx) {
+        const now = ctx.currentTime;
+        // Soft double heartbeat warmth
+        [0, 0.2].forEach((offset) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(98, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(52, now + offset + 0.14);
+
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.085, now + offset + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.16);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.18);
+        });
+      }
+    } catch {
+      // Ignore audio errors
+    }
+    setTimeout(() => playSimonVictoryChime(), 280);
+  }
+
   function triggerMeltComplete() {
     if (!activeMeltItem || meltDone) return;
     meltDone = true;
@@ -4294,7 +4426,7 @@
     }
 
     updateMeltHUD(true);
-    playSimonVictoryChime();
+    playMeltCompleteWarmth();
     triggerSoftVibrate([30, 40, 60]);
     launchCelebrationBurst(32);
   }
@@ -4351,6 +4483,8 @@
       const threshold = activeMeltItem.meltThreshold || 0.85;
       if (cellProgress >= threshold || frostProgress >= threshold) {
         triggerMeltComplete();
+      } else {
+        playMeltStateSound(frostProgress, false);
       }
     }
   }
@@ -4389,6 +4523,8 @@
     const threshold = activeMeltItem.meltThreshold || 0.85;
     if (cellProgress >= threshold || frostProgress >= threshold) {
       triggerMeltComplete();
+    } else {
+      playMeltStateSound(frostProgress, true);
     }
   }
 
@@ -4430,6 +4566,7 @@
     }
 
     updateMeltHUD(false);
+    playMeltFrostSound(1);
 
     const intervalMs = item.autoMeltIntervalMs || 7000;
     meltAutoTimer = setInterval(applyAutoMeltStep, intervalMs);
@@ -4478,6 +4615,7 @@
     meltResetBtn.addEventListener("click", () => {
       if (!activeMeltItem) return;
       initMeltHeartView(activeMeltItem);
+      playMeltRefreezeSound();
     });
   }
 
