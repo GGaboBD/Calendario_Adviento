@@ -376,11 +376,24 @@ window.ADVENT_DAYS = [
     size: "1x1",
     colorTheme: "green",
     cardType: "gift",
-    category: "Pre-Nochebuena",
-    title: "Mañana es Nochebuena",
-    message:
-      "Ya casi escuchamos las campanitas de Navidad y mi corazón late más fuerte solo de pensar en celebrarla contigo. Gracias por ser mi mejor regalo todo el año.",
-    coupon: "Vale por un adelanto de cariño extra: 20 besitos en la frente y las mejillas."
+    viewType: "meltHeart",
+    badge: "23 de Diciembre",
+    subtitle: "Frota el corazón con tu dedo para derretir el hielo",
+    minTemp: -15,
+    maxTemp: 37,
+    meltThreshold: 0.85,
+    autoMeltIntervalMs: 7000,
+    autoMeltStepPercent: 0.05,
+    statusStages: [
+      { min: 0, text: "Hace mucho frío... está totalmente congelado" },
+      { min: 0.25, text: "Mmm, ya se empieza a sentir el calorcito de tus manos" },
+      { min: 0.55, text: "Ya casi se derrite todo el hielo..." },
+      { min: 0.85, text: "Ya está empezando a latir" },
+      { min: 1, text: "Corazón derretido 💜" }
+    ],
+    victoryMessage:
+      "Con solo estar cerca tuyo, hasta el día más frío se vuelve cálido. Mañana ya es 24 y no puedo dejar de agradecer por tenerte en mi vida mi Andreita. Gracias por llenar todos mis días de alegria y luz y hacerme latir de una forma tan unica y bonita. Gracias por ser aquel amor que derrite y hace latir con tanta fuerza mi corazon",
+    resetButtonText: "Volver a congelar ❄️"
   },
   {
     day: 24,

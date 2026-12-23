@@ -232,6 +232,21 @@
   const pipesFinalCard = document.getElementById("pipes-final-card");
   const pipesFinalText = document.getElementById("pipes-final-text");
   const pipesPlayAgainBtn = document.getElementById("pipes-play-again-btn");
+  const meltSurpriseView = document.getElementById("melt-surprise-view");
+  const meltBadge = document.getElementById("melt-badge");
+  const meltSubtitle = document.getElementById("melt-subtitle");
+  const meltTempEl = document.getElementById("melt-temp");
+  const meltStatusEl = document.getElementById("melt-status");
+  const meltHeartWrap = document.getElementById("melt-heart-wrap");
+  const meltHeartShell = document.getElementById("melt-heart-shell");
+  const meltHeartOutlineSvg = document.getElementById("melt-heart-outline-svg");
+  const meltHeartHitPath = document.getElementById("melt-heart-hit-path");
+  const meltIceGrid = document.getElementById("melt-ice-grid");
+  const meltSparksEl = document.getElementById("melt-sparks");
+  const meltFinalCard = document.getElementById("melt-final-card");
+  const meltFinalText = document.getElementById("melt-final-text");
+  const meltResetBtn = document.getElementById("melt-reset-btn");
+  const meltAdminWinBtn = document.getElementById("melt-admin-win-btn");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -322,6 +337,15 @@
   let pipesMoves = 0;
   let pipesWon = false;
   let pipesUnlockedMessage = false;
+  let activeMeltItem = null;
+  let meltCells = [];
+  let meltTotalFrost = 0;
+  let meltDone = false;
+  let meltPointerDown = false;
+  let meltAutoTimer = null;
+  let meltLastTemp = null;
+  let meltLastVibrateAt = 0;
+  let meltLastSparkAt = 0;
   let takeoffArrived = false;
   let takeoffAnimFrameId = null;
   let wheelSpinTimer = null;
@@ -2064,11 +2088,14 @@
     activeGarlandItem = null;
     activeGaboItem = null;
     activePipesItem = null;
+    activeMeltItem = null;
     lanternRevealed = false;
     takeoffInProgress = false;
     takeoffArrived = false;
     gaboHugDelivered = false;
     pipesWon = false;
+    meltDone = false;
+    meltPointerDown = false;
     diffFound = new Set();
     treeLitSlots = new Set();
     garlandLitSlots = new Set();
@@ -2081,6 +2108,7 @@
     clearFlightAnim();
     clearWheelTimer();
     clearTakeoffAnim();
+    clearMeltTimer();
     surpriseModalCard.classList.remove(
       "is-artwork-mode",
       "is-story-mode",
@@ -2102,7 +2130,8 @@
       "is-takeoff-mode",
       "is-garland-mode",
       "is-gabo-mode",
-      "is-pipes-mode"
+      "is-pipes-mode",
+      "is-melt-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -2126,6 +2155,7 @@
     if (garlandSurpriseView) garlandSurpriseView.hidden = true;
     if (gaboSurpriseView) gaboSurpriseView.hidden = true;
     if (pipesSurpriseView) pipesSurpriseView.hidden = true;
+    if (meltSurpriseView) meltSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -2256,6 +2286,11 @@
       surpriseModal.setAttribute("aria-labelledby", "pipes-badge");
       pipesSurpriseView.hidden = false;
       initPipesView(item);
+    } else if (item.viewType === "meltHeart") {
+      surpriseModalCard.classList.add("is-melt-mode");
+      surpriseModal.setAttribute("aria-labelledby", "melt-badge");
+      meltSurpriseView.hidden = false;
+      initMeltHeartView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -2352,6 +2387,7 @@
       activeGarlandItem = null;
       activeGaboItem = null;
       activePipesItem = null;
+      activeMeltItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
       ornamentIsLit = false;
@@ -2366,6 +2402,8 @@
       takeoffArrived = false;
       gaboHugDelivered = false;
       pipesWon = false;
+      meltDone = false;
+      meltPointerDown = false;
       treeLitSlots = new Set();
       garlandLitSlots = new Set();
       gaboTriedGifts = new Set();
@@ -2377,6 +2415,7 @@
       clearFlightAnim();
       clearWheelTimer();
       clearTakeoffAnim();
+      clearMeltTimer();
       surpriseModalCard.classList.remove(
         "is-artwork-mode",
         "is-story-mode",
@@ -2398,7 +2437,8 @@
         "is-takeoff-mode",
         "is-garland-mode",
         "is-gabo-mode",
-        "is-pipes-mode"
+        "is-pipes-mode",
+        "is-melt-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -4122,6 +4162,329 @@
         }
       });
       syncPipesBoardPower(true);
+    });
+  }
+
+  // --- Day 23: Derrite el Corazón ---
+  const MELT_HEART_POLY = [
+    [50, 94], [38, 84], [24, 72], [12, 56], [5, 42], [4, 30], [7, 19], [15, 10],
+    [25, 5], [35, 4], [44, 8], [50, 16], [56, 8], [65, 4], [75, 5], [85, 10],
+    [93, 19], [96, 30], [95, 42], [88, 56], [76, 72], [62, 84]
+  ];
+
+  function clearMeltTimer() {
+    if (meltAutoTimer) {
+      clearInterval(meltAutoTimer);
+      meltAutoTimer = null;
+    }
+  }
+
+  function isCellInsideHeart(r, c) {
+    const px = c * 10 + 5;
+    const py = r * 10 + 5;
+    let inside = false;
+    for (let i = 0, j = MELT_HEART_POLY.length - 1; i < MELT_HEART_POLY.length; j = i++) {
+      const xi = MELT_HEART_POLY[i][0];
+      const yi = MELT_HEART_POLY[i][1];
+      const xj = MELT_HEART_POLY[j][0];
+      const yj = MELT_HEART_POLY[j][1];
+      const intersect =
+        yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi;
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function applyIceCellVisual(cell) {
+    if (!cell || !cell.el) return;
+    cell.el.classList.toggle("is-frost-1", cell.frost === 1);
+    cell.el.classList.toggle("is-melted", cell.frost <= 0);
+  }
+
+  function computeMeltProgress() {
+    if (!meltTotalFrost) return { frostProgress: 0, cellProgress: 0 };
+    let remaining = 0;
+    let meltedCount = 0;
+    let activeCount = 0;
+    for (let i = 0; i < meltCells.length; i++) {
+      const cell = meltCells[i];
+      if (!cell.isInside) continue;
+      activeCount++;
+      remaining += cell.frost;
+      if (cell.frost <= 0) meltedCount++;
+    }
+    const frostProgress = Math.max(0, Math.min(1, (meltTotalFrost - remaining) / meltTotalFrost));
+    const cellProgress = activeCount > 0 ? meltedCount / activeCount : 0;
+    return { frostProgress, cellProgress };
+  }
+
+  function updateMeltHUD(animateTemp) {
+    if (!activeMeltItem) return;
+    const minTemp = typeof activeMeltItem.minTemp === "number" ? activeMeltItem.minTemp : -15;
+    const maxTemp = typeof activeMeltItem.maxTemp === "number" ? activeMeltItem.maxTemp : 37;
+    const threshold = activeMeltItem.meltThreshold || 0.85;
+    const { frostProgress } = computeMeltProgress();
+    const effectiveProgress = meltDone ? 1 : Math.min(0.99, frostProgress / threshold);
+
+    const temp = meltDone
+      ? maxTemp
+      : Math.min(maxTemp - 1, Math.round(minTemp + (maxTemp - minTemp) * effectiveProgress));
+
+    if (meltTempEl) {
+      const suffix = meltDone ? "💜" : temp >= 18 ? "✨" : "❄️";
+      meltTempEl.textContent = `${temp}°C ${suffix}`;
+      meltTempEl.classList.toggle("is-warming", !meltDone && temp >= 4);
+      meltTempEl.classList.toggle("is-melted", meltDone);
+
+      if (animateTemp && meltLastTemp !== null && temp !== meltLastTemp) {
+        meltTempEl.classList.remove("is-temp-bump");
+        void meltTempEl.offsetWidth;
+        meltTempEl.classList.add("is-temp-bump");
+      }
+      meltLastTemp = temp;
+    }
+
+    if (meltStatusEl && Array.isArray(activeMeltItem.statusStages)) {
+      const pct = meltDone ? 1 : frostProgress;
+      let chosen = activeMeltItem.statusStages[0].text;
+      activeMeltItem.statusStages.forEach((stage) => {
+        if (pct >= stage.min) {
+          chosen = stage.text;
+        }
+      });
+      meltStatusEl.textContent = chosen;
+    }
+  }
+
+  function spawnMeltSpark(clientX, clientY) {
+    if (!meltSparksEl || !meltHeartShell) return;
+    const now = performance.now();
+    if (now - meltLastSparkAt < 85) return;
+    meltLastSparkAt = now;
+
+    const rect = meltHeartShell.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+
+    const spark = document.createElement("span");
+    spark.className = "melt-spark";
+    spark.style.left = `${x.toFixed(1)}px`;
+    spark.style.top = `${y.toFixed(1)}px`;
+    meltSparksEl.appendChild(spark);
+    setTimeout(() => spark.remove(), 560);
+  }
+
+  function triggerMeltComplete() {
+    if (!activeMeltItem || meltDone) return;
+    meltDone = true;
+    clearMeltTimer();
+
+    meltCells.forEach((cell) => {
+      cell.frost = 0;
+      applyIceCellVisual(cell);
+    });
+
+    if (meltHeartWrap) meltHeartWrap.classList.add("is-beating");
+    if (meltFinalText) meltFinalText.textContent = activeMeltItem.victoryMessage || "";
+    if (meltFinalCard) meltFinalCard.hidden = false;
+    if (meltResetBtn) {
+      meltResetBtn.textContent = activeMeltItem.resetButtonText || "Volver a congelar ❄️";
+      meltResetBtn.hidden = false;
+    }
+
+    updateMeltHUD(true);
+    playSimonVictoryChime();
+    triggerSoftVibrate([30, 40, 60]);
+    launchCelebrationBurst(32);
+  }
+
+  function warmIceCell(cell, cooldownMs) {
+    if (!cell || cell.frost <= 0) return false;
+    const now = performance.now();
+    if (now - cell.lastRubAt < cooldownMs) return false;
+    cell.lastRubAt = now;
+    cell.frost = Math.max(0, cell.frost - 1);
+    applyIceCellVisual(cell);
+    return true;
+  }
+
+  function rubMeltAtPoint(clientX, clientY) {
+    if (!activeMeltItem || meltDone) return;
+    const target = document.elementFromPoint(clientX, clientY);
+    if (!target || !target.classList || !target.classList.contains("ice-cell")) return;
+    const idx = Number(target.dataset.iceIdx);
+    const centerCell = meltCells[idx];
+    if (!centerCell) return;
+
+    let changed = warmIceCell(centerCell, 240);
+    const neighbors = [
+      [centerCell.r - 1, centerCell.c],
+      [centerCell.r + 1, centerCell.c],
+      [centerCell.r, centerCell.c - 1],
+      [centerCell.r, centerCell.c + 1]
+    ];
+    neighbors.forEach(([nr, nc]) => {
+      if (nr >= 0 && nr < 10 && nc >= 0 && nc < 10) {
+        if (warmIceCell(meltCells[nr * 10 + nc], 420)) {
+          changed = true;
+        }
+      }
+    });
+
+    spawnMeltSpark(clientX, clientY);
+
+    if (changed) {
+      const now = performance.now();
+      if (now - meltLastVibrateAt > 360) {
+        meltLastVibrateAt = now;
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          try {
+            navigator.vibrate(8);
+          } catch {
+            // Ignore unsupported vibration
+          }
+        }
+      }
+      updateMeltHUD(true);
+      const { frostProgress, cellProgress } = computeMeltProgress();
+      const threshold = activeMeltItem.meltThreshold || 0.85;
+      if (cellProgress >= threshold || frostProgress >= threshold) {
+        triggerMeltComplete();
+      }
+    }
+  }
+
+  function applyAutoMeltStep() {
+    if (!activeMeltItem || meltDone) return;
+    const stepPct = activeMeltItem.autoMeltStepPercent || 0.05;
+    let unitsToMelt = Math.max(1, Math.round(meltTotalFrost * stepPct));
+    const candidates = meltCells.filter((cell) => cell.isInside && cell.frost > 0);
+    if (candidates.length === 0) {
+      triggerMeltComplete();
+      return;
+    }
+
+    // Shuffle candidates slightly so auto-melt feels organic
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = candidates[i];
+      candidates[i] = candidates[j];
+      candidates[j] = tmp;
+    }
+
+    let idx = 0;
+    while (unitsToMelt > 0 && idx < candidates.length * 2) {
+      const cell = candidates[idx % candidates.length];
+      if (cell.frost > 0) {
+        cell.frost -= 1;
+        applyIceCellVisual(cell);
+        unitsToMelt--;
+      }
+      idx++;
+    }
+
+    updateMeltHUD(true);
+    const { frostProgress, cellProgress } = computeMeltProgress();
+    const threshold = activeMeltItem.meltThreshold || 0.85;
+    if (cellProgress >= threshold || frostProgress >= threshold) {
+      triggerMeltComplete();
+    }
+  }
+
+  function initMeltHeartView(item) {
+    clearMeltTimer();
+    activeMeltItem = item;
+    meltDone = false;
+    meltPointerDown = false;
+    meltLastTemp = null;
+    meltCells = [];
+    meltTotalFrost = 0;
+
+    if (meltBadge) meltBadge.textContent = item.badge || "23 de Diciembre";
+    if (meltSubtitle) meltSubtitle.textContent = item.subtitle || "";
+    if (meltHeartWrap) meltHeartWrap.classList.remove("is-beating");
+    if (meltFinalCard) meltFinalCard.hidden = true;
+    if (meltFinalText) meltFinalText.textContent = "";
+    if (meltResetBtn) meltResetBtn.hidden = true;
+    if (meltAdminWinBtn) meltAdminWinBtn.hidden = !isAdminMode;
+    if (meltSparksEl) meltSparksEl.innerHTML = "";
+
+    if (meltIceGrid) {
+      const fragment = document.createDocumentFragment();
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 10; c++) {
+          const idx = r * 10 + c;
+          const isInside = isCellInsideHeart(r, c);
+          if (isInside) meltTotalFrost += 2;
+          const div = document.createElement("div");
+          div.className = "ice-cell";
+          div.dataset.iceIdx = String(idx);
+          const cellObj = { idx, r, c, isInside, frost: 2, lastRubAt: 0, el: div };
+          meltCells.push(cellObj);
+          fragment.appendChild(div);
+        }
+      }
+      meltIceGrid.innerHTML = "";
+      meltIceGrid.appendChild(fragment);
+    }
+
+    updateMeltHUD(false);
+
+    const intervalMs = item.autoMeltIntervalMs || 7000;
+    meltAutoTimer = setInterval(applyAutoMeltStep, intervalMs);
+  }
+
+  if (meltHeartShell) {
+    meltHeartShell.addEventListener("pointerdown", (event) => {
+      if (!activeMeltItem || meltDone) return;
+      meltPointerDown = true;
+      rubMeltAtPoint(event.clientX, event.clientY);
+    });
+    meltHeartShell.addEventListener("pointermove", (event) => {
+      if (!meltPointerDown || !activeMeltItem || meltDone) return;
+      rubMeltAtPoint(event.clientX, event.clientY);
+    });
+    window.addEventListener("pointerup", () => {
+      meltPointerDown = false;
+    });
+    meltHeartShell.addEventListener(
+      "touchstart",
+      (event) => {
+        if (!activeMeltItem || meltDone) return;
+        meltPointerDown = true;
+        if (event.touches && event.touches[0]) {
+          rubMeltAtPoint(event.touches[0].clientX, event.touches[0].clientY);
+        }
+      },
+      { passive: true }
+    );
+    meltHeartShell.addEventListener(
+      "touchmove",
+      (event) => {
+        if (!activeMeltItem || meltDone) return;
+        if (event.touches && event.touches[0]) {
+          rubMeltAtPoint(event.touches[0].clientX, event.touches[0].clientY);
+        }
+      },
+      { passive: true }
+    );
+    meltHeartShell.addEventListener("touchend", () => {
+      meltPointerDown = false;
+    });
+  }
+
+  if (meltResetBtn) {
+    meltResetBtn.addEventListener("click", () => {
+      if (!activeMeltItem) return;
+      initMeltHeartView(activeMeltItem);
+    });
+  }
+
+  if (meltAdminWinBtn) {
+    meltAdminWinBtn.addEventListener("click", () => {
+      if (!isAdminMode || !activeMeltItem || meltDone) return;
+      triggerMeltComplete();
     });
   }
 
