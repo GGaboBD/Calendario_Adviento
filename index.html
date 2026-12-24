@@ -1425,6 +1425,121 @@
           </button>
         </div>
       </div>
+
+      <!-- Vista especial: La Estrella del Árbol • Nochebuena (Día 24) -->
+      <div id="eve-surprise-view" class="eve-surprise-view" hidden>
+        <div class="eve-header">
+          <span id="eve-badge" class="eve-badge">24 de Diciembre - Nochebuena</span>
+        </div>
+
+        <p id="eve-subtitle" class="eve-subtitle" aria-live="polite">
+          A este árbol solo le falta lo más importante para brillar esta noche...
+        </p>
+
+        <div id="eve-scene" class="eve-scene">
+          <div class="eve-tree-glow" aria-hidden="true"></div>
+
+          <!-- Estrella grande de 5 puntas en la cima (148x148) -->
+          <div class="eve-star-wrap">
+            <div class="eve-star-halo" aria-hidden="true"></div>
+            <div class="eve-star-slot">
+              <div class="eve-star-fallback" aria-hidden="true"></div>
+              <video
+                id="eve-camera-video"
+                class="eve-camera-video"
+                autoplay
+                muted
+                playsinline
+                hidden
+              ></video>
+            </div>
+            <svg
+              class="eve-star-border-svg"
+              viewBox="0 0 100 100"
+              aria-hidden="true"
+            >
+              <polygon
+                class="eve-star-outline"
+                points="50,2 61.8,35.3 97.5,35.3 68.8,56.8 79.8,91.5 50,70.5 20.2,91.5 31.2,56.8 2.5,35.3 38.2,35.3"
+              />
+            </svg>
+          </div>
+
+          <!-- Árbol estilizado nocturno en SVG puro -->
+          <svg
+            class="eve-tree-svg"
+            viewBox="0 0 280 218"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Árbol de Navidad nocturno con luces"
+          >
+            <defs>
+              <linearGradient id="eve-pine-1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#226652" />
+                <stop offset="100%" stop-color="#133d33" />
+              </linearGradient>
+              <linearGradient id="eve-pine-2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1c5646" />
+                <stop offset="100%" stop-color="#11312c" />
+              </linearGradient>
+              <linearGradient id="eve-pine-3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#17473c" />
+                <stop offset="100%" stop-color="#1a1738" />
+              </linearGradient>
+            </defs>
+
+            <!-- Base nevada sutil -->
+            <ellipse cx="140" cy="204" rx="108" ry="12" fill="rgba(236, 224, 252, 0.14)" />
+
+            <!-- Tronco -->
+            <rect x="126" y="176" width="28" height="28" rx="4" fill="#4b2d22" />
+
+            <!-- Ramas del pino -->
+            <polygon points="140,86 44,182 236,182" fill="url(#eve-pine-3)" stroke="rgba(242, 201, 125, 0.2)" stroke-width="1.2" stroke-linejoin="round" />
+            <polygon points="140,46 66,130 214,130" fill="url(#eve-pine-2)" stroke="rgba(242, 201, 125, 0.22)" stroke-width="1.2" stroke-linejoin="round" />
+            <polygon points="140,8 92,78 188,78" fill="url(#eve-pine-1)" stroke="rgba(242, 201, 125, 0.26)" stroke-width="1.2" stroke-linejoin="round" />
+
+            <!-- Guirnaldas tenues -->
+            <path d="M 103 64 Q 140 78 177 64" fill="none" stroke="rgba(242, 201, 125, 0.28)" stroke-width="1.4" />
+            <path d="M 80 112 Q 140 132 200 112" fill="none" stroke="rgba(242, 201, 125, 0.26)" stroke-width="1.4" />
+            <path d="M 60 162 Q 140 186 220 162" fill="none" stroke="rgba(242, 201, 125, 0.24)" stroke-width="1.4" />
+
+            <!-- Lucecitas y esferas (inicialmente tenues, parpadean al encender) -->
+            <circle class="eve-light eve-light--gold" style="--delay: 0s;" cx="122" cy="48" r="4.5" />
+            <circle class="eve-light eve-light--purple" style="--delay: 0.35s;" cx="158" cy="52" r="4.5" />
+            <circle class="eve-light eve-light--snow" style="--delay: 0.7s;" cx="140" cy="68" r="4" />
+
+            <circle class="eve-light eve-light--purple" style="--delay: 0.2s;" cx="104" cy="96" r="5" />
+            <circle class="eve-light eve-light--gold" style="--delay: 0.55s;" cx="140" cy="102" r="5" />
+            <circle class="eve-light eve-light--snow" style="--delay: 0.9s;" cx="176" cy="98" r="4.5" />
+            <circle class="eve-light eve-light--gold" style="--delay: 1.15s;" cx="120" cy="120" r="4.2" />
+            <circle class="eve-light eve-light--purple" style="--delay: 0.45s;" cx="164" cy="122" r="4.5" />
+
+            <circle class="eve-light eve-light--snow" style="--delay: 0.15s;" cx="82" cy="154" r="5" />
+            <circle class="eve-light eve-light--gold" style="--delay: 0.6s;" cx="116" cy="148" r="5.2" />
+            <circle class="eve-light eve-light--purple" style="--delay: 0.95s;" cx="152" cy="158" r="5" />
+            <circle class="eve-light eve-light--gold" style="--delay: 0.3s;" cx="192" cy="152" r="5.2" />
+            <circle class="eve-light eve-light--purple" style="--delay: 0.8s;" cx="100" cy="172" r="4.2" />
+            <circle class="eve-light eve-light--snow" style="--delay: 1.25s;" cx="176" cy="173" r="4.4" />
+          </svg>
+        </div>
+
+        <div class="eve-actions">
+          <button type="button" id="eve-activate-btn" class="eve-activate-btn">
+            Colocar la estrella ✨
+          </button>
+          <button type="button" id="eve-stop-cam-btn" class="eve-stop-cam-btn" hidden>
+            Apagar cámara
+          </button>
+        </div>
+
+        <p id="eve-fallback-note" class="eve-fallback-note" hidden></p>
+
+        <article id="eve-final-card" class="eve-final-card" hidden>
+          <span class="eve-final-date">24 de Diciembre • Feliz Nochebuena</span>
+          <p id="eve-final-text" class="eve-final-text"></p>
+        </article>
+      </div>
     </div>
   </div>
 

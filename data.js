@@ -400,11 +400,16 @@ window.ADVENT_DAYS = [
     size: "2x2",
     colorTheme: "red",
     cardType: "envelope",
-    category: "Nochebuena",
-    title: "Feliz Nochebuena, mi amor",
-    message:
-      "Esta noche no necesito pedirle nada a Santa ni a las estrellas, porque mi deseo más bonito ya está leyendo este mensaje. Que esta Nochebuena nos encuentre abrazados y felices.",
-    coupon: "Vale por abrir un abrazo eterno a medianoche y pedir un deseo juntos."
+    viewType: "eveStar",
+    badge: "24 de Diciembre - Nochebuena",
+    subtitleInitial: "A este árbol solo le falta lo más importante para brillar esta noche...",
+    subtitleLit: "Ahora sí, la estrella más bonita ya está en su lugar",
+    activateButtonText: "Colocar la estrella ✨",
+    stopCameraText: "Apagar cámara",
+    fallbackNote:
+      "Aunque la cámara no se encendió, sabes perfectamente que la estrella de este árbol eres tú 💜",
+    victoryMessage:
+      "Feliz Nochebuena mi Andreita. Y pues, de todas las luces de estas navidades, ninguna brilla tanto como tú. Gracias por iluminar mi vida este año y por hacer que esta Navidad sea tan unica y especial solo por tenerte conmigo a mi lado. Gracias por amarme de la forma tan bonita en que lo haces y gracias por todo Andreita, enserio... gracias 💜"
   },
   {
     day: 25,

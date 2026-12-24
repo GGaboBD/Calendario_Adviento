@@ -6650,6 +6650,382 @@ body {
 }
 
 /* ==========================================================================
+   Vista Especial: La Estrella del Árbol • Nochebuena (Día 24)
+   ========================================================================== */
+
+.modal-card.is-eve-mode {
+  max-width: 560px;
+  background: radial-gradient(circle at top center, #2e1252 0%, #140724 72%, #0c0318 100%);
+  border: 2px solid rgba(242, 201, 125, 0.75);
+  color: #fff6dc;
+  box-shadow: 0 24px 64px rgba(8, 2, 18, 0.72);
+}
+
+.modal-card.is-eve-mode .modal-close {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(242, 201, 125, 0.55);
+  color: #ffe8ad;
+}
+
+.modal-card.is-eve-mode .modal-close:hover {
+  background: #6a2ca0;
+  border-color: #ffe6a8;
+}
+
+.eve-surprise-view[hidden] {
+  display: none;
+}
+
+.eve-surprise-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.eve-header {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0 2.4rem;
+}
+
+.eve-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.95rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3d288, #c79035);
+  color: #210a38;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.eve-subtitle {
+  margin: 0;
+  padding: 0 0.65rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.14rem, 3vw, 1.38rem);
+  font-weight: 700;
+  line-height: 1.32;
+  color: #fff2cc;
+}
+
+.eve-scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(295px, 84vw);
+  padding-top: 0.15rem;
+}
+
+.eve-tree-glow {
+  position: absolute;
+  top: 28%;
+  left: 50%;
+  width: 240px;
+  height: 240px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 217, 120, 0.34) 0%,
+    rgba(199, 125, 255, 0.22) 45%,
+    transparent 72%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+
+.eve-scene.is-lit .eve-tree-glow {
+  opacity: 1;
+}
+
+.eve-star-wrap {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  margin-bottom: -26px;
+  z-index: 3;
+}
+
+.eve-star-halo {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 224, 130, 0.72) 0%,
+    rgba(242, 201, 125, 0.28) 48%,
+    transparent 74%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.65s ease;
+}
+
+.eve-scene.is-lit .eve-star-halo {
+  opacity: 1;
+  animation: eveStarGlowPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes eveStarGlowPulse {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+.eve-star-slot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(
+    50% 2%,
+    61.8% 35.3%,
+    97.5% 35.3%,
+    68.8% 56.8%,
+    79.8% 91.5%,
+    50% 70.5%,
+    20.2% 91.5%,
+    31.2% 56.8%,
+    2.5% 35.3%,
+    38.2% 35.3%
+  );
+  -webkit-clip-path: polygon(
+    50% 2%,
+    61.8% 35.3%,
+    97.5% 35.3%,
+    68.8% 56.8%,
+    79.8% 91.5%,
+    50% 70.5%,
+    20.2% 91.5%,
+    31.2% 56.8%,
+    2.5% 35.3%,
+    38.2% 35.3%
+  );
+  background: rgba(34, 15, 62, 0.88);
+  overflow: hidden;
+}
+
+.eve-star-fallback {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 45%,
+    #fff8d6 0%,
+    #ffd76a 38%,
+    #d6942e 78%,
+    #9e6215 100%
+  );
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.eve-scene.is-lit.is-fallback .eve-star-fallback {
+  opacity: 1;
+}
+
+.eve-camera-video {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: block;
+}
+
+.eve-camera-video[hidden] {
+  display: none;
+}
+
+.eve-star-border-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.eve-star-outline {
+  fill: none;
+  stroke: rgba(242, 201, 125, 0.8);
+  stroke-width: 2.6;
+  stroke-dasharray: 5 4;
+  stroke-linejoin: round;
+  transition: stroke 0.45s ease, stroke-dasharray 0.45s ease, filter 0.45s ease;
+}
+
+.eve-scene.is-lit .eve-star-outline {
+  stroke: #ffe594;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 6px rgba(255, 224, 130, 0.95));
+}
+
+.eve-tree-svg {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.eve-light {
+  opacity: 0.22;
+  fill: #6a5a82;
+  transition: opacity 0.5s ease, fill 0.5s ease;
+}
+
+.eve-scene.is-lit .eve-light {
+  animation: eveLightTwinkle 1.9s ease-in-out var(--delay, 0s) infinite;
+}
+
+.eve-scene.is-lit .eve-light--gold {
+  fill: #ffd466;
+  filter: drop-shadow(0 0 5px rgba(255, 212, 102, 0.95));
+}
+
+.eve-scene.is-lit .eve-light--purple {
+  fill: #c77dff;
+  filter: drop-shadow(0 0 5px rgba(199, 125, 255, 0.95));
+}
+
+.eve-scene.is-lit .eve-light--snow {
+  fill: #fff9f0;
+  filter: drop-shadow(0 0 5px rgba(255, 250, 240, 0.95));
+}
+
+@keyframes eveLightTwinkle {
+  0%,
+  100% {
+    opacity: 0.52;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.eve-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.eve-activate-btn[hidden],
+.eve-stop-cam-btn[hidden] {
+  display: none;
+}
+
+.eve-activate-btn {
+  border: 1.5px solid #fff0be;
+  background: linear-gradient(135deg, #f6d586, #cc8f2e);
+  color: #210a38;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 800;
+  padding: 0.66rem 1.45rem;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(242, 201, 125, 0.34);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.eve-activate-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(242, 201, 125, 0.48);
+}
+
+.eve-activate-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.eve-stop-cam-btn {
+  border: 1px solid rgba(242, 201, 125, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffe8ad;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.46rem 1.05rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.eve-stop-cam-btn:hover {
+  background: rgba(242, 201, 125, 0.16);
+}
+
+.eve-fallback-note[hidden] {
+  display: none;
+}
+
+.eve-fallback-note {
+  margin: 0;
+  padding: 0.45rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(199, 125, 255, 0.14);
+  border: 1px solid rgba(242, 201, 125, 0.36);
+  color: #f4e6ff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.38;
+  max-width: 440px;
+}
+
+.eve-final-card[hidden] {
+  display: none;
+}
+
+.eve-final-card {
+  width: 100%;
+  padding: 1.05rem 1.25rem;
+  border-radius: 18px;
+  background: #fffcf7;
+  border: 2px solid #e6c170;
+  box-shadow: 0 14px 34px rgba(10, 4, 22, 0.45);
+  color: #2f1a45;
+  animation: fadeSlideUp 0.45s ease forwards;
+}
+
+.eve-final-date {
+  display: inline-block;
+  margin-bottom: 0.45rem;
+  padding: 0.22rem 0.72rem;
+  border-radius: 999px;
+  background: #f8efd8;
+  border: 1px solid #e2bf72;
+  color: #785012;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.eve-final-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.08rem, 2.7vw, 1.26rem);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #2d1842;
+}
+
+/* ==========================================================================
    Diseño Responsivo (iPad y Celular) manteniendo 2x2, 2x1, 1x2 y 1x1
    ========================================================================== */
 

@@ -247,6 +247,16 @@
   const meltFinalText = document.getElementById("melt-final-text");
   const meltResetBtn = document.getElementById("melt-reset-btn");
   const meltAdminWinBtn = document.getElementById("melt-admin-win-btn");
+  const eveSurpriseView = document.getElementById("eve-surprise-view");
+  const eveBadge = document.getElementById("eve-badge");
+  const eveSubtitle = document.getElementById("eve-subtitle");
+  const eveScene = document.getElementById("eve-scene");
+  const eveCameraVideo = document.getElementById("eve-camera-video");
+  const eveActivateBtn = document.getElementById("eve-activate-btn");
+  const eveStopCamBtn = document.getElementById("eve-stop-cam-btn");
+  const eveFallbackNote = document.getElementById("eve-fallback-note");
+  const eveFinalCard = document.getElementById("eve-final-card");
+  const eveFinalText = document.getElementById("eve-final-text");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -347,6 +357,10 @@
   let meltLastVibrateAt = 0;
   let meltLastSparkAt = 0;
   let meltLastSoundAt = 0;
+  let activeEveItem = null;
+  let eveCameraStream = null;
+  let eveHasCelebrated = false;
+  let eveRequestSeq = 0;
   let takeoffArrived = false;
   let takeoffAnimFrameId = null;
   let wheelSpinTimer = null;
@@ -2090,6 +2104,7 @@
     activeGaboItem = null;
     activePipesItem = null;
     activeMeltItem = null;
+    activeEveItem = null;
     lanternRevealed = false;
     takeoffInProgress = false;
     takeoffArrived = false;
@@ -2097,6 +2112,7 @@
     pipesWon = false;
     meltDone = false;
     meltPointerDown = false;
+    eveHasCelebrated = false;
     diffFound = new Set();
     treeLitSlots = new Set();
     garlandLitSlots = new Set();
@@ -2110,6 +2126,7 @@
     clearWheelTimer();
     clearTakeoffAnim();
     clearMeltTimer();
+    stopEveCamera();
     surpriseModalCard.classList.remove(
       "is-artwork-mode",
       "is-story-mode",
@@ -2132,7 +2149,8 @@
       "is-garland-mode",
       "is-gabo-mode",
       "is-pipes-mode",
-      "is-melt-mode"
+      "is-melt-mode",
+      "is-eve-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -2157,6 +2175,7 @@
     if (gaboSurpriseView) gaboSurpriseView.hidden = true;
     if (pipesSurpriseView) pipesSurpriseView.hidden = true;
     if (meltSurpriseView) meltSurpriseView.hidden = true;
+    if (eveSurpriseView) eveSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -2292,6 +2311,11 @@
       surpriseModal.setAttribute("aria-labelledby", "melt-badge");
       meltSurpriseView.hidden = false;
       initMeltHeartView(item);
+    } else if (item.viewType === "eveStar") {
+      surpriseModalCard.classList.add("is-eve-mode");
+      surpriseModal.setAttribute("aria-labelledby", "eve-badge");
+      eveSurpriseView.hidden = false;
+      initEveStarView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -2389,6 +2413,7 @@
       activeGaboItem = null;
       activePipesItem = null;
       activeMeltItem = null;
+      activeEveItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
       ornamentIsLit = false;
@@ -2405,6 +2430,7 @@
       pipesWon = false;
       meltDone = false;
       meltPointerDown = false;
+      eveHasCelebrated = false;
       treeLitSlots = new Set();
       garlandLitSlots = new Set();
       gaboTriedGifts = new Set();
@@ -2417,6 +2443,7 @@
       clearWheelTimer();
       clearTakeoffAnim();
       clearMeltTimer();
+      stopEveCamera();
       surpriseModalCard.classList.remove(
         "is-artwork-mode",
         "is-story-mode",
@@ -2439,7 +2466,8 @@
         "is-garland-mode",
         "is-gabo-mode",
         "is-pipes-mode",
-        "is-melt-mode"
+        "is-melt-mode",
+        "is-eve-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -4625,6 +4653,180 @@
       triggerMeltComplete();
     });
   }
+
+  // --- Day 24: La Estrella del Árbol • Nochebuena ---
+  function stopEveCamera() {
+    eveRequestSeq += 1;
+    if (eveCameraStream) {
+      eveCameraStream.getTracks().forEach((track) => {
+        try {
+          track.stop();
+        } catch {
+          // Ignore track stop errors
+        }
+      });
+      eveCameraStream = null;
+    }
+    if (eveCameraVideo) {
+      eveCameraVideo.srcObject = null;
+      eveCameraVideo.hidden = true;
+    }
+  }
+
+  function revealEveCelebration() {
+    if (!activeEveItem) return;
+    if (eveSubtitle) {
+      eveSubtitle.textContent =
+        activeEveItem.subtitleLit || "Ahora sí, la estrella más bonita ya está en su lugar";
+    }
+    if (eveFinalText) {
+      eveFinalText.textContent = activeEveItem.victoryMessage || "";
+    }
+    if (eveFinalCard) eveFinalCard.hidden = false;
+
+    if (!eveHasCelebrated) {
+      eveHasCelebrated = true;
+      playSimonVictoryChime();
+      triggerSoftVibrate([30, 40, 60]);
+      launchCelebrationBurst(36);
+    }
+  }
+
+  function activateEveFallback() {
+    stopEveCamera();
+    if (!activeEveItem) return;
+
+    if (eveScene) {
+      eveScene.classList.add("is-lit", "is-fallback");
+    }
+    if (eveActivateBtn) {
+      eveActivateBtn.disabled = false;
+      eveActivateBtn.textContent = activeEveItem.activateButtonText || "Colocar la estrella ✨";
+      eveActivateBtn.hidden = true;
+    }
+    if (eveStopCamBtn) eveStopCamBtn.hidden = true;
+    if (eveFallbackNote) {
+      eveFallbackNote.textContent =
+        activeEveItem.fallbackNote ||
+        "Aunque la cámara no se encendió, sabes perfectamente que la estrella de este árbol eres tú 💜";
+      eveFallbackNote.hidden = false;
+    }
+    revealEveCelebration();
+  }
+
+  async function handleEveActivateClick() {
+    if (!activeEveItem) return;
+    stopEveCamera();
+    const mySeq = eveRequestSeq;
+
+    if (eveActivateBtn) {
+      eveActivateBtn.disabled = true;
+      eveActivateBtn.textContent = "Encendiendo...";
+    }
+
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+      activateEveFallback();
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user" },
+        audio: false
+      });
+
+      // If modal closed or another request started while awaiting permission, stop immediately
+      if (mySeq !== eveRequestSeq || !activeEveItem) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
+      eveCameraStream = stream;
+      if (eveCameraVideo) {
+        eveCameraVideo.srcObject = stream;
+        eveCameraVideo.hidden = false;
+        const playPromise = eveCameraVideo.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {});
+        }
+      }
+
+      if (eveScene) {
+        eveScene.classList.add("is-lit");
+        eveScene.classList.remove("is-fallback");
+      }
+      if (eveActivateBtn) {
+        eveActivateBtn.disabled = false;
+        eveActivateBtn.textContent = activeEveItem.activateButtonText || "Colocar la estrella ✨";
+        eveActivateBtn.hidden = true;
+      }
+      if (eveStopCamBtn) {
+        eveStopCamBtn.textContent = activeEveItem.stopCameraText || "Apagar cámara";
+        eveStopCamBtn.hidden = false;
+      }
+      if (eveFallbackNote) eveFallbackNote.hidden = true;
+
+      revealEveCelebration();
+    } catch {
+      if (mySeq !== eveRequestSeq || !activeEveItem) return;
+      activateEveFallback();
+    }
+  }
+
+  function initEveStarView(item) {
+    stopEveCamera();
+    activeEveItem = item;
+    eveHasCelebrated = false;
+
+    if (eveBadge) eveBadge.textContent = item.badge || "24 de Diciembre - Nochebuena";
+    if (eveSubtitle) {
+      eveSubtitle.textContent =
+        item.subtitleInitial ||
+        "A este árbol solo le falta lo más importante para brillar esta noche...";
+    }
+    if (eveScene) {
+      eveScene.classList.remove("is-lit", "is-fallback");
+    }
+    if (eveActivateBtn) {
+      eveActivateBtn.disabled = false;
+      eveActivateBtn.textContent = item.activateButtonText || "Colocar la estrella ✨";
+      eveActivateBtn.hidden = false;
+    }
+    if (eveStopCamBtn) eveStopCamBtn.hidden = true;
+    if (eveFallbackNote) {
+      eveFallbackNote.textContent = "";
+      eveFallbackNote.hidden = true;
+    }
+    if (eveFinalCard) eveFinalCard.hidden = true;
+    if (eveFinalText) eveFinalText.textContent = "";
+  }
+
+  if (eveActivateBtn) {
+    eveActivateBtn.addEventListener("click", handleEveActivateClick);
+  }
+
+  if (eveStopCamBtn) {
+    eveStopCamBtn.addEventListener("click", () => {
+      stopEveCamera();
+      if (!activeEveItem) return;
+      if (eveScene) {
+        eveScene.classList.add("is-lit", "is-fallback");
+      }
+      if (eveStopCamBtn) eveStopCamBtn.hidden = true;
+      if (eveActivateBtn) {
+        eveActivateBtn.disabled = false;
+        eveActivateBtn.textContent = activeEveItem.activateButtonText || "Colocar la estrella ✨";
+        eveActivateBtn.hidden = false;
+      }
+    });
+  }
+
+  window.addEventListener("pagehide", stopEveCamera);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && eveCameraStream) {
+      stopEveCamera();
+    }
+  });
 
   redeemCouponBtn.addEventListener("click", () => {
     if (!activeDayNumber || isCouponRedeemed(activeDayNumber)) return;
