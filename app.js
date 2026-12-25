@@ -257,6 +257,23 @@
   const eveFallbackNote = document.getElementById("eve-fallback-note");
   const eveFinalCard = document.getElementById("eve-final-card");
   const eveFinalText = document.getElementById("eve-final-text");
+  const xmasSurpriseView = document.getElementById("xmas-surprise-view");
+  const xmasBadge = document.getElementById("xmas-badge");
+  const xmasSubtitle = document.getElementById("xmas-subtitle");
+  const xmasBurstLayer = document.getElementById("xmas-burst-layer");
+  const xmasStepBox = document.getElementById("xmas-step-box");
+  const xmasGiftBox = document.getElementById("xmas-gift-box");
+  const xmasStepEnvelope = document.getElementById("xmas-step-envelope");
+  const xmasZaraEnvelope = document.getElementById("xmas-zara-envelope");
+  const xmasEnvelopeHint = document.getElementById("xmas-envelope-hint");
+  const xmasStepCard = document.getElementById("xmas-step-card");
+  const xmasGiftcard = document.getElementById("xmas-giftcard");
+  const xmasValueAmount = document.getElementById("xmas-value-amount");
+  const xmasValueSubnote = document.getElementById("xmas-value-subnote");
+  const xmasFinalCard = document.getElementById("xmas-final-card");
+  const xmasFinalText = document.getElementById("xmas-final-text");
+  const xmasWhatsappBtn = document.getElementById("xmas-whatsapp-btn");
+  const xmasReplayBtn = document.getElementById("xmas-replay-btn");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -360,6 +377,9 @@
   let activeEveItem = null;
   let eveCameraStream = null;
   let eveHasCelebrated = false;
+  let activeXmasItem = null;
+  let xmasStep = 1;
+  let xmasTransitionTimer = null;
   let eveRequestSeq = 0;
   let takeoffArrived = false;
   let takeoffAnimFrameId = null;
@@ -2105,6 +2125,7 @@
     activePipesItem = null;
     activeMeltItem = null;
     activeEveItem = null;
+    activeXmasItem = null;
     lanternRevealed = false;
     takeoffInProgress = false;
     takeoffArrived = false;
@@ -2113,6 +2134,7 @@
     meltDone = false;
     meltPointerDown = false;
     eveHasCelebrated = false;
+    xmasStep = 1;
     diffFound = new Set();
     treeLitSlots = new Set();
     garlandLitSlots = new Set();
@@ -2126,6 +2148,7 @@
     clearWheelTimer();
     clearTakeoffAnim();
     clearMeltTimer();
+    clearXmasTimers();
     stopEveCamera();
     surpriseModalCard.classList.remove(
       "is-artwork-mode",
@@ -2150,7 +2173,8 @@
       "is-gabo-mode",
       "is-pipes-mode",
       "is-melt-mode",
-      "is-eve-mode"
+      "is-eve-mode",
+      "is-xmas-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -2176,6 +2200,7 @@
     if (pipesSurpriseView) pipesSurpriseView.hidden = true;
     if (meltSurpriseView) meltSurpriseView.hidden = true;
     if (eveSurpriseView) eveSurpriseView.hidden = true;
+    if (xmasSurpriseView) xmasSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -2316,6 +2341,11 @@
       surpriseModal.setAttribute("aria-labelledby", "eve-badge");
       eveSurpriseView.hidden = false;
       initEveStarView(item);
+    } else if (item.viewType === "xmasGift") {
+      surpriseModalCard.classList.add("is-xmas-mode");
+      surpriseModal.setAttribute("aria-labelledby", "xmas-badge");
+      xmasSurpriseView.hidden = false;
+      initXmasGiftView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -2414,6 +2444,7 @@
       activePipesItem = null;
       activeMeltItem = null;
       activeEveItem = null;
+      activeXmasItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
       ornamentIsLit = false;
@@ -2431,6 +2462,7 @@
       meltDone = false;
       meltPointerDown = false;
       eveHasCelebrated = false;
+      xmasStep = 1;
       treeLitSlots = new Set();
       garlandLitSlots = new Set();
       gaboTriedGifts = new Set();
@@ -2443,6 +2475,7 @@
       clearWheelTimer();
       clearTakeoffAnim();
       clearMeltTimer();
+      clearXmasTimers();
       stopEveCamera();
       surpriseModalCard.classList.remove(
         "is-artwork-mode",
@@ -2467,7 +2500,8 @@
         "is-gabo-mode",
         "is-pipes-mode",
         "is-melt-mode",
-        "is-eve-mode"
+        "is-eve-mode",
+        "is-xmas-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -4827,6 +4861,169 @@
       stopEveCamera();
     }
   });
+
+  // --- Day 25: Tu Regalo de Navidad (Zara Giftcard Unboxing) ---
+  function clearXmasTimers() {
+    if (xmasTransitionTimer) {
+      clearTimeout(xmasTransitionTimer);
+      xmasTransitionTimer = null;
+    }
+  }
+
+  function playXmasBellChime(isFinale) {
+    try {
+      const ctx = getSimonAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = isFinale ? [2093, 2637, 3135.96, 4186] : [2093, 2637];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const start = now + idx * 0.09;
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, start);
+
+        gain.gain.setValueAtTime(0.0006, start);
+        gain.gain.exponentialRampToValueAtTime(0.022, start + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0005, start + 0.42);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.46);
+      });
+    } catch {
+      // Silencioso si el navegador bloquea audio
+    }
+  }
+
+  function spawnXmasBoxBurst() {
+    if (!xmasBurstLayer) return;
+    xmasBurstLayer.innerHTML = "";
+    const colors = ["#ffd978", "#c77dff", "#fff4c2", "#e0aaff"];
+    const count = 14;
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+      const dist = 56 + Math.random() * 54;
+      const spark = document.createElement("div");
+      spark.className = "xmas-spark";
+      spark.style.setProperty("--tx", `${(Math.cos(angle) * dist).toFixed(1)}px`);
+      spark.style.setProperty("--ty", `${(Math.sin(angle) * dist - 14).toFixed(1)}px`);
+      spark.style.setProperty("--spark-color", colors[i % colors.length]);
+      xmasBurstLayer.appendChild(spark);
+    }
+    setTimeout(() => {
+      if (xmasBurstLayer) xmasBurstLayer.innerHTML = "";
+    }, 760);
+  }
+
+  function initXmasGiftView(item) {
+    clearXmasTimers();
+    activeXmasItem = item;
+    xmasStep = 1;
+
+    if (xmasBadge) xmasBadge.textContent = item.badge || "25 de Diciembre - Feliz Navidad 🎄";
+    if (xmasSubtitle) {
+      xmasSubtitle.textContent =
+        item.subtitleInitial ||
+        "Llego la navidad a este calendario... toca tu regalo para abrirlo mi niña 🎁";
+    }
+    if (xmasEnvelopeHint) {
+      xmasEnvelopeHint.textContent = item.envelopeHint || "Toca el sobre para sacar tu tarjeta ✨";
+    }
+    if (xmasValueAmount) xmasValueAmount.textContent = item.cardAmountText || "Valor: $30.00";
+    if (xmasValueSubnote) xmasValueSubnote.textContent = item.cardSubnote || "";
+    if (xmasFinalText) xmasFinalText.textContent = item.victoryMessage || "";
+    if (xmasWhatsappBtn) {
+      xmasWhatsappBtn.textContent = item.whatsappButtonText || "Reclamar mi giftcard física 🎁";
+      if (item.whatsappUrl) xmasWhatsappBtn.href = item.whatsappUrl;
+    }
+    if (xmasReplayBtn) {
+      xmasReplayBtn.textContent = item.replayButtonText || "Volver a abrir el regalo";
+      xmasReplayBtn.hidden = true;
+    }
+
+    if (xmasBurstLayer) xmasBurstLayer.innerHTML = "";
+    if (xmasGiftBox) xmasGiftBox.classList.remove("is-opening");
+    if (xmasZaraEnvelope) xmasZaraEnvelope.classList.remove("is-sliding");
+    if (xmasGiftcard) {
+      xmasGiftcard.style.setProperty("--rx", "0deg");
+      xmasGiftcard.style.setProperty("--ry", "0deg");
+    }
+
+    if (xmasStepBox) xmasStepBox.hidden = false;
+    if (xmasStepEnvelope) xmasStepEnvelope.hidden = true;
+    if (xmasStepCard) xmasStepCard.hidden = true;
+    if (xmasFinalCard) xmasFinalCard.hidden = true;
+  }
+
+  function handleXmasBoxOpen() {
+    if (!activeXmasItem || xmasStep !== 1) return;
+    xmasStep = 2;
+    if (xmasGiftBox) xmasGiftBox.classList.add("is-opening");
+    spawnXmasBoxBurst();
+    playXmasBellChime(false);
+    triggerSoftVibrate(20);
+
+    xmasTransitionTimer = setTimeout(() => {
+      xmasTransitionTimer = null;
+      if (!activeXmasItem) return;
+      if (xmasStepBox) xmasStepBox.hidden = true;
+      if (xmasStepEnvelope) xmasStepEnvelope.hidden = false;
+    }, 540);
+  }
+
+  function handleXmasEnvelopeOpen() {
+    if (!activeXmasItem || xmasStep !== 2) return;
+    xmasStep = 3;
+    if (xmasZaraEnvelope) xmasZaraEnvelope.classList.add("is-sliding");
+    playXmasBellChime(true);
+    triggerSoftVibrate([25, 35, 50]);
+
+    xmasTransitionTimer = setTimeout(() => {
+      xmasTransitionTimer = null;
+      if (!activeXmasItem) return;
+      if (xmasStepEnvelope) xmasStepEnvelope.hidden = true;
+      if (xmasStepCard) xmasStepCard.hidden = false;
+      if (xmasSubtitle) {
+        xmasSubtitle.textContent =
+          activeXmasItem.subtitleRevealed || "FELIZ NAVIDAD MI ANDREITA";
+      }
+      if (xmasFinalCard) xmasFinalCard.hidden = false;
+      if (xmasReplayBtn) xmasReplayBtn.hidden = false;
+      launchCelebrationBurst(32);
+    }, 680);
+  }
+
+  if (xmasGiftBox) {
+    xmasGiftBox.addEventListener("click", handleXmasBoxOpen);
+  }
+
+  if (xmasZaraEnvelope) {
+    xmasZaraEnvelope.addEventListener("click", handleXmasEnvelopeOpen);
+  }
+
+  if (xmasReplayBtn) {
+    xmasReplayBtn.addEventListener("click", () => {
+      if (!activeXmasItem) return;
+      initXmasGiftView(activeXmasItem);
+    });
+  }
+
+  if (xmasGiftcard) {
+    xmasGiftcard.addEventListener("pointermove", (event) => {
+      const rect = xmasGiftcard.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = (event.clientX - rect.left) / rect.width - 0.5;
+      const ny = (event.clientY - rect.top) / rect.height - 0.5;
+      xmasGiftcard.style.setProperty("--ry", `${(nx * 14).toFixed(1)}deg`);
+      xmasGiftcard.style.setProperty("--rx", `${(-ny * 12).toFixed(1)}deg`);
+    });
+    xmasGiftcard.addEventListener("pointerleave", () => {
+      xmasGiftcard.style.setProperty("--rx", "0deg");
+      xmasGiftcard.style.setProperty("--ry", "0deg");
+    });
+  }
 
   redeemCouponBtn.addEventListener("click", () => {
     if (!activeDayNumber || isCouponRedeemed(activeDayNumber)) return;

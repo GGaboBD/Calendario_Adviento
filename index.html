@@ -1540,6 +1540,107 @@
           <p id="eve-final-text" class="eve-final-text"></p>
         </article>
       </div>
+
+      <!-- Vista especial: Tu Regalo de Navidad • 25 de Diciembre (Día 25) -->
+      <div id="xmas-surprise-view" class="xmas-surprise-view" hidden>
+        <div class="xmas-header">
+          <span id="xmas-badge" class="xmas-badge">25 de Diciembre - Feliz Navidad 🎄</span>
+        </div>
+
+        <p id="xmas-subtitle" class="xmas-subtitle" aria-live="polite">
+          Llego la navidad a este calendario... toca tu regalo para abrirlo mi niña 🎁
+        </p>
+
+        <div class="xmas-stage">
+          <div id="xmas-burst-layer" class="xmas-burst-layer" aria-hidden="true"></div>
+
+          <!-- PASO 1: Caja de Regalo Morado & Dorado -->
+          <div id="xmas-step-box" class="xmas-step-box">
+            <button
+              type="button"
+              id="xmas-gift-box"
+              class="xmas-gift-box"
+              aria-label="Abrir caja de regalo navideña"
+            >
+              <span class="xmas-box-lid">
+                <span class="xmas-box-bow">
+                  <span class="xmas-bow-loop xmas-bow-loop--left"></span>
+                  <span class="xmas-bow-loop xmas-bow-loop--right"></span>
+                  <span class="xmas-bow-knot"></span>
+                </span>
+                <span class="xmas-lid-ribbon"></span>
+              </span>
+              <span class="xmas-box-body">
+                <span class="xmas-ribbon-v"></span>
+                <span class="xmas-ribbon-h"></span>
+              </span>
+            </button>
+          </div>
+
+          <!-- PASO 2: Sobre Azul Eléctrico de ZARA -->
+          <div id="xmas-step-envelope" class="xmas-step-envelope" hidden>
+            <button
+              type="button"
+              id="xmas-zara-envelope"
+              class="xmas-zara-envelope"
+              aria-label="Tocar el sobre azul de Zara para sacar la giftcard"
+            >
+              <span class="xmas-envelope-back" aria-hidden="true"></span>
+              <span id="xmas-sliding-card" class="xmas-sliding-card" aria-hidden="true">
+                <span class="xmas-card-foil-text xmas-card-foil-text--mini">
+                  <span>THIS IS</span>
+                  <span>A ZARA</span>
+                  <span>GIFT</span>
+                  <span>CARD.</span>
+                </span>
+              </span>
+              <span class="xmas-envelope-front">
+                <span class="xmas-zara-logo">ZARA</span>
+                <span class="xmas-zara-sub">THIS IS A GIFT CARD.</span>
+              </span>
+            </button>
+            <p id="xmas-envelope-hint" class="xmas-envelope-hint">
+              Toca el sobre para sacar tu tarjeta ✨
+            </p>
+          </div>
+
+          <!-- PASO 3: Revelación de la Giftcard ($30.00) -->
+          <div id="xmas-step-card" class="xmas-step-card" hidden>
+            <div id="xmas-giftcard" class="xmas-giftcard" aria-label="Zara Gift Card valor 30 dólares">
+              <div class="xmas-giftcard-sheen" aria-hidden="true"></div>
+              <div class="xmas-card-foil-text">
+                <span>THIS IS</span>
+                <span>A ZARA</span>
+                <span>GIFT</span>
+                <span>CARD.</span>
+              </div>
+            </div>
+
+            <div class="xmas-value-tag">
+              <span id="xmas-value-amount" class="xmas-value-amount">Valor: $30.00</span>
+              <p id="xmas-value-subnote" class="xmas-value-subnote"></p>
+            </div>
+          </div>
+        </div>
+
+        <article id="xmas-final-card" class="xmas-final-card" hidden>
+          <span class="xmas-final-date">25 de Diciembre • Feliz Navidad</span>
+          <p id="xmas-final-text" class="xmas-final-text"></p>
+          <a
+            id="xmas-whatsapp-btn"
+            class="xmas-whatsapp-btn"
+            href="https://wa.me/50377961556?text=%C2%A1Feliz%20Navidad%20mi%20amor!%20Me%20encant%C3%B3%20mi%20regalo%20de%20Zara%20%F0%9F%92%9C%E2%9C%A8"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Reclamar mi giftcard física 🎁
+          </a>
+        </article>
+
+        <button type="button" id="xmas-replay-btn" class="xmas-replay-btn" hidden>
+          Volver a abrir el regalo
+        </button>
+      </div>
     </div>
   </div>
 

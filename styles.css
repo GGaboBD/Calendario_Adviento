@@ -7026,6 +7026,592 @@ body {
 }
 
 /* ==========================================================================
+   Vista Especial: Tu Regalo de Navidad • 25 de Diciembre (Día 25)
+   ========================================================================== */
+
+.modal-card.is-xmas-mode {
+  max-width: 580px;
+  background: radial-gradient(circle at top center, #301354 0%, #150826 72%, #0c0318 100%);
+  border: 2px solid rgba(242, 201, 125, 0.78);
+  color: #fff6dc;
+  box-shadow: 0 24px 64px rgba(8, 2, 18, 0.72);
+}
+
+.modal-card.is-xmas-mode .modal-close {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(242, 201, 125, 0.55);
+  color: #ffe8ad;
+}
+
+.modal-card.is-xmas-mode .modal-close:hover {
+  background: #6a2ca0;
+  border-color: #ffe6a8;
+}
+
+.xmas-surprise-view[hidden] {
+  display: none;
+}
+
+.xmas-surprise-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.xmas-header {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0 2.4rem;
+}
+
+.xmas-badge {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3d288, #c79035);
+  color: #210a38;
+  font-size: clamp(0.7rem, 2.6vw, 0.78rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.xmas-subtitle {
+  margin: 0;
+  padding: 0 0.65rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.16rem, 3vw, 1.42rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: #fff2cc;
+}
+
+.xmas-stage {
+  position: relative;
+  width: 100%;
+  min-height: 215px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 0;
+}
+
+.xmas-burst-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 6;
+}
+
+.xmas-spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--spark-color, #ffd978);
+  box-shadow: 0 0 10px var(--spark-color, #ffd978);
+  animation: xmasSparkBurst 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes xmasSparkBurst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.15);
+  }
+}
+
+/* PASO 1: Caja de Regalo */
+.xmas-step-box[hidden],
+.xmas-step-envelope[hidden],
+.xmas-step-card[hidden] {
+  display: none;
+}
+
+.xmas-gift-box {
+  position: relative;
+  width: 168px;
+  height: 160px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  animation: xmasBoxInvite 2.2s ease-in-out infinite;
+}
+
+.xmas-gift-box:hover {
+  filter: drop-shadow(0 0 18px rgba(242, 201, 125, 0.45));
+}
+
+@keyframes xmasBoxInvite {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  30% {
+    transform: translateY(-4px) rotate(-2deg) scale(1.025);
+  }
+  45% {
+    transform: translateY(-5px) rotate(2deg) scale(1.03);
+  }
+  60% {
+    transform: translateY(-2px) rotate(-1deg) scale(1.015);
+  }
+}
+
+.xmas-box-lid {
+  position: relative;
+  z-index: 3;
+  width: 162px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #6b21a8, #3d0f73);
+  border: 1.5px solid rgba(245, 212, 135, 0.72);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.42);
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease;
+}
+
+.xmas-lid-ribbon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 100%;
+  background: linear-gradient(135deg, #fbe094, #c98f32);
+}
+
+.xmas-box-bow {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78px;
+  height: 30px;
+}
+
+.xmas-bow-loop {
+  position: absolute;
+  top: 2px;
+  width: 34px;
+  height: 24px;
+  border-radius: 50% 50% 25% 50%;
+  border: 4px solid #f7d683;
+  background: rgba(245, 212, 135, 0.25);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+.xmas-bow-loop--left {
+  left: 5px;
+  transform: rotate(-18deg);
+}
+
+.xmas-bow-loop--right {
+  right: 5px;
+  border-radius: 50% 50% 50% 25%;
+  transform: rotate(18deg);
+}
+
+.xmas-bow-knot {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fff1be, #c98f32);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.xmas-box-body {
+  position: relative;
+  z-index: 2;
+  width: 148px;
+  height: 104px;
+  margin-top: -3px;
+  border-radius: 0 0 14px 14px;
+  background: linear-gradient(160deg, #56168e 0%, #2c0954 100%);
+  border: 1.5px solid rgba(245, 212, 135, 0.62);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  transition: transform 0.52s ease, opacity 0.48s ease;
+}
+
+.xmas-ribbon-v {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 100%;
+  background: linear-gradient(135deg, #fbe094, #c98f32);
+}
+
+.xmas-ribbon-h {
+  position: absolute;
+  top: 46%;
+  left: 0;
+  width: 100%;
+  height: 22px;
+  transform: translateY(-50%);
+  background: linear-gradient(135deg, #f3cd75, #b87e24);
+}
+
+.xmas-gift-box.is-opening {
+  animation: none;
+  pointer-events: none;
+}
+
+.xmas-gift-box.is-opening .xmas-box-lid {
+  transform: translateY(-64px) rotate(-14deg) scale(0.95);
+  opacity: 0;
+}
+
+.xmas-gift-box.is-opening .xmas-box-body {
+  transform: translateY(14px) scale(0.92);
+  opacity: 0;
+}
+
+/* PASO 2: Sobre Azul Eléctrico de ZARA */
+.xmas-step-envelope {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.72rem;
+  animation: fadeSlideUp 0.45s ease forwards;
+}
+
+.xmas-zara-envelope {
+  position: relative;
+  width: min(306px, 82vw);
+  height: 192px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  perspective: 900px;
+}
+
+.xmas-envelope-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #0074e6, #0058bd);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.52);
+}
+
+.xmas-sliding-card {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  bottom: 12px;
+  border-radius: 10px;
+  background: #f8f9fa;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 1rem 1.25rem;
+  z-index: 2;
+  transform: translateY(0);
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
+}
+
+.xmas-zara-envelope.is-sliding .xmas-sliding-card {
+  transform: translateY(-102px) scale(1.03);
+  box-shadow: 0 20px 36px rgba(0, 0, 0, 0.42);
+}
+
+.xmas-envelope-front {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #0084ff 0%, #0070e0 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 16px 34px rgba(0, 0, 0, 0.48);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.xmas-zara-envelope:hover:not(.is-sliding) .xmas-envelope-front {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 22px 42px rgba(0, 132, 255, 0.34);
+}
+
+.xmas-zara-logo {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(3.2rem, 11vw, 4.1rem);
+  font-weight: 700;
+  letter-spacing: -0.09em;
+  line-height: 0.9;
+  color: #101216;
+  padding-right: 0.12em;
+}
+
+.xmas-zara-sub {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: rgba(16, 18, 22, 0.82);
+}
+
+.xmas-envelope-hint {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #ffe8ad;
+}
+
+/* PASO 3: Revelación de la Giftcard ($30.00) */
+.xmas-step-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.72rem;
+  perspective: 900px;
+  animation: xmasCardPopIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes xmasCardPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.xmas-giftcard {
+  --rx: 0deg;
+  --ry: 0deg;
+  position: relative;
+  width: min(318px, 86vw);
+  aspect-ratio: 1.586 / 1;
+  border-radius: 16px;
+  background: linear-gradient(155deg, #ffffff 0%, #f5f7fa 60%, #eef2f6 100%);
+  border: 1px solid rgba(0, 112, 224, 0.16);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.5),
+    0 0 26px rgba(0, 132, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 1.25rem 1.55rem;
+  overflow: hidden;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.22s ease;
+}
+
+.xmas-giftcard-sheen {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 36%,
+    rgba(130, 200, 255, 0.26) 49%,
+    rgba(255, 255, 255, 0.65) 52%,
+    transparent 64%
+  );
+  transform: translateX(-65%);
+  animation: xmasCardSheen 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes xmasCardSheen {
+  0% {
+    transform: translateX(-70%);
+  }
+  55%,
+  100% {
+    transform: translateX(70%);
+  }
+}
+
+.xmas-card-foil-text {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.55rem, 5.2vw, 1.98rem);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: 0.04em;
+  background: linear-gradient(
+    120deg,
+    #0047b3 0%,
+    #0084ff 26%,
+    #7ad0ff 48%,
+    #0068e0 68%,
+    #003f9e 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: xmasFoilShimmer 3s linear infinite;
+}
+
+.xmas-card-foil-text--mini {
+  font-size: 1.3rem;
+}
+
+@keyframes xmasFoilShimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.xmas-value-tag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 380px;
+}
+
+.xmas-value-amount {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.34rem 1.05rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f6d586, #cc8f2e);
+  color: #210a38;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  box-shadow: 0 6px 18px rgba(242, 201, 125, 0.32);
+}
+
+.xmas-value-subnote {
+  margin: 0;
+  font-size: 0.8rem;
+  font-style: italic;
+  line-height: 1.38;
+  color: #eadbf7;
+}
+
+.xmas-final-card[hidden] {
+  display: none;
+}
+
+.xmas-final-card {
+  width: 100%;
+  padding: 1.05rem 1.25rem;
+  border-radius: 18px;
+  background: #fffcf7;
+  border: 2px solid #e6c170;
+  box-shadow: 0 14px 34px rgba(10, 4, 22, 0.45);
+  color: #2f1a45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  animation: fadeSlideUp 0.45s ease forwards;
+}
+
+.xmas-final-date {
+  display: inline-block;
+  padding: 0.22rem 0.72rem;
+  border-radius: 999px;
+  background: #f8efd8;
+  border: 1px solid #e2bf72;
+  color: #785012;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.xmas-final-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.08rem, 2.7vw, 1.26rem);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #2d1842;
+}
+
+.xmas-whatsapp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  padding: 0.64rem 1.45rem;
+  border-radius: 999px;
+  border: 1.5px solid #e0a83d;
+  background: linear-gradient(135deg, #f6d586, #cc8f2e);
+  color: #210a38;
+  font-size: 0.9rem;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(204, 143, 46, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.xmas-whatsapp-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(204, 143, 46, 0.48);
+}
+
+.xmas-replay-btn[hidden] {
+  display: none;
+}
+
+.xmas-replay-btn {
+  border: 1px solid rgba(242, 201, 125, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffe8ad;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.48rem 1.08rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.xmas-replay-btn:hover {
+  background: rgba(242, 201, 125, 0.18);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
    Diseño Responsivo (iPad y Celular) manteniendo 2x2, 2x1, 1x2 y 1x1
    ========================================================================== */
 

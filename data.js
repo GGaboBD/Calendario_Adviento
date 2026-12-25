@@ -416,11 +416,20 @@ window.ADVENT_DAYS = [
     size: "2x2",
     colorTheme: "gold",
     cardType: "gift",
-    category: "Feliz Navidad",
-    title: "Feliz Navidad a mi persona favorita",
-    message:
-      "Llegó Navidad. Ojalá hoy sientas toda la alegría, paz y magia que tú traes a mi vida cada día. Te amo con todo mi corazón, hoy y siempre.",
-    coupon: "Vale por un Deseo Navideño Mayor: pídemelo hoy y haré todo por cumplirlo."
+    viewType: "xmasGift",
+    badge: "25 de Diciembre - Feliz Navidad 🎄",
+    subtitleInitial: "Llego la navidad a este calendario... toca tu regalo para abrirlo mi niña 🎁",
+    subtitleRevealed: "FELIZ NAVIDAD MI ANDREITA",
+    envelopeHint: "Toca el sobre para sacar tu tarjeta ✨",
+    cardAmountText: "Valor: $30.00",
+    cardSubnote:
+      "Válida para estrenar algo hermoso (y el sobre físico ya te espera conmigo + un abrazito 💜)",
+    victoryMessage:
+      "Feliz Navidad mi niña, Quise que para este 25 de diciembre, apareciera un detallito para que te consientas y elijas lo que más te guste en ZARA. Gracias por haber abierto cada día conmigo, por estos cuatro meses tan bonitos y por ser el mejor regalo de mi año. Te amo con todo mi corazoncito y con toda mi alma mi Andreita.",
+    whatsappButtonText: "Reclamar mi giftcard física 🎁",
+    whatsappUrl:
+      "https://wa.me/50377961556?text=%C2%A1Feliz%20Navidad%20mi%20amor!%20Me%20encant%C3%B3%20mi%20regalo%20de%20Zara%20%F0%9F%92%9C%E2%9C%A8",
+    replayButtonText: "Volver a abrir el regalo"
   },
   {
     day: 26,
