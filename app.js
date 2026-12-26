@@ -274,6 +274,42 @@
   const xmasFinalText = document.getElementById("xmas-final-text");
   const xmasWhatsappBtn = document.getElementById("xmas-whatsapp-btn");
   const xmasReplayBtn = document.getElementById("xmas-replay-btn");
+  const rescueSurpriseView = document.getElementById("rescue-surprise-view");
+  const rescueBadge = document.getElementById("rescue-badge");
+  const rescueLore = document.getElementById("rescue-lore");
+  const rescueSealEls = Array.from(document.querySelectorAll(".rescue-seal"));
+  const rescueHpWrap = document.getElementById("rescue-hp-wrap");
+  const rescueHpLabel = document.getElementById("rescue-hp-label");
+  const rescueTimerLabel = document.getElementById("rescue-timer-label");
+  const rescueHpFill = document.getElementById("rescue-hp-fill");
+  const rescueBossStage = document.getElementById("rescue-boss-stage");
+  const rescueBossArt = document.getElementById("rescue-boss-art");
+  const rescueBossName = document.getElementById("rescue-boss-name");
+  const rescueBossSubtitle = document.getElementById("rescue-boss-subtitle");
+  const rescueGaboScene = document.getElementById("rescue-gabo-scene");
+  const rescueGaboFrame = document.getElementById("rescue-gabo-frame");
+  const rescueGaboPortrait = document.getElementById("rescue-gabo-portrait");
+  const rescueDialogue = document.getElementById("rescue-dialogue");
+  const rescueUntieBtn = document.getElementById("rescue-untie-btn");
+  const rescueRpsArena = document.getElementById("rescue-rps-arena");
+  const rescueRpsScore = document.getElementById("rescue-rps-score");
+  const rescueRpsPlayerPick = document.getElementById("rescue-rps-player-pick");
+  const rescueRpsBossPick = document.getElementById("rescue-rps-boss-pick");
+  const rescueRpsButtons = Array.from(document.querySelectorAll(".rescue-rps-btn"));
+  const rescueTttArena = document.getElementById("rescue-ttt-arena");
+  const rescueTttStatus = document.getElementById("rescue-ttt-status");
+  const rescueTttGrid = document.getElementById("rescue-ttt-grid");
+  const rescueTttRetryBtn = document.getElementById("rescue-ttt-retry-btn");
+  const rescueReflexArena = document.getElementById("rescue-reflex-arena");
+  const rescueReflexStartBtn = document.getElementById("rescue-reflex-start-btn");
+  const rescueReflexGrid = document.getElementById("rescue-reflex-grid");
+  const rescueReflexFailMsg = document.getElementById("rescue-reflex-fail-msg");
+  const rescueReflexRetryBtn = document.getElementById("rescue-reflex-retry-btn");
+  const rescueFinalCard = document.getElementById("rescue-final-card");
+  const rescueFinalDate = document.getElementById("rescue-final-date");
+  const rescueFinalText = document.getElementById("rescue-final-text");
+  const rescueReplayBtn = document.getElementById("rescue-replay-btn");
+  const rescueAdminWinBtn = document.getElementById("rescue-admin-win-btn");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -380,6 +416,23 @@
   let activeXmasItem = null;
   let xmasStep = 1;
   let xmasTransitionTimer = null;
+  let activeRescueItem = null;
+  let rescueTimers = [];
+  let rescueIntervalId = null;
+  let rescueDefeated = false;
+  let rpsPlayerScore = 0;
+  let rpsBossScore = 0;
+  let rpsBusy = false;
+  let tttPlayerMoves = [];
+  let tttBossMoves = [];
+  let tttBusy = false;
+  let tttOver = false;
+  let tttCells = [];
+  let reflexHp = 18;
+  let reflexTimeLeft = 25;
+  let reflexRunning = false;
+  let reflexCells = [];
+  let reflexActiveMap = new Map();
   let eveRequestSeq = 0;
   let takeoffArrived = false;
   let takeoffAnimFrameId = null;
@@ -2126,6 +2179,7 @@
     activeMeltItem = null;
     activeEveItem = null;
     activeXmasItem = null;
+    activeRescueItem = null;
     lanternRevealed = false;
     takeoffInProgress = false;
     takeoffArrived = false;
@@ -2135,6 +2189,7 @@
     meltPointerDown = false;
     eveHasCelebrated = false;
     xmasStep = 1;
+    rescueDefeated = false;
     diffFound = new Set();
     treeLitSlots = new Set();
     garlandLitSlots = new Set();
@@ -2149,6 +2204,7 @@
     clearTakeoffAnim();
     clearMeltTimer();
     clearXmasTimers();
+    clearRescueTimers();
     stopEveCamera();
     surpriseModalCard.classList.remove(
       "is-artwork-mode",
@@ -2174,7 +2230,8 @@
       "is-pipes-mode",
       "is-melt-mode",
       "is-eve-mode",
-      "is-xmas-mode"
+      "is-xmas-mode",
+      "is-rescue-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -2201,6 +2258,7 @@
     if (meltSurpriseView) meltSurpriseView.hidden = true;
     if (eveSurpriseView) eveSurpriseView.hidden = true;
     if (xmasSurpriseView) xmasSurpriseView.hidden = true;
+    if (rescueSurpriseView) rescueSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -2346,6 +2404,11 @@
       surpriseModal.setAttribute("aria-labelledby", "xmas-badge");
       xmasSurpriseView.hidden = false;
       initXmasGiftView(item);
+    } else if (item.viewType === "rescueBoss") {
+      surpriseModalCard.classList.add("is-rescue-mode");
+      surpriseModal.setAttribute("aria-labelledby", "rescue-badge");
+      rescueSurpriseView.hidden = false;
+      initRescueBossView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -2445,6 +2508,7 @@
       activeMeltItem = null;
       activeEveItem = null;
       activeXmasItem = null;
+      activeRescueItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
       ornamentIsLit = false;
@@ -2463,6 +2527,7 @@
       meltPointerDown = false;
       eveHasCelebrated = false;
       xmasStep = 1;
+      rescueDefeated = false;
       treeLitSlots = new Set();
       garlandLitSlots = new Set();
       gaboTriedGifts = new Set();
@@ -2476,6 +2541,7 @@
       clearTakeoffAnim();
       clearMeltTimer();
       clearXmasTimers();
+      clearRescueTimers();
       stopEveCamera();
       surpriseModalCard.classList.remove(
         "is-artwork-mode",
@@ -2501,7 +2567,8 @@
         "is-pipes-mode",
         "is-melt-mode",
         "is-eve-mode",
-        "is-xmas-mode"
+        "is-xmas-mode",
+        "is-rescue-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -5022,6 +5089,844 @@
     xmasGiftcard.addEventListener("pointerleave", () => {
       xmasGiftcard.style.setProperty("--rx", "0deg");
       xmasGiftcard.style.setProperty("--ry", "0deg");
+    });
+  }
+
+  // --- Days 26, 27 & 28: Operación Rescatar a Gabo ---
+  const RESCUE_SEALS_KEY = "adviento_rescue_seals_v1";
+  const TTT_WIN_LINES = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6]
+  ];
+  const RPS_EMOJI = { piedra: "🪨", papel: "📄", tijera: "✂️" };
+
+  function scheduleRescueTimer(fn, ms) {
+    const id = setTimeout(() => {
+      rescueTimers = rescueTimers.filter((t) => t !== id);
+      fn();
+    }, ms);
+    rescueTimers.push(id);
+    return id;
+  }
+
+  function clearRescueTimers() {
+    rescueTimers.forEach((id) => clearTimeout(id));
+    rescueTimers = [];
+    if (rescueIntervalId) {
+      clearInterval(rescueIntervalId);
+      rescueIntervalId = null;
+    }
+    reflexRunning = false;
+  }
+
+  function loadRescueSeals() {
+    try {
+      const raw = localStorage.getItem(RESCUE_SEALS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return {
+        1: Boolean(parsed[1]),
+        2: Boolean(parsed[2]),
+        3: Boolean(parsed[3])
+      };
+    } catch {
+      return { 1: false, 2: false, 3: false };
+    }
+  }
+
+  function unlockRescueSeal(sealNum) {
+    const seals = loadRescueSeals();
+    seals[sealNum] = true;
+    try {
+      localStorage.setItem(RESCUE_SEALS_KEY, JSON.stringify(seals));
+    } catch {
+      // Ignore storage errors
+    }
+    renderRescueSeals(sealNum);
+  }
+
+  function renderRescueSeals(currentSeal) {
+    const seals = loadRescueSeals();
+    const names = {
+      1: "Día 26 • Centinela",
+      2: "Día 27 • El Estratega",
+      3: "Día 28 • Rey de la Distancia"
+    };
+    rescueSealEls.forEach((el) => {
+      const n = Number(el.dataset.seal);
+      const isUnlocked = Boolean(seals[n]);
+      el.classList.toggle("is-unlocked", isUnlocked);
+      el.classList.toggle("is-current", n === currentSeal && !isUnlocked);
+      el.textContent = `${isUnlocked ? "✨" : "🔒"} ${names[n]}`;
+    });
+  }
+
+  function triggerBossVisualPulse(cls) {
+    if (!rescueBossStage) return;
+    rescueBossStage.classList.remove("is-hit", "is-boss-surge", "is-entering");
+    void rescueBossStage.offsetWidth;
+    rescueBossStage.classList.add(cls);
+  }
+
+  function buildRescueBossSVG(bossType) {
+    if (bossType === "sentinel") {
+      return `
+        <svg class="rescue-boss-svg" viewBox="0 0 340 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Centinela de la Puerta, Mago Oscuro">
+          <defs>
+            <linearGradient id="sent-cloak" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1d0b36" />
+              <stop offset="60%" stop-color="#0d041b" />
+              <stop offset="100%" stop-color="#05010a" />
+            </linearGradient>
+            <radialGradient id="sent-mist" cx="50%" cy="60%" r="50%">
+              <stop offset="0%" stop-color="#9d4edd" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#9d4edd" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="170" cy="112" r="90" fill="url(#sent-mist)" />
+          <!-- Círculo arcano giratorio con runas doradas -->
+          <g class="boss-rune-ring" opacity="0.88">
+            <circle cx="170" cy="104" r="76" fill="none" stroke="#f2c97d" stroke-width="1.4" stroke-dasharray="8 5" />
+            <circle cx="170" cy="104" r="64" fill="none" stroke="rgba(199,125,255,0.75)" stroke-width="1.2" />
+            <polygon points="170,34 228,136 112,136" fill="none" stroke="rgba(242,201,125,0.55)" stroke-width="1.1" />
+            <polygon points="170,174 228,72 112,72" fill="none" stroke="rgba(242,201,125,0.55)" stroke-width="1.1" />
+            <circle cx="170" cy="28" r="3" fill="#ffd978" />
+            <circle cx="246" cy="104" r="3" fill="#ffd978" />
+            <circle cx="170" cy="180" r="3" fill="#ffd978" />
+            <circle cx="94" cy="104" r="3" fill="#ffd978" />
+          </g>
+          <!-- Humo místico ascendente -->
+          <path d="M96 186 Q112 146 98 118 T114 68" fill="none" stroke="rgba(168,85,247,0.34)" stroke-width="6" stroke-linecap="round" />
+          <path d="M244 186 Q228 144 242 114 T226 66" fill="none" stroke="rgba(168,85,247,0.34)" stroke-width="6" stroke-linecap="round" />
+          <!-- Silueta del Mago Oscuro con capucha profunda -->
+          <g class="boss-figure">
+            <path d="M108 198 C114 148, 128 118, 144 106 L196 106 C212 118, 226 148, 232 198 Z" fill="url(#sent-cloak)" stroke="rgba(242,201,125,0.36)" stroke-width="1.4" />
+            <path d="M138 110 C128 74, 142 36, 170 28 C198 36, 212 74, 202 110 C192 122, 148 122, 138 110 Z" fill="url(#sent-cloak)" stroke="rgba(242,201,125,0.52)" stroke-width="1.6" />
+            <!-- Rostro en penumbra total -->
+            <path d="M148 96 C144 72, 152 50, 170 46 C188 50, 196 72, 192 96 C186 110, 154 110, 148 96 Z" fill="#040108" />
+            <!-- Detalles dorados en el manto -->
+            <path d="M150 116 L170 144 L190 116" fill="none" stroke="rgba(242,201,125,0.58)" stroke-width="1.8" />
+            <circle cx="170" cy="144" r="4.5" fill="#9d4edd" stroke="#ffd978" stroke-width="1.4" />
+            <!-- Dos ojos blancos penetrantes -->
+            <g class="boss-eyes" fill="#ffffff">
+              <path d="M153 76 Q160 72 165 78 Q159 81 153 76 Z" />
+              <path d="M187 76 Q180 72 175 78 Q181 81 187 76 Z" />
+            </g>
+          </g>
+        </svg>
+      `;
+    }
+
+    if (bossType === "strategist") {
+      return `
+        <svg class="rescue-boss-svg" viewBox="0 0 340 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="El Estratega Sombra, Comandante Exmilitar">
+          <defs>
+            <linearGradient id="strat-armor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#281434" />
+              <stop offset="65%" stop-color="#12081c" />
+              <stop offset="100%" stop-color="#07020c" />
+            </linearGradient>
+          </defs>
+          <!-- Retícula de mira táctica giratoria -->
+          <g class="boss-reticle" opacity="0.82">
+            <circle cx="170" cy="104" r="78" fill="none" stroke="rgba(255,95,138,0.52)" stroke-width="1.3" stroke-dasharray="14 8" />
+            <circle cx="170" cy="104" r="56" fill="none" stroke="rgba(199,125,255,0.5)" stroke-width="1" />
+            <line x1="170" y1="18" x2="170" y2="42" stroke="#ff5f8a" stroke-width="1.6" />
+            <line x1="170" y1="166" x2="170" y2="190" stroke="#ff5f8a" stroke-width="1.6" />
+            <line x1="84" y1="104" x2="108" y2="104" stroke="#ff5f8a" stroke-width="1.6" />
+            <line x1="232" y1="104" x2="256" y2="104" stroke="#ff5f8a" stroke-width="1.6" />
+          </g>
+          <!-- Humo de batalla frío -->
+          <ellipse cx="110" cy="166" rx="34" ry="12" fill="rgba(199,125,255,0.14)" />
+          <ellipse cx="232" cy="162" rx="36" ry="12" fill="rgba(255,95,138,0.14)" />
+          <!-- Comandante Exmilitar -->
+          <g class="boss-figure">
+            <!-- Hombreras y cuello táctico -->
+            <path d="M98 198 L108 134 L138 118 L202 118 L232 134 L242 198 Z" fill="url(#strat-armor)" stroke="rgba(242,201,125,0.38)" stroke-width="1.5" />
+            <path d="M108 134 L136 124 L132 146 L104 152 Z" fill="#1e0f2e" stroke="#f2c97d" stroke-width="1.2" />
+            <path d="M232 134 L204 124 L208 146 L236 152 Z" fill="#1e0f2e" stroke="#f2c97d" stroke-width="1.2" />
+            <path d="M144 114 L156 138 L184 138 L196 114 Z" fill="#0d0516" stroke="rgba(255,95,138,0.45)" stroke-width="1.2" />
+            <!-- Rostro en penumbra -->
+            <path d="M146 66 L194 66 L190 108 L170 120 L150 108 Z" fill="#11081c" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+            <!-- Cicatriz marcada -->
+            <path d="M153 68 L163 98" stroke="rgba(255,138,164,0.72)" stroke-width="1.8" stroke-linecap="round" />
+            <!-- Boina militar inclinada -->
+            <path d="M138 64 C138 42, 168 34, 202 44 C214 48, 212 62, 196 66 L142 66 Z" fill="#1b0c2e" stroke="#f2c97d" stroke-width="1.4" />
+            <polygon points="186,48 189,54 195,54 190,58 192,64 186,60 180,64 182,58 177,54 183,54" fill="#ffd978" />
+            <!-- Ojo izquierdo sombrío + Visor táctico derecho iluminado lila/carmesí -->
+            <g class="boss-eyes">
+              <rect x="152" y="79" width="12" height="3.2" rx="1.5" fill="#e0aaff" />
+              <polygon points="173,74 196,74 194,86 175,86" fill="#ff4d88" stroke="#ffd6e6" stroke-width="1.1" />
+              <line x1="176" y1="80" x2="192" y2="80" stroke="#ffffff" stroke-width="1.5" />
+            </g>
+          </g>
+        </svg>
+      `;
+    }
+
+    // Jefe Final: El Rey de la Distancia
+    return `
+      <svg class="rescue-boss-svg" viewBox="0 0 340 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="El Rey de la Distancia, Jefe Final">
+        <defs>
+          <linearGradient id="king-void" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#07020e" />
+            <stop offset="100%" stop-color="#000000" />
+          </linearGradient>
+          <linearGradient id="king-gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff1b8" />
+            <stop offset="50%" stop-color="#f5c542" />
+            <stop offset="100%" stop-color="#b57414" />
+          </linearGradient>
+        </defs>
+        <!-- Grietas espaciales de luz morada y dorada -->
+        <path d="M46 42 L86 78 L72 96 L112 126" fill="none" stroke="rgba(199,125,255,0.62)" stroke-width="2" stroke-linecap="round" />
+        <path d="M294 38 L254 74 L268 92 L228 122" fill="none" stroke="rgba(245,197,66,0.65)" stroke-width="2" stroke-linecap="round" />
+        <!-- Anillos orbitales + reloj/brújula astral quebrada -->
+        <g class="boss-orbit-ring" opacity="0.88">
+          <ellipse cx="170" cy="100" rx="92" ry="44" fill="none" stroke="rgba(245,197,66,0.62)" stroke-width="1.5" stroke-dasharray="10 6" />
+          <ellipse cx="170" cy="100" rx="68" ry="82" fill="none" stroke="rgba(199,125,255,0.52)" stroke-width="1.2" />
+          <line x1="170" y1="22" x2="170" y2="178" stroke="rgba(245,197,66,0.28)" stroke-width="1" />
+          <line x1="88" y1="100" x2="252" y2="100" stroke="rgba(245,197,66,0.28)" stroke-width="1" />
+        </g>
+        <!-- Entidad espectral colosal -->
+        <g class="boss-figure">
+          <!-- Manto desgarrado en negro absoluto -->
+          <path d="M96 202 L116 122 L138 100 L202 100 L224 122 L244 202 L220 184 L204 200 L184 182 L170 202 L156 182 L136 200 L120 184 Z" fill="url(#king-void)" stroke="rgba(245,197,66,0.55)" stroke-width="1.6" />
+          <!-- Cabeza/rostro sin facciones -->
+          <path d="M144 102 C138 72, 148 48, 170 46 C192 48, 202 72, 196 102 C188 118, 152 118, 144 102 Z" fill="#030106" stroke="rgba(199,125,255,0.45)" stroke-width="1.4" />
+          <!-- Corona dorada flotante y fragmentada -->
+          <polygon points="138,38 148,18 158,34" fill="url(#king-gold)" stroke="#fff7d6" stroke-width="1" />
+          <polygon points="160,32 170,10 180,32 170,38" fill="url(#king-gold)" stroke="#fff7d6" stroke-width="1.1" />
+          <polygon points="182,34 192,18 202,38" fill="url(#king-gold)" stroke="#fff7d6" stroke-width="1" />
+          <!-- Ojos dorados/blancos ardientes -->
+          <g class="boss-eyes" fill="#fff3b8">
+            <path d="M150 76 L165 80 L156 84 Z" />
+            <path d="M190 76 L175 80 L184 84 Z" />
+          </g>
+        </g>
+      </svg>
+    `;
+  }
+
+  function completeRescueBossVictory() {
+    if (!activeRescueItem || rescueDefeated) return;
+    rescueDefeated = true;
+    clearRescueTimers();
+
+    unlockRescueSeal(activeRescueItem.sealIndex);
+    if (rescueBossStage) rescueBossStage.classList.add("is-defeated");
+    if (rescueDialogue) rescueDialogue.textContent = activeRescueItem.defeatDialogue || "";
+
+    if (activeRescueItem.bossType === "sentinel") {
+      rescueRpsButtons.forEach((b) => {
+        b.disabled = true;
+      });
+      if (rescueFinalDate) rescueFinalDate.textContent = "Sello 1 Desbloqueado • Día 26";
+      if (rescueFinalText) rescueFinalText.textContent = activeRescueItem.victoryMessage || "";
+      if (rescueFinalCard) rescueFinalCard.hidden = false;
+      if (rescueReplayBtn) {
+        rescueReplayBtn.textContent = activeRescueItem.replayButtonText || "Volver a pelear";
+        rescueReplayBtn.hidden = false;
+      }
+      playSimonVictoryChime();
+      triggerSoftVibrate([30, 40, 60]);
+      launchCelebrationBurst(30);
+    } else if (activeRescueItem.bossType === "strategist") {
+      tttOver = true;
+      tttCells.forEach((btn) => {
+        btn.disabled = true;
+      });
+      if (rescueTttRetryBtn) rescueTttRetryBtn.hidden = true;
+      if (rescueFinalDate) rescueFinalDate.textContent = "Sello 2 Desbloqueado • Día 27";
+      if (rescueFinalText) rescueFinalText.textContent = activeRescueItem.victoryMessage || "";
+      if (rescueFinalCard) rescueFinalCard.hidden = false;
+      if (rescueReplayBtn) {
+        rescueReplayBtn.textContent = activeRescueItem.replayButtonText || "Jugar revancha";
+        rescueReplayBtn.hidden = false;
+      }
+      playSimonVictoryChime();
+      triggerSoftVibrate([30, 40, 60]);
+      launchCelebrationBurst(32);
+    } else if (activeRescueItem.bossType === "king") {
+      // Jefe Final derrotado -> transición dramática a Escena del Rescate de Gabo
+      reflexHp = 0;
+      syncReflexHud();
+      if (rescueReflexArena) rescueReflexArena.hidden = true;
+      if (rescueHpWrap) rescueHpWrap.hidden = true;
+      launchCelebrationBurst(36);
+      playSimonVictoryChime();
+      triggerSoftVibrate([40, 40, 80]);
+
+      scheduleRescueTimer(() => {
+        if (!activeRescueItem || activeRescueItem.bossType !== "king") return;
+        if (rescueBossStage) rescueBossStage.hidden = true;
+        if (rescueGaboScene) rescueGaboScene.hidden = false;
+        if (rescueGaboFrame) rescueGaboFrame.classList.remove("is-hug-glow");
+        if (rescueGaboPortrait) {
+          rescueGaboPortrait.style.backgroundImage = 'url("img/Imagen%202.webp")';
+          rescueGaboPortrait.style.backgroundSize = "300% 200%";
+          rescueGaboPortrait.style.backgroundPosition = "100% 100%";
+          rescueGaboPortrait.setAttribute("aria-label", "Gabo conmovido tras ser rescatado");
+        }
+        if (rescueDialogue) {
+          rescueDialogue.textContent = activeRescueItem.rescueStep1Dialogue || "";
+        }
+        if (rescueUntieBtn) {
+          rescueUntieBtn.textContent =
+            activeRescueItem.rescueButtonText || "Desatar y abrazar a Gabo";
+          rescueUntieBtn.hidden = false;
+        }
+      }, 650);
+    }
+  }
+
+  // --- Día 26: Piedra, Papel o Tijera ---
+  function initRpsArena(item) {
+    rpsPlayerScore = 0;
+    rpsBossScore = 0;
+    rpsBusy = false;
+    if (rescueRpsArena) rescueRpsArena.hidden = false;
+    if (rescueRpsScore) rescueRpsScore.textContent = "Andreita: 0 — Centinela: 0";
+    if (rescueRpsPlayerPick) rescueRpsPlayerPick.textContent = "❓";
+    if (rescueRpsBossPick) rescueRpsBossPick.textContent = "❓";
+    rescueRpsButtons.forEach((b) => {
+      b.disabled = false;
+    });
+  }
+
+  function handleRpsChoice(playerPick) {
+    if (!activeRescueItem || activeRescueItem.bossType !== "sentinel" || rescueDefeated || rpsBusy) {
+      return;
+    }
+    rpsBusy = true;
+    rescueRpsButtons.forEach((b) => {
+      b.disabled = true;
+    });
+
+    if (rescueRpsPlayerPick) {
+      rescueRpsPlayerPick.textContent = RPS_EMOJI[playerPick];
+      rescueRpsPlayerPick.classList.add("is-shaking");
+    }
+    if (rescueRpsBossPick) {
+      rescueRpsBossPick.textContent = "🌀";
+      rescueRpsBossPick.classList.add("is-shaking");
+    }
+
+    playSimonTone(440, 100, "sine");
+
+    scheduleRescueTimer(() => {
+      if (!activeRescueItem || rescueDefeated) return;
+      const choices = ["piedra", "papel", "tijera"];
+      const bossPick = choices[Math.floor(Math.random() * choices.length)];
+
+      if (rescueRpsPlayerPick) rescueRpsPlayerPick.classList.remove("is-shaking");
+      if (rescueRpsBossPick) {
+        rescueRpsBossPick.classList.remove("is-shaking");
+        rescueRpsBossPick.textContent = RPS_EMOJI[bossPick];
+      }
+
+      const wins =
+        (playerPick === "piedra" && bossPick === "tijera") ||
+        (playerPick === "papel" && bossPick === "piedra") ||
+        (playerPick === "tijera" && bossPick === "papel");
+      const tie = playerPick === bossPick;
+
+      const lines = activeRescueItem.turnDialogues || {};
+      if (tie) {
+        const pool = lines.tie || ["Empate..."];
+        if (rescueDialogue) rescueDialogue.textContent = pool[Math.floor(Math.random() * pool.length)];
+        playSimonTone(523.25, 110, "triangle");
+      } else if (wins) {
+        rpsPlayerScore += 1;
+        const pool = lines.playerWin || ["¡Me diste!"];
+        if (rescueDialogue) rescueDialogue.textContent = pool[Math.floor(Math.random() * pool.length)];
+        triggerBossVisualPulse("is-hit");
+        playSimonTone(783.99, 140, "sine");
+        triggerSoftVibrate(20);
+      } else {
+        rpsBossScore += 1;
+        const pool = lines.bossWin || ["¡Ja! Punto para mí."];
+        if (rescueDialogue) rescueDialogue.textContent = pool[Math.floor(Math.random() * pool.length)];
+        triggerBossVisualPulse("is-boss-surge");
+        playSimonTone(260, 150, "sawtooth");
+      }
+
+      if (rescueRpsScore) {
+        rescueRpsScore.textContent = `Andreita: ${rpsPlayerScore} — Centinela: ${rpsBossScore}`;
+      }
+
+      const winTarget = activeRescueItem.winTarget || 3;
+      if (rpsPlayerScore >= winTarget) {
+        completeRescueBossVictory();
+        return;
+      }
+
+      rpsBusy = false;
+      rescueRpsButtons.forEach((b) => {
+        b.disabled = false;
+      });
+    }, 350);
+  }
+
+  // --- Día 27: Gato Infinito 3x3 ---
+  function getTttWinLine(movesList) {
+    if (movesList.length < 3) return null;
+    const set = new Set(movesList);
+    for (let i = 0; i < TTT_WIN_LINES.length; i++) {
+      const [a, b, c] = TTT_WIN_LINES[i];
+      if (set.has(a) && set.has(b) && set.has(c)) return [a, b, c];
+    }
+    return null;
+  }
+
+  function renderTttBoard(winLine) {
+    const playerFading = !tttOver && tttPlayerMoves.length === 3 ? tttPlayerMoves[0] : -1;
+    const bossFading = !tttOver && tttBossMoves.length === 3 ? tttBossMoves[0] : -1;
+    const winSet = new Set(winLine || []);
+
+    tttCells.forEach((btn, idx) => {
+      const isPlayer = tttPlayerMoves.includes(idx);
+      const isBoss = tttBossMoves.includes(idx);
+      btn.textContent = isPlayer ? "💜" : isBoss ? "✖" : "";
+      btn.classList.toggle("is-boss-mark", isBoss);
+      btn.classList.toggle("fading-piece", idx === playerFading || idx === bossFading);
+      btn.classList.toggle("is-win-cell", winSet.has(idx));
+      btn.disabled = tttOver || tttBusy || isPlayer || isBoss;
+    });
+  }
+
+  function findWinningTttMove(currentMoves, opponentMoves) {
+    const occupied = new Set([...currentMoves, ...opponentMoves]);
+    const simulatedBase = currentMoves.length === 3 ? currentMoves.slice(1) : currentMoves.slice();
+    for (let i = 0; i < 9; i++) {
+      if (occupied.has(i)) continue;
+      if (getTttWinLine([...simulatedBase, i])) return i;
+    }
+    return -1;
+  }
+
+  function initTttArena() {
+    tttPlayerMoves = [];
+    tttBossMoves = [];
+    tttBusy = false;
+    tttOver = false;
+    tttCells = [];
+
+    if (rescueTttArena) rescueTttArena.hidden = false;
+    if (rescueTttRetryBtn) rescueTttRetryBtn.hidden = true;
+    if (rescueTttStatus) {
+      rescueTttStatus.textContent = "Tu turno (💜) • Máx. 3 fichas por jugador";
+    }
+
+    if (rescueTttGrid) {
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < 9; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rescue-ttt-cell";
+        btn.dataset.tttIdx = String(i);
+        btn.setAttribute("aria-label", `Casilla ${i + 1}`);
+        btn.addEventListener("click", () => handleTttPlayerMove(i));
+        tttCells.push(btn);
+        fragment.appendChild(btn);
+      }
+      rescueTttGrid.innerHTML = "";
+      rescueTttGrid.appendChild(fragment);
+    }
+    renderTttBoard(null);
+  }
+
+  function handleTttPlayerMove(cellIdx) {
+    if (!activeRescueItem || activeRescueItem.bossType !== "strategist" || tttOver || tttBusy) {
+      return;
+    }
+    if (tttPlayerMoves.includes(cellIdx) || tttBossMoves.includes(cellIdx)) return;
+
+    if (tttPlayerMoves.length === 3) {
+      tttPlayerMoves.shift();
+    }
+    tttPlayerMoves.push(cellIdx);
+    playSimonTone(659.25, 110, "sine");
+
+    const playerWin = getTttWinLine(tttPlayerMoves);
+    if (playerWin) {
+      tttOver = true;
+      renderTttBoard(playerWin);
+      if (rescueTttStatus) rescueTttStatus.textContent = "¡Tres en línea! Cerradura desactivada ✨";
+      completeRescueBossVictory();
+      return;
+    }
+
+    tttBusy = true;
+    if (rescueTttStatus) rescueTttStatus.textContent = "El Estratega está analizando...";
+    renderTttBoard(null);
+
+    scheduleRescueTimer(() => {
+      if (!activeRescueItem || tttOver) return;
+      const occupied = new Set([...tttPlayerMoves, ...tttBossMoves]);
+      const empty = [];
+      for (let i = 0; i < 9; i++) {
+        if (!occupied.has(i)) empty.push(i);
+      }
+      if (empty.length === 0) return;
+
+      // 1. Take immediate win if available
+      let move = findWinningTttMove(tttBossMoves, tttPlayerMoves);
+
+      // 2. Block player's immediate win ~75% of the time (considering player's FIFO piece disappearing)
+      const blockChance =
+        typeof activeRescueItem.aiBlockChance === "number" ? activeRescueItem.aiBlockChance : 0.75;
+      if (move === -1 && Math.random() < blockChance) {
+        move = findWinningTttMove(tttPlayerMoves, tttBossMoves);
+      }
+
+      // 3. Strategic fallback (center > corners > edges)
+      if (move === -1) {
+        const preferred = [4, 0, 2, 6, 8, 1, 3, 5, 7].filter((i) => !occupied.has(i));
+        move =
+          Math.random() < 0.65
+            ? preferred[0]
+            : empty[Math.floor(Math.random() * empty.length)];
+      }
+
+      if (tttBossMoves.length === 3) {
+        tttBossMoves.shift();
+      }
+      tttBossMoves.push(move);
+      playSimonTone(320, 120, "triangle");
+
+      const bossWin = getTttWinLine(tttBossMoves);
+      if (bossWin) {
+        tttOver = true;
+        tttBusy = false;
+        renderTttBoard(bossWin);
+        triggerBossVisualPulse("is-boss-surge");
+        if (rescueDialogue) {
+          rescueDialogue.textContent =
+            activeRescueItem.bossWinDialogue || "Casi me engañas... OTRA VEEEZ";
+        }
+        if (rescueTttStatus) rescueTttStatus.textContent = "El Estratega bloqueó el paso";
+        if (rescueTttRetryBtn) rescueTttRetryBtn.hidden = false;
+        return;
+      }
+
+      tttBusy = false;
+      if (rescueTttStatus) {
+        rescueTttStatus.textContent = "Tu turno (💜) • La ficha parpadeante desaparecerá";
+      }
+      renderTttBoard(null);
+    }, 450);
+  }
+
+  // --- Día 28: Jefe Final • Desafío de Reflejos 3x3 (18 golpes en 25s) ---
+  function syncReflexHud() {
+    if (!activeRescueItem) return;
+    const maxHp = activeRescueItem.maxHp || 18;
+    const clampedHp = Math.max(0, Math.min(maxHp, reflexHp));
+    if (rescueHpLabel) rescueHpLabel.textContent = `HP: ${clampedHp} / ${maxHp}`;
+    if (rescueTimerLabel) rescueTimerLabel.textContent = `Tiempo: ${Math.max(0, reflexTimeLeft)}s`;
+    if (rescueHpFill) {
+      rescueHpFill.style.width = `${((clampedHp / maxHp) * 100).toFixed(1)}%`;
+    }
+  }
+
+  function clearReflexCell(idx) {
+    const cell = reflexCells[idx];
+    reflexActiveMap.delete(idx);
+    if (!cell) return;
+    cell.textContent = "";
+    cell.classList.remove("is-target-heart", "is-target-crit", "is-target-trap");
+  }
+
+  function spawnReflexFloat(cellEl, text, isTrap) {
+    if (!cellEl) return;
+    const tag = document.createElement("span");
+    tag.className = `rescue-float-fb ${isTrap ? "rescue-float-fb--trap" : "rescue-float-fb--hit"}`;
+    tag.textContent = text;
+    cellEl.appendChild(tag);
+    setTimeout(() => tag.remove(), 660);
+  }
+
+  function spawnNextReflexTarget() {
+    if (!reflexRunning || !activeRescueItem || rescueDefeated) return;
+
+    // Clear previous expired targets cleanly if too crowded
+    if (reflexActiveMap.size >= 2) {
+      const oldestKey = reflexActiveMap.keys().next().value;
+      clearReflexCell(oldestKey);
+    }
+
+    const freeIndices = [];
+    for (let i = 0; i < 9; i++) {
+      if (!reflexActiveMap.has(i)) freeIndices.push(i);
+    }
+    if (freeIndices.length > 0) {
+      const idx = freeIndices[Math.floor(Math.random() * freeIndices.length)];
+      const roll = Math.random();
+      let kind = "heart";
+      let icon = "💜";
+      if (roll < 0.56) {
+        kind = "heart";
+        icon = "💜";
+      } else if (roll < 0.78) {
+        kind = "crit";
+        icon = "✨";
+      } else {
+        kind = "trap";
+        icon = Math.random() < 0.5 ? "⏰" : "💣";
+      }
+
+      reflexActiveMap.set(idx, kind);
+      const cell = reflexCells[idx];
+      if (cell) {
+        cell.textContent = icon;
+        cell.classList.add(
+          kind === "heart"
+            ? "is-target-heart"
+            : kind === "crit"
+              ? "is-target-crit"
+              : "is-target-trap"
+        );
+      }
+
+      const lifespan = kind === "crit" ? 860 : 1020;
+      scheduleRescueTimer(() => {
+        if (reflexActiveMap.get(idx) === kind) {
+          clearReflexCell(idx);
+        }
+      }, lifespan);
+    }
+
+    const minMs = activeRescueItem.spawnMinMs || 650;
+    const maxMs = activeRescueItem.spawnMaxMs || 850;
+    const nextDelay = minMs + Math.random() * (maxMs - minMs);
+    scheduleRescueTimer(spawnNextReflexTarget, nextDelay);
+  }
+
+  function handleReflexCellTap(idx) {
+    if (!reflexRunning || !activeRescueItem || rescueDefeated) return;
+    const kind = reflexActiveMap.get(idx);
+    if (!kind) return;
+
+    const maxHp = activeRescueItem.maxHp || 18;
+    const cell = reflexCells[idx];
+    clearReflexCell(idx);
+
+    if (kind === "heart") {
+      reflexHp = Math.max(0, reflexHp - 1);
+      spawnReflexFloat(cell, "-1", false);
+      triggerBossVisualPulse("is-hit");
+      playSimonTone(659.25, 110, "sine");
+      triggerSoftVibrate(15);
+    } else if (kind === "crit") {
+      reflexHp = Math.max(0, reflexHp - 2);
+      spawnReflexFloat(cell, "-2 💥", false);
+      triggerBossVisualPulse("is-hit");
+      playSimonTone(880, 140, "triangle");
+      triggerSoftVibrate(22);
+    } else {
+      reflexHp = Math.min(maxHp, reflexHp + 2);
+      spawnReflexFloat(cell, "¡Trampa!", true);
+      triggerBossVisualPulse("is-boss-surge");
+      playSimonTone(220, 160, "sawtooth");
+      triggerSoftVibrate([20, 20, 20]);
+    }
+
+    syncReflexHud();
+    if (reflexHp <= 0) {
+      completeRescueBossVictory();
+    }
+  }
+
+  function startReflexBattle() {
+    if (!activeRescueItem || activeRescueItem.bossType !== "king" || rescueDefeated) return;
+    clearRescueTimers();
+    reflexHp = activeRescueItem.maxHp || 18;
+    reflexTimeLeft = activeRescueItem.durationSec || 25;
+    reflexRunning = true;
+    reflexActiveMap.clear();
+    for (let i = 0; i < 9; i++) clearReflexCell(i);
+
+    if (rescueReflexStartBtn) rescueReflexStartBtn.hidden = true;
+    if (rescueReflexRetryBtn) rescueReflexRetryBtn.hidden = true;
+    if (rescueReflexFailMsg) rescueReflexFailMsg.hidden = true;
+    syncReflexHud();
+
+    spawnNextReflexTarget();
+
+    rescueIntervalId = setInterval(() => {
+      if (!reflexRunning || !activeRescueItem || rescueDefeated) {
+        clearRescueTimers();
+        return;
+      }
+      reflexTimeLeft -= 1;
+      syncReflexHud();
+      if (reflexTimeLeft <= 0) {
+        clearRescueTimers();
+        for (let i = 0; i < 9; i++) clearReflexCell(i);
+        if (rescueDialogue) {
+          rescueDialogue.textContent =
+            activeRescueItem.timeoutDialogue ||
+            "¡El tiempo se acabó! Vuelve a intentarlo.";
+        }
+        if (rescueReflexFailMsg) {
+          rescueReflexFailMsg.textContent = `Te faltaron ${reflexHp} golpe${reflexHp === 1 ? "" : "s"} para vencer al Rey de la Distancia.`;
+          rescueReflexFailMsg.hidden = false;
+        }
+        if (rescueReflexRetryBtn) rescueReflexRetryBtn.hidden = false;
+      }
+    }, 1000);
+  }
+
+  function initReflexArena(item) {
+    reflexHp = item.maxHp || 18;
+    reflexTimeLeft = item.durationSec || 25;
+    reflexRunning = false;
+    reflexCells = [];
+    reflexActiveMap.clear();
+
+    if (rescueHpWrap) rescueHpWrap.hidden = false;
+    if (rescueReflexArena) rescueReflexArena.hidden = false;
+    if (rescueReflexStartBtn) rescueReflexStartBtn.hidden = false;
+    if (rescueReflexFailMsg) rescueReflexFailMsg.hidden = true;
+    if (rescueReflexRetryBtn) rescueReflexRetryBtn.hidden = true;
+
+    if (rescueReflexGrid) {
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < 9; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rescue-reflex-cell";
+        btn.dataset.reflexIdx = String(i);
+        btn.setAttribute("aria-label", `Objetivo ${i + 1}`);
+        btn.addEventListener("click", () => handleReflexCellTap(i));
+        reflexCells.push(btn);
+        fragment.appendChild(btn);
+      }
+      rescueReflexGrid.innerHTML = "";
+      rescueReflexGrid.appendChild(fragment);
+    }
+    syncReflexHud();
+  }
+
+  function initRescueBossView(item) {
+    clearRescueTimers();
+    activeRescueItem = item;
+    rescueDefeated = false;
+
+    if (rescueBadge) rescueBadge.textContent = item.badge || `Día ${item.day}`;
+    if (rescueLore) rescueLore.textContent = item.missionLore || "";
+    renderRescueSeals(item.sealIndex);
+
+    if (rescueBossName) rescueBossName.textContent = item.bossName || "";
+    if (rescueBossSubtitle) rescueBossSubtitle.textContent = item.bossSubtitle || "";
+    if (rescueBossArt) rescueBossArt.innerHTML = buildRescueBossSVG(item.bossType);
+    if (rescueBossStage) {
+      rescueBossStage.hidden = false;
+      rescueBossStage.classList.remove(
+        "is-defeated",
+        "is-hit",
+        "is-boss-surge",
+        "is-boss-sentinel",
+        "is-boss-strategist",
+        "is-boss-king"
+      );
+      rescueBossStage.classList.add(`is-boss-${item.bossType}`);
+      triggerBossVisualPulse("is-entering");
+    }
+
+    if (rescueGaboScene) rescueGaboScene.hidden = true;
+    if (rescueUntieBtn) rescueUntieBtn.hidden = true;
+    if (rescueHpWrap) rescueHpWrap.hidden = true;
+    if (rescueRpsArena) rescueRpsArena.hidden = true;
+    if (rescueTttArena) rescueTttArena.hidden = true;
+    if (rescueReflexArena) rescueReflexArena.hidden = true;
+    if (rescueFinalCard) rescueFinalCard.hidden = true;
+    if (rescueFinalText) rescueFinalText.textContent = "";
+    if (rescueReplayBtn) rescueReplayBtn.hidden = true;
+    if (rescueAdminWinBtn) rescueAdminWinBtn.hidden = !isAdminMode;
+
+    if (rescueDialogue) {
+      rescueDialogue.textContent = "...";
+      scheduleRescueTimer(() => {
+        if (activeRescueItem === item && !rescueDefeated && rescueDialogue) {
+          rescueDialogue.textContent = item.introDialogue || "";
+        }
+      }, 360);
+    }
+
+    if (item.bossType === "sentinel") {
+      initRpsArena(item);
+    } else if (item.bossType === "strategist") {
+      initTttArena();
+    } else if (item.bossType === "king") {
+      initReflexArena(item);
+    }
+  }
+
+  rescueRpsButtons.forEach((btn) => {
+    btn.addEventListener("click", () => handleRpsChoice(btn.dataset.rps));
+  });
+
+  if (rescueTttRetryBtn) {
+    rescueTttRetryBtn.addEventListener("click", () => {
+      if (!activeRescueItem || activeRescueItem.bossType !== "strategist") return;
+      if (rescueDialogue) rescueDialogue.textContent = activeRescueItem.introDialogue || "";
+      initTttArena();
+    });
+  }
+
+  if (rescueReflexStartBtn) {
+    rescueReflexStartBtn.addEventListener("click", startReflexBattle);
+  }
+
+  if (rescueReflexRetryBtn) {
+    rescueReflexRetryBtn.addEventListener("click", startReflexBattle);
+  }
+
+  if (rescueUntieBtn) {
+    rescueUntieBtn.addEventListener("click", () => {
+      if (!activeRescueItem || activeRescueItem.bossType !== "king") return;
+      if (rescueGaboFrame) rescueGaboFrame.classList.add("is-hug-glow");
+      if (rescueGaboPortrait) {
+        rescueGaboPortrait.style.backgroundImage = 'url("img/Imagen%203.webp")';
+        rescueGaboPortrait.style.backgroundSize = "cover";
+        rescueGaboPortrait.style.backgroundPosition = "center";
+        rescueGaboPortrait.setAttribute("aria-label", "Gabo abrazando a Andreita tras el rescate");
+        rescueGaboPortrait.classList.remove("is-pop");
+        void rescueGaboPortrait.offsetWidth;
+        rescueGaboPortrait.classList.add("is-pop");
+      }
+      if (rescueUntieBtn) rescueUntieBtn.hidden = true;
+      if (rescueFinalDate) rescueFinalDate.textContent = "Misión Cumplida • Gabo Rescatado 💜";
+      if (rescueFinalText) rescueFinalText.textContent = activeRescueItem.victoryMessage || "";
+      if (rescueFinalCard) rescueFinalCard.hidden = false;
+      if (rescueReplayBtn) {
+        rescueReplayBtn.textContent = activeRescueItem.replayButtonText || "Volver a pelear";
+        rescueReplayBtn.hidden = false;
+      }
+      playSimonVictoryChime();
+      triggerSoftVibrate([30, 40, 60]);
+      launchCelebrationBurst(36);
+    });
+  }
+
+  if (rescueReplayBtn) {
+    rescueReplayBtn.addEventListener("click", () => {
+      if (!activeRescueItem) return;
+      initRescueBossView(activeRescueItem);
+    });
+  }
+
+  if (rescueAdminWinBtn) {
+    rescueAdminWinBtn.addEventListener("click", () => {
+      if (!isAdminMode || !activeRescueItem || rescueDefeated) return;
+      completeRescueBossVictory();
     });
   }
 

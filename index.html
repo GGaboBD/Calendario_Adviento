@@ -1641,6 +1641,128 @@
           Volver a abrir el regalo
         </button>
       </div>
+
+      <!-- Vista especial: Operación Rescatar a Gabo (Días 26, 27 y 28) -->
+      <div id="rescue-surprise-view" class="rescue-surprise-view" hidden>
+        <div class="rescue-header">
+          <span id="rescue-badge" class="rescue-badge">Operación: Rescatar a Gabo</span>
+        </div>
+
+        <p id="rescue-lore" class="rescue-lore">
+          Un escuadrón misterioso secuestró a Gabo por 3 días para mantenerlo lejos de ti. Vence a los 2 mini jefes y al Jefe Final para traerlo de vuelta!!!
+        </p>
+
+        <!-- Barra compartida de los 3 sellos de la misión -->
+        <div id="rescue-seals-bar" class="rescue-seals-bar" aria-label="Progreso de la misión">
+          <span class="rescue-seal" data-seal="1">🔒 Día 26 • Centinela</span>
+          <span class="rescue-seal" data-seal="2">🔒 Día 27 • El Estratega</span>
+          <span class="rescue-seal" data-seal="3">🔒 Día 28 • Rey de la Distancia</span>
+        </div>
+
+        <!-- Barra de HP exclusiva del Jefe Final (Día 28) -->
+        <div id="rescue-hp-wrap" class="rescue-hp-wrap" hidden>
+          <div class="rescue-hp-meta">
+            <span id="rescue-hp-label" class="rescue-hp-label">HP: 18 / 18</span>
+            <span id="rescue-timer-label" class="rescue-timer-label">Tiempo: 25s</span>
+          </div>
+          <div class="rescue-hp-track">
+            <div id="rescue-hp-fill" class="rescue-hp-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- Marco dramático del Jefe (SVG inline + aura animada) -->
+        <div id="rescue-boss-stage" class="rescue-boss-stage">
+          <div class="rescue-aura-layer" aria-hidden="true"></div>
+          <div id="rescue-boss-art" class="rescue-boss-art"></div>
+          <div class="rescue-vignette" aria-hidden="true"></div>
+          <div class="rescue-boss-titlebar">
+            <h3 id="rescue-boss-name" class="rescue-boss-name"></h3>
+            <span id="rescue-boss-subtitle" class="rescue-boss-subtitle"></span>
+          </div>
+        </div>
+
+        <!-- Escena del Rescate de Gabo (SOLO tras vencer al Jefe Final del Día 28) -->
+        <div id="rescue-gabo-scene" class="rescue-gabo-scene" hidden>
+          <div id="rescue-gabo-frame" class="gabo-portrait-frame rescue-gabo-frame">
+            <div
+              id="rescue-gabo-portrait"
+              class="gabo-portrait"
+              role="img"
+              aria-label="Retrato de Gabo rescatado"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Caja de diálogo dramática -->
+        <div id="rescue-dialogue-box" class="rescue-dialogue-box" aria-live="polite">
+          <p id="rescue-dialogue" class="rescue-dialogue"></p>
+        </div>
+
+        <!-- Botón de Paso 1 -> Paso 2 del rescate de Gabo (Día 28) -->
+        <button type="button" id="rescue-untie-btn" class="rescue-untie-btn" hidden>
+          Desatar y abrazar a Gabo
+        </button>
+
+        <!-- ARENA DÍA 26: Piedra, Papel o Tijera (a 3 victorias) -->
+        <div id="rescue-rps-arena" class="rescue-arena" hidden>
+          <div id="rescue-rps-score" class="rescue-score-pill" aria-live="polite">
+            Andreita: 0 — Centinela: 0
+          </div>
+          <div id="rescue-rps-clash" class="rescue-rps-clash" aria-live="polite">
+            <span id="rescue-rps-player-pick" class="rescue-rps-slot">❓</span>
+            <span class="rescue-rps-vs">VS</span>
+            <span id="rescue-rps-boss-pick" class="rescue-rps-slot">❓</span>
+          </div>
+          <div class="rescue-rps-buttons">
+            <button type="button" class="rescue-rps-btn" data-rps="piedra">🪨 Piedra</button>
+            <button type="button" class="rescue-rps-btn" data-rps="papel">📄 Papel</button>
+            <button type="button" class="rescue-rps-btn" data-rps="tijera">✂️ Tijera</button>
+          </div>
+        </div>
+
+        <!-- ARENA DÍA 27: Gato Infinito 3x3 -->
+        <div id="rescue-ttt-arena" class="rescue-arena" hidden>
+          <div id="rescue-ttt-status" class="rescue-score-pill" aria-live="polite">
+            Tu turno (💜) • Máx. 3 fichas por jugador
+          </div>
+          <div id="rescue-ttt-grid" class="rescue-ttt-grid" role="grid" aria-label="Tablero Gato Infinito 3x3"></div>
+          <button type="button" id="rescue-ttt-retry-btn" class="rescue-retry-btn" hidden>
+            Reintentar
+          </button>
+        </div>
+
+        <!-- ARENA DÍA 28: Desafío de Reflejos 3x3 (18 golpes en 25s) -->
+        <div id="rescue-reflex-arena" class="rescue-arena" hidden>
+          <div class="rescue-reflex-legend">
+            <span>💜 -1 HP</span>
+            <span>✨ -2 HP</span>
+            <span>⏰ / 💣 +2 HP (Trampa)</span>
+          </div>
+          <button type="button" id="rescue-reflex-start-btn" class="rescue-start-btn">
+            Atacar al Rey de la Distancia ⚔️
+          </button>
+          <div id="rescue-reflex-grid" class="rescue-reflex-grid" role="grid" aria-label="Tablero de reflejos 3x3"></div>
+          <p id="rescue-reflex-fail-msg" class="rescue-reflex-fail-msg" hidden></p>
+          <button type="button" id="rescue-reflex-retry-btn" class="rescue-retry-btn" hidden>
+            Volver a atacar
+          </button>
+        </div>
+
+        <!-- Tarjeta final en blanco nieve con borde dorado -->
+        <article id="rescue-final-card" class="rescue-final-card" hidden>
+          <span id="rescue-final-date" class="rescue-final-date">Misión Avanzada</span>
+          <p id="rescue-final-text" class="rescue-final-text"></p>
+        </article>
+
+        <div class="rescue-actions">
+          <button type="button" id="rescue-replay-btn" class="rescue-replay-btn" hidden>
+            Volver a pelear
+          </button>
+          <button type="button" id="rescue-admin-win-btn" class="hangman-btn hangman-btn--admin" hidden>
+            Vencer Jefe (Admin)
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 

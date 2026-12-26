@@ -436,33 +436,90 @@ window.ADVENT_DAYS = [
     size: "1x1",
     colorTheme: "white",
     cardType: "envelope",
-    category: "Descanso Post-Navidad",
-    title: "Día oficial de pijama y cariño",
-    message:
-      "Después de la emoción navideña, hoy toca descansar sin culpa, recargar energías y disfrutar de nuestra compañía en modo cómodo y feliz.",
-    coupon: "Vale por un desayuno o merienda llevada directamente a la cama o al sofá."
+    viewType: "rescueBoss",
+    bossType: "sentinel",
+    sealIndex: 1,
+    badge: "26 de Diciembre • Mini-Jefe 1",
+    missionLore:
+      "Un escuadrón misterioso secuestró a Gabo por 3 días para mantenerlo lejos de ti. Vence a los 2 mini jefes y al Jefe Final para traerlo de vuelta!!!",
+    bossName: "Centinela de la Puerta",
+    bossSubtitle: "Mago Oscuro • Piedra, Papel o Tijera (a 3 victorias)",
+    introDialogue:
+      "¡Alto ahí! Si quieres pasar la primera puerta y acercarte a Gabo, tendrás que vencerme primero",
+    winTarget: 3,
+    turnDialogues: {
+      playerWin: [
+        "¡Qué?! ¿Cómo leíste mi hechizo?",
+        "Maldición... esa luz morada quema mis runas",
+        "No te confíes... aún protejo esta puerta"
+      ],
+      bossWin: [
+        "Jajaja, mis artes oscuras previeron tu jugada",
+        "No podrás cruzar tan fácil la primera puerta",
+        "Un punto más para las sombras..."
+      ],
+      tie: [
+        "Empate... tu intuición es peligrosa",
+        "Nuestras energías chocaron por igual, intenta otra vez"
+      ]
+    },
+    defeatDialogue: "NOOOOO, me derrotaron, la primera puerta se abre...",
+    victoryMessage:
+      "Hace mucho frío en esta celda, extraño poder vivir estas épocas de frío a tu lado Andreita...",
+    replayButtonText: "Volver a pelear"
   },
   {
     day: 27,
     size: "1x2",
     colorTheme: "purple",
     cardType: "gift",
-    category: "Reto Divertido",
-    title: "Torneo amoroso de pareja",
-    message:
-      "Hoy nos retamos a algo divertido: videojuegos, cartas, trivia o adivinanzas. Quien pierda prepara el cafecito y quien gane recibe premio doble de besos.",
-    coupon: "Vale por revancha asegurada y un premio romántico al terminar el juego."
+    viewType: "rescueBoss",
+    bossType: "strategist",
+    sealIndex: 2,
+    badge: "27 de Diciembre • Mini-Jefe 2",
+    missionLore:
+      "Un escuadrón misterioso secuestró a Gabo por 3 días para mantenerlo lejos de ti. Vence a los 2 mini jefes y al Jefe Final para traerlo de vuelta!!!",
+    bossName: "El Estratega Sombra",
+    bossSubtitle: "Comandante Exmilitar • Gato Infinito 3×3",
+    introDialogue:
+      "Nadie cruza mi tablero. Aquí solo caben 3 fichas por jugador... cuando pongas la cuarta, tu ficha más vieja desaparecerá.",
+    bossWinDialogue: "Casi me engañas... OTRA VEEEZ",
+    defeatDialogue:
+      "IMPOSIBLE!!!! Has desactivado la cerradura final... te he fallado jefe...",
+    aiBlockChance: 0.75,
+    victoryMessage:
+      "Me dan los 3 tiempos de comida, agua, juegos, tele, pelota, patio para jugar, libros, cuadernos, compus, pero nada de eso eres tu... el tiempo sin ti es imposible de vivir...",
+    replayButtonText: "Jugar revancha"
   },
   {
     day: 28,
     size: "2x1",
     colorTheme: "green",
     cardType: "envelope",
-    category: "Cartita de Admiración",
-    title: "Lo orgulloso que estoy de ti",
-    message:
-      "A veces no te lo digo suficiente, pero admiro muchísimo todo lo que has logrado este año, tu esfuerzo, tu corazón enorme y la forma tan bonita en que sigues adelante.",
-    coupon: "Vale por una cita sorpresa planeada al 100% por mí en enero."
+    viewType: "rescueBoss",
+    bossType: "king",
+    sealIndex: 3,
+    badge: "28 de Diciembre • Jefe Final",
+    missionLore:
+      "Un escuadrón misterioso secuestró a Gabo por 3 días para mantenerlo lejos de ti. Vence a los 2 mini jefes y al Jefe Final para traerlo de vuelta!!!",
+    bossName: "El Rey de la Distancia",
+    bossSubtitle: "Entidad Suprema • 18 golpes en 25 segundos",
+    introDialogue:
+      "¡Soy el Rey de la Distancia! Si no me derrotas en 25 segundos, Gabo se queda atrapado aquí.",
+    maxHp: 18,
+    durationSec: 25,
+    spawnMinMs: 650,
+    spawnMaxMs: 850,
+    timeoutDialogue:
+      "¡El tiempo se acabó! La distancia aún me pertenece... vuelve a intentarlo si te atreves.",
+    defeatDialogue:
+      "¡NO! Tu luz está rompiendo mis kilómetros... ¡el sello final se destruye!",
+    rescueStep1Dialogue:
+      "LO LOGRASTE MI ANDREITA, me rescataste de esos randoms que me secuestraron por estos 3 dias 🤧 Sabía que nunca me dejarías atrapado aquí 🥹",
+    rescueButtonText: "Desatar y abrazar a Gabo",
+    victoryMessage:
+      "Oficialmente libre y de vuelta contigo mi Andreita, gracias por esperarme estos tres días, por ganarle a todos esos randoms que me secuestraron y por hacer que cada regreso valga mil veces la pena. Muero por verte y darte este abrazo en personita. Te amo con todo mi corazoncito mi niña 💜",
+    replayButtonText: "Volver a pelear"
   },
   {
     day: 29,
