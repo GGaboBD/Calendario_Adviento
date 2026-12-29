@@ -5946,7 +5946,7 @@
     });
   }
 
-  // --- Day 29: Te amoooooooo... infinito minimalista (O(1) RAM, sin retroceso) ---
+  // --- Day 29: Te amoooooooo... infinito minimalista (máx. 15 "o" en DOM, sin retroceso) ---
   function clearInfiniteLoveTimer() {
     if (infiniteLoveTimerId) {
       clearTimeout(infiniteLoveTimerId);
@@ -5957,10 +5957,11 @@
     }
   }
 
-  function appendInfiniteLoveChar(charText) {
+  function appendInfiniteLoveChar(charText, isRepeatO, maxOs) {
     if (!infiniteLoveText || !infiniteLoveScroller) return;
     const span = document.createElement("span");
     span.className = charText === " " ? "infinitelove-char infinitelove-char--space" : "infinitelove-char";
+    if (isRepeatO) span.dataset.isRepeatO = "1";
     span.textContent = charText === " " ? "\u00A0" : charText;
     infiniteLoveText.appendChild(span);
 
@@ -5969,12 +5970,14 @@
       if (infiniteLoveText.scrollWidth >= scrollerWidth) {
         infiniteLoveScroller.classList.add("is-flowing");
       }
-    } else {
-      // Keep constant tiny DOM/RAM window (only enough spans to cover the screen + small offscreen buffer)
-      const maxNodes = Math.max(24, Math.ceil(scrollerWidth / 24) + 8);
-      while (infiniteLoveText.childElementCount > maxNodes) {
-        infiniteLoveText.firstElementChild.remove();
-      }
+    }
+
+    // Strictly cap active "o" spans at maxOs (15) at all times
+    let oNodes = infiniteLoveText.querySelectorAll('[data-is-repeat-o="1"]');
+    while (oNodes.length > maxOs && infiniteLoveText.firstElementChild) {
+      infiniteLoveScroller.classList.add("is-flowing");
+      infiniteLoveText.firstElementChild.remove();
+      oNodes = infiniteLoveText.querySelectorAll('[data-is-repeat-o="1"]');
     }
   }
 
@@ -5985,6 +5988,7 @@
 
     const prefix = item.basePrefix || "Te am";
     const ch = item.repeatChar || "o";
+    const maxOs = item.maxVisibleOs || 15;
     infiniteLoveText.innerHTML = "";
     infiniteLoveScroller.classList.remove("is-flowing");
 
@@ -5994,13 +5998,13 @@
       if (!activeInfiniteLoveItem || !infiniteLoveText) return;
 
       if (prefixIndex < prefix.length) {
-        appendInfiniteLoveChar(prefix[prefixIndex]);
+        appendInfiniteLoveChar(prefix[prefixIndex], false, maxOs);
         prefixIndex += 1;
         infiniteLoveTimerId = setTimeout(typeNextChar, 95);
         return;
       }
 
-      appendInfiniteLoveChar(ch);
+      appendInfiniteLoveChar(ch, true, maxOs);
       infiniteLoveTimerId = setTimeout(typeNextChar, 110);
     }
 

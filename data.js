@@ -529,8 +529,7 @@ window.ADVENT_DAYS = [
     viewType: "infiniteLove",
     basePrefix: "Te am",
     repeatChar: "o",
-    initialCount: 80,
-    appendChunkSize: 30
+    maxVisibleOs: 15
   },
   {
     day: 30,
