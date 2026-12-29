@@ -526,11 +526,11 @@ window.ADVENT_DAYS = [
     size: "1x1",
     colorTheme: "red",
     cardType: "gift",
-    category: "Mirando al Cielo",
-    title: "Nuestros mejores momentos del año",
-    message:
-      "Faltan solo dos días para despedir el año. Si miro atrás, cada momento en el que estuviste tú fue automáticamente el mejor del calendario.",
-    coupon: "Vale por una caminata o momento tranquilo bajo las estrellas hablando de nuestros sueños."
+    viewType: "infiniteLove",
+    basePrefix: "Te am",
+    repeatChar: "o",
+    initialCount: 80,
+    appendChunkSize: 30
   },
   {
     day: 30,

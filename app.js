@@ -310,6 +310,9 @@
   const rescueFinalText = document.getElementById("rescue-final-text");
   const rescueReplayBtn = document.getElementById("rescue-replay-btn");
   const rescueAdminWinBtn = document.getElementById("rescue-admin-win-btn");
+  const infiniteLoveSurpriseView = document.getElementById("infinitelove-surprise-view");
+  const infiniteLoveScroller = document.getElementById("infinitelove-scroller");
+  const infiniteLoveText = document.getElementById("infinitelove-text");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -417,6 +420,7 @@
   let xmasStep = 1;
   let xmasTransitionTimer = null;
   let activeRescueItem = null;
+  let activeInfiniteLoveItem = null;
   let rescueTimers = [];
   let rescueIntervalId = null;
   let rescueDefeated = false;
@@ -2180,6 +2184,7 @@
     activeEveItem = null;
     activeXmasItem = null;
     activeRescueItem = null;
+    activeInfiniteLoveItem = null;
     lanternRevealed = false;
     takeoffInProgress = false;
     takeoffArrived = false;
@@ -2231,7 +2236,8 @@
       "is-melt-mode",
       "is-eve-mode",
       "is-xmas-mode",
-      "is-rescue-mode"
+      "is-rescue-mode",
+      "is-infinite-love-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -2259,6 +2265,7 @@
     if (eveSurpriseView) eveSurpriseView.hidden = true;
     if (xmasSurpriseView) xmasSurpriseView.hidden = true;
     if (rescueSurpriseView) rescueSurpriseView.hidden = true;
+    if (infiniteLoveSurpriseView) infiniteLoveSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -2409,6 +2416,11 @@
       surpriseModal.setAttribute("aria-labelledby", "rescue-badge");
       rescueSurpriseView.hidden = false;
       initRescueBossView(item);
+    } else if (item.viewType === "infiniteLove") {
+      surpriseModalCard.classList.add("is-infinite-love-mode");
+      surpriseModal.setAttribute("aria-labelledby", "infinitelove-text");
+      infiniteLoveSurpriseView.hidden = false;
+      initInfiniteLoveView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -2509,6 +2521,7 @@
       activeEveItem = null;
       activeXmasItem = null;
       activeRescueItem = null;
+      activeInfiniteLoveItem = null;
       envelopeIsOpen = false;
       infinityIsRotated = false;
       ornamentIsLit = false;
@@ -2568,7 +2581,8 @@
         "is-melt-mode",
         "is-eve-mode",
         "is-xmas-mode",
-        "is-rescue-mode"
+        "is-rescue-mode",
+        "is-infinite-love-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -5928,6 +5942,50 @@
       if (!isAdminMode || !activeRescueItem || rescueDefeated) return;
       completeRescueBossVictory();
     });
+  }
+
+  // --- Day 29: Te amoooooooo... infinito minimalista ---
+  function initInfiniteLoveView(item) {
+    activeInfiniteLoveItem = item;
+    if (!infiniteLoveText || !infiniteLoveScroller) return;
+    const prefix = item.basePrefix || "Te am";
+    const ch = item.repeatChar || "o";
+    const initialCount = item.initialCount || 80;
+    infiniteLoveText.textContent = prefix + ch.repeat(initialCount);
+    infiniteLoveScroller.scrollLeft = 0;
+    requestAnimationFrame(() => {
+      if (infiniteLoveScroller) infiniteLoveScroller.scrollLeft = 0;
+    });
+  }
+
+  if (infiniteLoveScroller) {
+    infiniteLoveScroller.addEventListener(
+      "scroll",
+      () => {
+        if (!activeInfiniteLoveItem || !infiniteLoveText) return;
+        const remaining =
+          infiniteLoveScroller.scrollWidth -
+          (infiniteLoveScroller.scrollLeft + infiniteLoveScroller.clientWidth);
+        if (remaining < 480) {
+          const ch = activeInfiniteLoveItem.repeatChar || "o";
+          const chunkSize = activeInfiniteLoveItem.appendChunkSize || 30;
+          infiniteLoveText.appendChild(document.createTextNode(ch.repeat(chunkSize)));
+        }
+      },
+      { passive: true }
+    );
+
+    infiniteLoveScroller.addEventListener(
+      "wheel",
+      (event) => {
+        if (!activeInfiniteLoveItem) return;
+        if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+          event.preventDefault();
+          infiniteLoveScroller.scrollLeft += event.deltaY;
+        }
+      },
+      { passive: false }
+    );
   }
 
   redeemCouponBtn.addEventListener("click", () => {
