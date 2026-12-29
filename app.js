@@ -422,9 +422,6 @@
   let activeRescueItem = null;
   let activeInfiniteLoveItem = null;
   let infiniteLoveTimerId = null;
-  let infiniteLoveTextNode = null;
-  let infiniteLoveAutoFollow = true;
-  let infiniteLoveUserTouching = false;
   let rescueTimers = [];
   let rescueIntervalId = null;
   let rescueDefeated = false;
@@ -5949,15 +5946,36 @@
     });
   }
 
-  // --- Day 29: Te amoooooooo... infinito minimalista ---
+  // --- Day 29: Te amoooooooo... infinito minimalista (O(1) RAM, sin retroceso) ---
   function clearInfiniteLoveTimer() {
     if (infiniteLoveTimerId) {
       clearTimeout(infiniteLoveTimerId);
       infiniteLoveTimerId = null;
     }
-    infiniteLoveTextNode = null;
-    infiniteLoveAutoFollow = true;
-    infiniteLoveUserTouching = false;
+    if (infiniteLoveScroller) {
+      infiniteLoveScroller.classList.remove("is-flowing");
+    }
+  }
+
+  function appendInfiniteLoveChar(charText) {
+    if (!infiniteLoveText || !infiniteLoveScroller) return;
+    const span = document.createElement("span");
+    span.className = charText === " " ? "infinitelove-char infinitelove-char--space" : "infinitelove-char";
+    span.textContent = charText === " " ? "\u00A0" : charText;
+    infiniteLoveText.appendChild(span);
+
+    const scrollerWidth = infiniteLoveScroller.clientWidth;
+    if (!infiniteLoveScroller.classList.contains("is-flowing")) {
+      if (infiniteLoveText.scrollWidth >= scrollerWidth) {
+        infiniteLoveScroller.classList.add("is-flowing");
+      }
+    } else {
+      // Keep constant tiny DOM/RAM window (only enough spans to cover the screen + small offscreen buffer)
+      const maxNodes = Math.max(24, Math.ceil(scrollerWidth / 24) + 8);
+      while (infiniteLoveText.childElementCount > maxNodes) {
+        infiniteLoveText.firstElementChild.remove();
+      }
+    }
   }
 
   function initInfiniteLoveView(item) {
@@ -5967,106 +5985,26 @@
 
     const prefix = item.basePrefix || "Te am";
     const ch = item.repeatChar || "o";
-    infiniteLoveTextNode = document.createTextNode("");
-    infiniteLoveText.textContent = "";
-    infiniteLoveText.appendChild(infiniteLoveTextNode);
-    infiniteLoveScroller.scrollLeft = 0;
-    infiniteLoveAutoFollow = true;
-    infiniteLoveUserTouching = false;
+    infiniteLoveText.innerHTML = "";
+    infiniteLoveScroller.classList.remove("is-flowing");
 
     let prefixIndex = 0;
 
     function typeNextChar() {
-      if (!activeInfiniteLoveItem || !infiniteLoveTextNode || !infiniteLoveScroller) return;
+      if (!activeInfiniteLoveItem || !infiniteLoveText) return;
 
       if (prefixIndex < prefix.length) {
-        infiniteLoveTextNode.appendData(prefix[prefixIndex]);
+        appendInfiniteLoveChar(prefix[prefixIndex]);
         prefixIndex += 1;
-        infiniteLoveTimerId = setTimeout(typeNextChar, 90);
+        infiniteLoveTimerId = setTimeout(typeNextChar, 95);
         return;
       }
 
-      infiniteLoveTextNode.appendData(ch);
-
-      // Smoothly glide right following the newly typed "o" once it reaches past the screen
-      if (infiniteLoveAutoFollow && !infiniteLoveUserTouching) {
-        const maxScroll = infiniteLoveScroller.scrollWidth - infiniteLoveScroller.clientWidth;
-        if (maxScroll > 0) {
-          infiniteLoveScroller.scrollLeft = maxScroll;
-        }
-      }
-
-      infiniteLoveTimerId = setTimeout(typeNextChar, 85);
+      appendInfiniteLoveChar(ch);
+      infiniteLoveTimerId = setTimeout(typeNextChar, 110);
     }
 
     infiniteLoveTimerId = setTimeout(typeNextChar, 140);
-  }
-
-  if (infiniteLoveScroller) {
-    infiniteLoveScroller.addEventListener(
-      "pointerdown",
-      () => {
-        infiniteLoveUserTouching = true;
-      },
-      { passive: true }
-    );
-    window.addEventListener("pointerup", () => {
-      infiniteLoveUserTouching = false;
-    });
-    infiniteLoveScroller.addEventListener(
-      "touchstart",
-      () => {
-        infiniteLoveUserTouching = true;
-      },
-      { passive: true }
-    );
-    infiniteLoveScroller.addEventListener(
-      "touchend",
-      () => {
-        infiniteLoveUserTouching = false;
-      },
-      { passive: true }
-    );
-
-    infiniteLoveScroller.addEventListener(
-      "scroll",
-      () => {
-        if (!activeInfiniteLoveItem || !infiniteLoveTextNode) return;
-        const maxScroll = infiniteLoveScroller.scrollWidth - infiniteLoveScroller.clientWidth;
-        const remaining = maxScroll - infiniteLoveScroller.scrollLeft;
-
-        // If the user swipes back left to re-read "Te am...", pause auto-follow until they return near the tip
-        if (infiniteLoveUserTouching && remaining > 140) {
-          infiniteLoveAutoFollow = false;
-        } else if (remaining < 90) {
-          infiniteLoveAutoFollow = true;
-        }
-
-        // If the user scrolls fast toward the right edge, append 30 more "o"s so it never ends
-        if (infiniteLoveUserTouching && remaining < 220) {
-          const ch = activeInfiniteLoveItem.repeatChar || "o";
-          const chunkSize = activeInfiniteLoveItem.appendChunkSize || 30;
-          infiniteLoveTextNode.appendData(ch.repeat(chunkSize));
-        }
-      },
-      { passive: true }
-    );
-
-    infiniteLoveScroller.addEventListener(
-      "wheel",
-      (event) => {
-        if (!activeInfiniteLoveItem) return;
-        if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-          event.preventDefault();
-          infiniteLoveScroller.scrollLeft += event.deltaY;
-          const remaining =
-            infiniteLoveScroller.scrollWidth -
-            (infiniteLoveScroller.scrollLeft + infiniteLoveScroller.clientWidth);
-          infiniteLoveAutoFollow = remaining < 120;
-        }
-      },
-      { passive: false }
-    );
   }
 
   redeemCouponBtn.addEventListener("click", () => {

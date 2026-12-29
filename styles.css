@@ -8489,25 +8489,27 @@ body {
 
 .infinitelove-scroller {
   width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   padding: 2rem 0;
   outline: none;
+  touch-action: none;
 }
 
-.infinitelove-scroller::-webkit-scrollbar {
-  display: none;
+.infinitelove-scroller.is-flowing {
+  justify-content: flex-end;
 }
 
 .infinitelove-text {
   margin: 0;
-  display: inline-block;
+  display: inline-flex;
+  align-items: baseline;
+  flex-shrink: 0;
   white-space: nowrap;
   padding-left: clamp(1.4rem, 7vw, 4.8rem);
-  padding-right: clamp(2rem, 8vw, 5rem);
+  padding-right: clamp(1.4rem, 6vw, 3.6rem);
   font-family: "Cormorant Garamond", Georgia, serif;
   font-style: italic;
   font-weight: 600;
@@ -8523,9 +8525,35 @@ body {
   -webkit-user-select: none;
 }
 
+.infinitelove-scroller.is-flowing .infinitelove-text {
+  padding-left: 0;
+}
+
+.infinitelove-char {
+  display: inline-block;
+  vertical-align: bottom;
+  animation: infiniteLoveCharIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.infinitelove-char--space {
+  width: 0.32em;
+}
+
+@keyframes infiniteLoveCharIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.72);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .infinitelove-text::after {
   content: "";
   display: inline-block;
+  flex-shrink: 0;
   width: 2.5px;
   height: 0.78em;
   margin-left: 0.08em;
