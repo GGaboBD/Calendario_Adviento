@@ -536,11 +536,10 @@ window.ADVENT_DAYS = [
     size: "2x1",
     colorTheme: "white",
     cardType: "envelope",
-    category: "Casi Año Nuevo",
-    title: "Preparando el corazón para un nuevo comienzo",
-    message:
-      "Mañana cerramos un ciclo hermoso para abrir otro lleno de posibilidades. Solo quiero una cosa fija en todos los años que vienen: seguir tomados de la mano.",
-    coupon: "Vale por una carta escrita a mano con mis deseos para nosotros en el nuevo año."
+    viewType: "infiniteLove",
+    basePrefix: "Muchísim",
+    repeatChar: "o",
+    maxVisibleOs: 15
   },
   {
     day: 31,
