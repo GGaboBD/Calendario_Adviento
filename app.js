@@ -313,6 +313,11 @@
   const infiniteLoveSurpriseView = document.getElementById("infinitelove-surprise-view");
   const infiniteLoveScroller = document.getElementById("infinitelove-scroller");
   const infiniteLoveText = document.getElementById("infinitelove-text");
+  const finaleSurpriseView = document.getElementById("finale-surprise-view");
+  const finaleBadge = document.getElementById("finale-badge");
+  const finaleOpening = document.getElementById("finale-opening");
+  const finaleBody = document.getElementById("finale-body");
+  const finaleClosing = document.getElementById("finale-closing");
   const modalDayBadge = document.getElementById("modal-day-badge");
   const modalCategoryBadge = document.getElementById("modal-category-badge");
   const modalTitle = document.getElementById("modal-title");
@@ -2239,7 +2244,8 @@
       "is-eve-mode",
       "is-xmas-mode",
       "is-rescue-mode",
-      "is-infinite-love-mode"
+      "is-infinite-love-mode",
+      "is-finale-mode"
     );
     standardSurpriseView.hidden = true;
     artworkSurpriseView.hidden = true;
@@ -2268,6 +2274,7 @@
     if (xmasSurpriseView) xmasSurpriseView.hidden = true;
     if (rescueSurpriseView) rescueSurpriseView.hidden = true;
     if (infiniteLoveSurpriseView) infiniteLoveSurpriseView.hidden = true;
+    if (finaleSurpriseView) finaleSurpriseView.hidden = true;
 
     if (item.viewType === "artwork") {
       surpriseModalCard.classList.add("is-artwork-mode");
@@ -2423,6 +2430,11 @@
       surpriseModal.setAttribute("aria-labelledby", "infinitelove-text");
       infiniteLoveSurpriseView.hidden = false;
       initInfiniteLoveView(item);
+    } else if (item.viewType === "finale") {
+      surpriseModalCard.classList.add("is-finale-mode");
+      surpriseModal.setAttribute("aria-labelledby", "finale-opening");
+      finaleSurpriseView.hidden = false;
+      initFinaleView(item);
     } else {
       surpriseModal.setAttribute("aria-labelledby", "modal-title");
       standardSurpriseView.hidden = false;
@@ -2584,7 +2596,8 @@
         "is-eve-mode",
         "is-xmas-mode",
         "is-rescue-mode",
-        "is-infinite-love-mode"
+        "is-infinite-love-mode",
+        "is-finale-mode"
       );
     }
     if (modalEl === lockedModal) {
@@ -6009,6 +6022,17 @@
     }
 
     infiniteLoveTimerId = setTimeout(typeNextChar, 140);
+  }
+
+  // --- Day 31: Gran Final ---
+  function initFinaleView(item) {
+    if (finaleBadge) finaleBadge.textContent = item.badge || "31 de Diciembre • Gran Final";
+    if (finaleOpening) finaleOpening.textContent = item.openingLine || "";
+    if (finaleBody) finaleBody.textContent = item.bodyParagraph || "";
+    if (finaleClosing) finaleClosing.textContent = item.closingLine || "";
+    playXmasBellChime(true);
+    triggerSoftVibrate([25, 35, 55]);
+    launchCelebrationBurst(36);
   }
 
   redeemCouponBtn.addEventListener("click", () => {

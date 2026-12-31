@@ -8591,6 +8591,176 @@ body {
 }
 
 /* ==========================================================================
+   Vista Especial: Gran Final • 31 de Diciembre (Día 31)
+   ========================================================================== */
+
+.modal-card.is-finale-mode {
+  max-width: 580px;
+  background: radial-gradient(circle at top center, #33135a 0%, #17082b 68%, #0d031a 100%);
+  border: 2px solid rgba(242, 201, 125, 0.78);
+  color: #fff6dc;
+  box-shadow:
+    0 24px 68px rgba(6, 1, 16, 0.8),
+    0 0 36px rgba(199, 125, 255, 0.2);
+}
+
+.modal-card.is-finale-mode .modal-close {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(242, 201, 125, 0.55);
+  color: #ffe8ad;
+}
+
+.modal-card.is-finale-mode .modal-close:hover {
+  background: #6a2ca0;
+  border-color: #ffe6a8;
+}
+
+.finale-surprise-view[hidden] {
+  display: none;
+}
+
+.finale-surprise-view {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.95rem;
+  width: 100%;
+  padding: 0.25rem 0 0.35rem;
+}
+
+.finale-stardust {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.finale-dot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffe7a8;
+  box-shadow: 0 0 10px rgba(255, 231, 168, 0.9);
+  animation: finaleTwinkle 3.2s ease-in-out var(--d, 0s) infinite;
+}
+
+@keyframes finaleTwinkle {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.35);
+  }
+}
+
+.finale-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0 2.4rem;
+}
+
+.finale-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.34rem 1rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f6d586, #c98f32);
+  color: #210a38;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  box-shadow: 0 6px 18px rgba(242, 201, 125, 0.28);
+}
+
+.finale-emblem {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 72%;
+  max-width: 280px;
+}
+
+.finale-emblem-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(242, 201, 125, 0.75), transparent);
+}
+
+.finale-emblem-heart {
+  font-size: 1.4rem;
+  filter: drop-shadow(0 0 12px rgba(199, 125, 255, 0.85));
+  animation: meltHeartbeat 1.8s ease-in-out infinite;
+}
+
+.finale-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 1.55rem 1.45rem;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fffdf9 0%, #fcf6ec 100%);
+  border: 2px solid #e6c170;
+  box-shadow:
+    0 18px 42px rgba(8, 2, 20, 0.55),
+    inset 0 0 0 4px rgba(242, 201, 125, 0.14);
+  color: #2d1842;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  animation: fadeSlideUp 0.55s ease forwards;
+}
+
+.finale-opening {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.48rem, 4.4vw, 1.88rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #4a148c;
+}
+
+.finale-body {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.14rem, 3vw, 1.34rem);
+  font-weight: 600;
+  line-height: 1.62;
+  color: #2e1945;
+}
+
+.finale-divider {
+  width: 68px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #dfb457, transparent);
+}
+
+.finale-closing {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.22rem, 3.4vw, 1.48rem);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.48;
+  color: #5a189a;
+}
+
+/* ==========================================================================
    Diseño Responsivo (iPad y Celular) manteniendo 2x2, 2x1, 1x2 y 1x1
    ========================================================================== */
 

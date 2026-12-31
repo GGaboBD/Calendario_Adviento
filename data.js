@@ -546,10 +546,12 @@ window.ADVENT_DAYS = [
     size: "2x2",
     colorTheme: "purple",
     cardType: "gift",
-    category: "Gran Final • Año Nuevo",
-    title: "Feliz Año Nuevo, amor de mi vida",
-    message:
-      "Llegamos al día 31. Gracias por cada risa, cada abrazo, cada mirada y cada instante de este diciembre inolvidable. Brindo por un Año Nuevo lleno de amor, salud, aventuras y mil momentos más juntos.",
-    coupon: "Vale por un beso de Año Nuevo inolvidable y 365 días más de amor incondicional."
+    viewType: "finale",
+    badge: "31 de Diciembre • Gran Final",
+    openingLine: "Llegamos al día 31 mi Andreita 💜",
+    bodyParagraph:
+      "Solo quería darte las gracias por tomarte el tiempo de abrir este calendario y ver lo que fui preparando para ti, por tomarte el tiempo de jugar, reírte con mis raras ideas y por disfrutar cada detalle que preparé para ti. Fue mi forma de acompañarte un poquito a distancia este mes, y me alegra muchisimo haber podido compartir cada día contigo.",
+    closingLine:
+      "Oficialmente hoy, llegaste al final… pero sin duda el regalo mas importante de todos has sido tu 💜"
   }
 ];
